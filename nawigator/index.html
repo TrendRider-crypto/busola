@@ -642,7 +642,7 @@ html.light body.fold #list .row{background:linear-gradient(180deg,#eef1f4,#e6eae
         <label class="mu">Koszt round-trip % <input id="btC" type="number" step="0.01" min="0" value="0.10" style="width:64px"></label>
         <label class="mu" title="Dodatkowy koszt wejścia limitem po cenie poziomu (poślizg), liczony razem z kosztem round-trip">Poślizg % <select id="btS"><option value="0" selected>0</option><option value="0.05">0,05</option><option value="0.1">0,1</option></select></label>
         <label class="mu" title="Testuj starszy okres: np. 180 dni + przesunięcie 180 dni = dane sprzed 360 do 180 dni temu">Przesunięcie <select id="btO"><option value="0" selected>teraz</option><option value="60">60 dni wstecz</option><option value="90">90 dni wstecz</option><option value="180">180 dni wstecz</option><option value="360">360 dni wstecz</option><option value="540">540 dni wstecz</option><option value="720">720 dni wstecz</option></select></label>
-        <button id="btGo">Start</button><button id="btTF" title="Test odniesienia: trend-following na świecach dziennych (kanał Donchiana)">Trend 1D</button><button id="btRK" title="Test rankingu dnia: czy najsilniejsze coiny od 00:00 UTC idą dalej (kontynuacja), czy się cofają (odwrócenie). Bez zleceń, na świecach 1H. Używa pól Coiny, Okres, Przesunięcie, Koszt i Poślizg.">Ranking</button><button id="btBR" title="Test wybicia i retestu linii korekty (strategia z transmisji) w wariancie A (stop pod dołkiem korekty, cel 2R), osobno dla wybicia i dla retestu. Porównanie z losowymi wejściami.">Wybicie+retest</button><button id="btSR" title="Test sweep + reclaim: sweep poziomu z 1H (klaster lub pojedynczy pivot) i wejście rynkowe po reclaimie na 15M. Stop pod knotem, cel 2R, wyjście po 12 h, koszt max 0,2R. Warianty V0, V1 (CHoCH 15M), V2 (rozciągnięcie). Porównanie z losowymi wejściami i kryteria ustalone z góry.">Sweep+reclaim</button><button id="btCsv" hidden>Kopiuj CSV</button>
+        <button id="btGo">Start</button><button id="btTF" title="Test odniesienia: trend-following na świecach dziennych (kanał Donchiana)">Trend 1D</button><button id="btRK" title="Test rankingu dnia: czy najsilniejsze coiny od 00:00 UTC idą dalej (kontynuacja), czy się cofają (odwrócenie). Bez zleceń, na świecach 1H. Używa pól Coiny, Okres, Przesunięcie, Koszt i Poślizg.">Ranking</button><button id="btBR" title="Test wybicia i retestu linii korekty (strategia z transmisji) w wariancie A (stop pod dołkiem korekty, cel 2R), osobno dla wybicia i dla retestu. Porównanie z losowymi wejściami.">Wybicie+retest</button><button id="btT2" title="TRIGGER 2: 1D, 4H, 1H i 15M w tym samym kierunku, cena w korekcie dotknęła strefy OB/FVG, wejście na wybiciu linii korekty 1H zamknięciem 15M. Stop pod dołkiem korekty, cel 2R. Potwierdzenia: sweep D1/4H/1H i Hurst 4H. Porównanie z losowymi wejściami, kryteria ustalone z góry.">TRIGGER 2</button><button id="btSR" title="Test sweep + reclaim: sweep poziomu z 1H (klaster lub pojedynczy pivot) i wejście rynkowe po reclaimie na 15M. Stop pod knotem, cel 2R, wyjście po 12 h, koszt max 0,2R. Warianty V0, V1 (CHoCH 15M), V2 (rozciągnięcie). Porównanie z losowymi wejściami i kryteria ustalone z góry.">Sweep+reclaim</button><button id="btCsv" hidden>Kopiuj CSV</button>
       </div>
       <div id="btProg" class="mu"></div>
       <textarea id="btTa" hidden readonly rows="4"></textarea>
@@ -1538,6 +1538,67 @@ const Engine = (() => {
     return out;
   }
   const BR_VARIANTS = [['break|A', 'Wybicie, A (stop pod dołkiem korekty, cel 2R)'], ['break|B1', 'Wybicie, B1 (cel z płynności Da Vinci)'], ['break|B2', 'Wybicie, B2 (stop pod Liquidity Block)'], ['retest|A', 'Retest, A (stop pod dołkiem korekty, cel 2R)'], ['retest|B1', 'Retest, B1 (cel z płynności Da Vinci)'], ['retest|B2', 'Retest, B2 (stop pod Liquidity Block)']];
+  // ---------- TRIGGER 2 (specyfikacja z 30.11.2026, zamrożona przed testem) ----------
+  // READY: 1D, 4H i 1H w tym samym kierunku (struktura, analyze), w korekcie cena dotknęła aktywnej strefy OB/FVG (4H lub 1H) zgodnej z kierunkiem.
+  // TRIGGER: wybicie linii korekty 1H (dwa ostatnie szczyty, dołki dla SHORT) zamknięciem świecy 15M ponad linią + 0,1 ATR(1H);
+  // w chwili wybicia także 15M w tym samym kierunku (4 z 4). Wejście na zamknięciu świecy wybicia, stop pod dołkiem korekty − 0,1 ATR(1H),
+  // ryzyko 0,5–3 ATR(4H), cel 2R, jedna pozycja na kierunek. Transakcje z 3 z 4 (15M jeszcze przeciw) zapisujemy jako informację (ag4 = false).
+  // Potwierdzenia (tylko opis, nie warunek): sweep D1/4H/1H w czasie korekty, Hurst 4H w dołku (<0%) / na górce (>100%) w czasie korekty,
+  // dodatkowo Hurst w dolnej/górnej ćwiartce (≤25% / ≥75%). OI nie ma historii: sprawdzamy go tylko na bieżąco.
+  async function backtestT2(data, opts, tick) {
+    const o = { N: 3, startMs: 0, endMs: Infinity, costPct: 0.1, slipPct: 0, maxBars: 1344, minRisk: 0.5, maxRisk: 3, bufAtr: 0.1, minRR: 2, lineMin: 6, lineFresh: 72, funnel: null, ...opts };
+    const c15 = data['15m'], c1 = data['1h'], c4 = data['4h'], d1 = data['1d'], out = [], m15 = mirC(c15), m1 = mirC(c1), last = {}, lines = {}, M = {};
+    const fc = k => { if (o.funnel) o.funnel[k] = (o.funnel[k] || 0) + 1; };
+    const memo = (key, n, fn) => { const m = M[key]; if (m && m.n === n) return m.v; const v = fn(); M[key] = { n, v }; return v; };
+    const bs = (arr, t) => { let lo = 0, hi = arr.length; while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m].time < t) lo = m + 1; else hi = m; } return lo; };
+    const win = (c, n) => c.slice(Math.max(0, n - 500), n);
+    let p1 = 0, p4 = 0, pD = 0, steps = 0;
+    for (let j = 60; j < c15.length - 2; j++) {
+      const t = c15[j].closeTime; if (t < o.startMs) continue; if (t > o.endMs) break;
+      if (tick && (++steps % 600 === 0)) { const stop = await tick(j / c15.length); if (stop) break; }
+      while (pD < d1.length && d1[pD].closeTime <= t) pD++; while (p4 < c4.length && c4[p4].closeTime <= t) p4++; while (p1 < c1.length && c1[p1].closeTime <= t) p1++;
+      if (pD < 30 || p4 < 60 || p1 < 80) continue;
+      const tD = memo('tD', pD, () => analyze(win(d1, pD), o.N).trend); if (!tD) continue;
+      const t4 = memo('t4', p4, () => analyze(win(c4, p4), o.N).trend), t1 = memo('t1', p1, () => analyze(win(c1, p1), o.N).trend);
+      if (t4 !== tD || t1 !== tD) continue;
+      const d = tD, V15 = d > 0 ? c15 : m15, ts = c15[j].time + 900, x = V15[j];
+      const ln = memo('ln' + d, p1, () => brLine(d > 0 ? c1 : m1, p1, o)); if (!ln) continue;
+      let st = lines[ln.key + '|' + d]; if (!st) { st = lines[ln.key + '|' + d] = { broken: false }; fc('1. linie korekty przy 1D=4H=1H (unikalne)'); }
+      if (st.broken || !(x.close > lineAt(ln, ts) + o.bufAtr * ln.atr)) continue;
+      st.broken = true; fc('2. wybicie: zamknięcie 15M za linią');
+      const k0 = bs(c15, ln.t1), ent = c15[j].close, entV = V15[j].close;
+      // strefa wejścia: aktywna OB/FVG zgodna z kierunkiem, dotknięta w czasie korekty, po właściwej stronie wejścia
+      const zs = [...memo('z4', p4, () => zones(win(c4, p4), o.N).map(z => ({ ...z, tf: '4H' }))), ...memo('z1', p1, () => zones(win(c1, p1), o.N).map(z => ({ ...z, tf: '1H' })))].filter(z => !z.t1 && z.dir === d && (d > 0 ? z.bottom < ent : z.top > ent));
+      let zone = null;
+      for (const z of zs) { for (let k = k0; k <= j; k++) if (c15[k].low <= z.top && c15[k].high >= z.bottom) { zone = z; break; } if (zone) break; }
+      if (!zone) { fc('2x. brak dotknięcia strefy OB/FVG w korekcie'); continue; }
+      fc('3. strefa dotknięta w korekcie (READY)');
+      const a4 = atrArr(win(c4, p4)).slice(-1)[0]; let mn = Infinity; for (let k = k0; k <= j; k++) if (V15[k].low < mn) mn = V15[k].low;
+      const stopV = mn - o.bufAtr * ln.atr, risk = entV - stopV;
+      if (!(risk > 0 && risk >= o.minRisk * a4 && risk <= o.maxRisk * a4)) { fc('3x. stop poza progami 0,5–3 ATR(4H)'); continue; }
+      if (last[d] && t <= last[d]) { fc('3y. poprzednia pozycja w tym kierunku trwa'); continue; }
+      const ag4 = analyze(c15.slice(Math.max(0, j + 1 - 500), j + 1), o.N).trend === d;
+      const sig = { sym: data.sym, dir: d, t, entry: ent, stop: d > 0 ? stopV : -stopV, rr: o.minRR }, rs = resolveTrade(sig, c15.slice(j + 1, j + 2 + o.maxBars), o.maxBars);
+      if (rs.status === 'open') { fc('3z. pozycja nie zamknęła się w limicie'); continue; }
+      last[d] = rs.exitTime || t; fc(ag4 ? '4. TRANSAKCJA: TRIGGER 2 (4 z 4)' : '4. transakcja informacyjna: 3 z 4 (15M przeciw)');
+      // potwierdzenia, tylko z danych znanych w chwili wybicia
+      const sw = [];
+      for (const [lab, c, n] of [['1D', d1, pD], ['4H', c4, p4], ['1H', c1, p1]]) { const w = win(c, n), since = Math.max(1, bs(w, ln.t1)); if (since < w.length && sweeps(w, o.N, 250, { since }).some(q => q.dir === d)) sw.push(lab); }
+      const w4 = win(c4, p4), osc = hurst(w4).osc.slice(Math.max(0, bs(w4, ln.t1))).filter(v => v != null);
+      const huX = osc.length ? (d > 0 ? Math.min(...osc) : Math.max(...osc)) : null;
+      const cost = ((o.costPct + o.slipPct) / 100 * ent) / risk;
+      out.push({ ...sig, t2: true, status: rs.status, r: rs.r, rNet: rs.r - cost, costR: cost, ag4, zone: zone.kind + ' ' + zone.tf, sw, huX, hu: huX != null && (d > 0 ? huX < 0 : huX > 100), hu25: huX != null && (d > 0 ? huX <= 25 : huX >= 75), riskAtr: risk / a4, mfe: rs.mfe, mae: rs.mae });
+    }
+    return out;
+  }
+  function t2Groups(tr) {
+    const S_ = btStats, mk = (title, defs) => ({ title, rows: defs.map(([label, fn]) => ({ label, s: S_(tr.filter(fn)) })) }), A = x => x.ag4;
+    return [
+      mk('Potwierdzenia (w TRIGGER 2, 4 z 4)', [['ze sweepem (D1, 4H lub 1H)', x => A(x) && x.sw.length], ['bez sweepu', x => A(x) && !x.sw.length], ['  sweep 1D', x => A(x) && x.sw.includes('1D')], ['  sweep 4H', x => A(x) && x.sw.includes('4H')], ['  sweep 1H', x => A(x) && x.sw.includes('1H')], ['Hurst 4H w dołku / na górce', x => A(x) && x.hu], ['bez Hursta w dołku / na górce', x => A(x) && !x.hu], ['Hurst w dolnej / górnej ćwiartce', x => A(x) && x.hu25], ['sweep i Hurst razem', x => A(x) && x.sw.length && x.hu]]),
+      mk('Kierunek (TRIGGER 2)', [['LONG', x => A(x) && x.dir > 0], ['SHORT', x => A(x) && x.dir < 0]]),
+      mk('Informacyjnie', [['3 z 4 (15M jeszcze przeciw)', x => !A(x)], ['razem 3 z 4 i 4 z 4', () => true]]),
+    ];
+  }
   function brGroups(tr) {
     const S_ = btStats, mk = (title, defs) => ({ title, rows: defs.map(([label, fn]) => ({ label, s: S_(tr.filter(fn)) })) });
     return [mk('Wszystkie warianty', BR_VARIANTS.map(([k, lab]) => [lab, x => x.variant === k])), mk('Kierunek (wszystkie warianty razem)', [['LONG', x => x.dir > 0], ['SHORT', x => x.dir < 0]])];
@@ -1873,7 +1934,7 @@ const Engine = (() => {
     if (Math.abs(p4) <= 0.2 || Math.abs(oi4) <= 0.1) return 'flat';
     return p4 > 0 ? (oi4 > 0 ? 'lb' : 'sc') : (oi4 > 0 ? 'sb' : 'lu');
   }
-  return { dayChgAt, rankTag, flowLabel, backtestSR, SR_VARIANTS, srSplit, srBoot, srVerdict, srGroups, backtestBR, brGroups, BR_VARIANTS, dvLiq, rankStudy, rankStat, lineAt, lineScan, SESSIONS, sessionState, fmtDur, committee, sizing, timeMachine, backtestCoin, backtestDV, backtestDV3, dv3, dv3Long, dv3Groups, dvGroups, daVinci, trendFollow, btBaseline, btCompare, btStats, btGroups, aggFunding, derivState, derivReading, hurst, hurstState, findPivots, analyze, atrArr, zones, volumeProfile, sweeps, scoreSetup, makeSignal, isDuplicate, resolveTrade, journalStats };
+  return { dayChgAt, rankTag, flowLabel, backtestSR, SR_VARIANTS, srSplit, srBoot, srVerdict, srGroups, backtestBR, brGroups, BR_VARIANTS, backtestT2, t2Groups, dvLiq, rankStudy, rankStat, lineAt, lineScan, SESSIONS, sessionState, fmtDur, committee, sizing, timeMachine, backtestCoin, backtestDV, backtestDV3, dv3, dv3Long, dv3Groups, dvGroups, daVinci, trendFollow, btBaseline, btCompare, btStats, btGroups, aggFunding, derivState, derivReading, hurst, hurstState, findPivots, analyze, atrArr, zones, volumeProfile, sweeps, scoreSetup, makeSignal, isDuplicate, resolveTrade, journalStats };
 })();
 // ===================== ENGINE-END =====================
 
@@ -3207,6 +3268,36 @@ if (typeof document !== 'undefined') (() => {
   }
   $('btBR').onclick = runBR;
 
+  // ---------- test TRIGGER 2 ----------
+  function t2NoteHtml(startMs, endMs, cost, slip) {
+    return `<div class="mu" style="margin-bottom:6px">TRIGGER 2, ${new Date(startMs).toLocaleDateString('pl-PL')}–${new Date(endMs).toLocaleDateString('pl-PL')}. READY: 1D, 4H i 1H w tym samym kierunku, w korekcie cena dotknęła aktywnej strefy OB/FVG (4H lub 1H). TRIGGER: wybicie linii korekty 1H zamknięciem 15M (+0,1 ATR) i 15M też w tym kierunku (4 z 4). Wejście na zamknięciu świecy wybicia, stop pod dołkiem korekty, cel 2R. Koszt ${cost}% + poślizg ${slip}%, wyniki netto. OI nie ma historii, więc nie jest tu liczony.</div>`
+      + `<div class="mu" style="font-size:11px;margin:6px 0">Kryteria ustalone z góry (30.11.2026), ustawienia: 50 coinów, okres 60 dni, koszt i poślizg domyślne. TRIGGER 2 uznajemy, jeśli średnie R po kosztach jest dodatnie w co najmniej 3 z 4 okien (teraz, 180, 360, 540 dni wstecz), a w oknie 540 dni (oglądanym na końcu) jest dodatnie i wyższe niż obecny TRIGGER (przycisk Start) w tym samym oknie. Potwierdzenie (sweep, Hurst) uznajemy za pomocne, jeśli „z” ma wyższe średnie R niż „bez” w co najmniej 3 z 4 okien, przy co najmniej 30 transakcjach w każdej grupie. Wiersz „losowo”: te same coiny, czasy, stop i RR, kierunek losowy.</div>`;
+  }
+  async function runT2() {
+    if (BT.running) { BT.stop = true; return; }
+    BT.running = true; BT.stop = false; BT.trades = []; BT.skipped = []; $('btT2').textContent = 'Stop'; $('btRes').innerHTML = ''; $('btCsv').hidden = true;
+    const nC = +$('btN').value, days = +$('btD').value, off = +$('btO').value, cost = +$('btC').value || 0, slip = +$('btS').value || 0, now = Date.now() - off * 86400e3, startMs = now - days * 86400e3, fetchEnd = off ? Math.min(Date.now(), now + 8 * 86400e3) : null;
+    const coins = S.coins.slice(0, nC), t0 = Date.now(), F = {}, base = [];
+    const rend = () => renderG([Engine.btCompare(BT.trades.filter(x => x.ag4), base, 'TRIGGER 2 (4 z 4)'), ...Engine.t2Groups(BT.trades)], t2NoteHtml(startMs, now, cost, slip) + brFunnelHtml(F));
+    try {
+      for (let i = 0; i < coins.length && !BT.stop; i++) {
+        const sym = coins[i].sym, say = m => { $('btProg').textContent = `Coin ${i + 1}/${coins.length}: ${sym.replace('USDT', '')} · ${m} · transakcji: ${BT.trades.filter(x => x.ag4).length}`; };
+        say('pobieram historię…'); const d = { sym };
+        try {
+          for (const [tf, back] of [['15m', 3], ['1h', 14], ['4h', 90], ['1d', 300]]) { d[tf] = await klinesRange(sym, tf, startMs - back * 86400e3, fetchEnd); if (BT.stop) break; }
+          if (BT.stop) break;
+          const tr = await Engine.backtestT2(d, { N: S.N, startMs, endMs: now, costPct: cost, slipPct: slip, funnel: F }, async f => { say(`liczę ${Math.round(f * 100)}%`); await sleep(0); return BT.stop; });
+          BT.trades.push(...tr);
+          const a = tr.filter(x => x.ag4); if (a.length) base.push(...Engine.btBaseline(d, a, { N: S.N, startMs, endMs: now, costPct: cost + slip, maxBars: 1344 }, 3000 + i));
+        } catch (e) { BT.skipped.push(sym.replace('USDT', '')); }
+        rend();
+      }
+      $('btProg').textContent = (BT.stop ? 'Zatrzymano. ' : 'Gotowe. ') + `Okres ${new Date(startMs).toLocaleDateString('pl-PL')}–${new Date(now).toLocaleDateString('pl-PL')}. TRIGGER 2: ${BT.trades.filter(x => x.ag4).length} transakcji (plus ${BT.trades.filter(x => !x.ag4).length} informacyjnych 3 z 4), czas ${Math.round((Date.now() - t0) / 1000)} s, ${S.demo ? 'dane DEMO (sztuczne, tylko test działania)' : 'dane Binance'}, poślizg ${slip}%, koszt ${cost}%.` + (BT.skipped.length ? ` Pominięte (błąd pobierania): ${BT.skipped.join(', ')}.` : '');
+    } catch (e) { $('btProg').textContent = 'Błąd: ' + e.message + ' (przerwane; wyniki do tej pory poniżej)'; }
+    BT.running = false; $('btT2').textContent = 'TRIGGER 2'; $('btCsv').hidden = !BT.trades.length; rend();
+  }
+  $('btT2').onclick = runT2;
+
   // ---------- test sweep + reclaim ----------
   function srNoteHtml(startMs, endMs, cost, slip) {
     const tot = cost + slip;
@@ -3277,7 +3368,11 @@ if (typeof document !== 'undefined') (() => {
   }
   $('btTF').onclick = runTrendTest;
   $('btCsv').onclick = async () => {
-    const gen = BT.trades.length && !BT.trades[0].pts;
+    const gen = BT.trades.length && !BT.trades[0].pts, t2 = BT.trades.length && BT.trades[0].t2;
+    if (t2) { const h = ['data', 'coin', 'kierunek', 'interwaly', 'strefa', 'sweep', 'hurst_4H_skrajny_%', 'hurst_dolek_gorka', 'ryzyko_ATR4H', 'koszt_R', 'status', 'R_brutto', 'R_netto', 'MFE_R', 'MAE_R'];
+      const csv = [h.join(',')].concat(BT.trades.map(x => [new Date(x.t).toISOString(), x.sym, x.dir > 0 ? 'LONG' : 'SHORT', x.ag4 ? '4z4' : '3z4', x.zone, x.sw.join('+') || 'brak', x.huX == null ? '' : x.huX.toFixed(0), x.hu ? 'tak' : 'nie', x.riskAtr.toFixed(2), x.costR.toFixed(3), x.status, x.r.toFixed(2), x.rNet.toFixed(3), x.mfe == null ? '' : x.mfe.toFixed(2), x.mae == null ? '' : x.mae.toFixed(2)].map(csvEsc).join(','))).join('\n');
+      const ta = $('btTa'); ta.value = csv; ta.hidden = false; ta.focus(); ta.select();
+      try { await navigator.clipboard.writeText(csv); $('btCsv').textContent = 'Skopiowano'; } catch (e) { $('btCsv').textContent = 'Zaznaczono, skopiuj ręcznie'; } return; }
     const head = gen ? ['data', 'coin', 'kierunek', 'wariant', 'ext_ATR', 'glebokosc_sweepu_ATR', 'koszt_R', 'status', 'R_brutto', 'R_netto'] : ['data', 'coin', 'kierunek', 'wynik', 'wynik_baza', 'LS_%', 'strefa', 'wejscie_typ', 'pkt_trend', 'pkt_strefa', 'pkt_vp', 'pkt_hurst', 'status', 'R_brutto', 'R_netto', 'zmiana_dnia_%', 'miejsce_dnia', 'coinow', 'w_ruchach_dnia'];
     const row = x => gen ? [new Date(x.t).toISOString(), x.sym, x.dir > 0 ? 'LONG' : 'SHORT', x.variant, x.ext == null ? '' : x.ext.toFixed(2), x.depthAtr == null ? '' : x.depthAtr.toFixed(2), x.costR == null ? '' : x.costR.toFixed(3), x.status, x.r.toFixed(2), x.rNet.toFixed(3)] : [new Date(x.t).toISOString(), x.sym, x.dir > 0 ? 'LONG' : 'SHORT', x.score, x.base, x.ls, x.zone, x.entryKind, x.pts.trend, x.pts.zone, x.pts.vp, x.pts.hurst, x.status, x.r.toFixed(2), x.rNet.toFixed(3), x.rk ? x.rk.chg : '', x.rk ? x.rk.pos : '', x.rk ? x.rk.n : '', x.rk ? (x.rk.inMap ? 'tak' : 'nie') : ''];
     const csv = [head.join(',')].concat(BT.trades.map(x => row(x).map(csvEsc).join(','))).join('\n');
