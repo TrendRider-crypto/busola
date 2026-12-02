@@ -1547,6 +1547,7 @@ const Engine = (() => {
   // dodatkowo Hurst w dolnej/górnej ćwiartce (≤25% / ≥75%). OI nie ma historii: sprawdzamy go tylko na bieżąco.
   // Dopisane 30.11.2026 przed pierwszym uruchomieniem: w1 = 1W w tym samym kierunku (wariant b: 1W·1D·4H·1H, bez warunku 15M),
   // turn = obrót z 24 zamkniętych świec 1H (wolumen × zamknięcie, USDT), liq = obrót ≥ 20 mln USDT (wariant c).
+  // Kalibracja 2.12.2026 (jedna zmiana, ustalona przed uruchomieniem): btc = trend 1D BTC (analyze, tylko zamknięte świece) w kierunku sygnału.
   async function backtestT2(data, opts, tick) {
     const o = { N: 3, startMs: 0, endMs: Infinity, costPct: 0.1, slipPct: 0, maxBars: 1344, minRisk: 0.5, maxRisk: 3, bufAtr: 0.1, minRR: 2, lineMin: 6, lineFresh: 72, funnel: null, ...opts };
     const c15 = data['15m'], c1 = data['1h'], c4 = data['4h'], d1 = data['1d'], out = [], m15 = mirC(c15), m1 = mirC(c1), last = {}, lines = {}, M = {};
@@ -1554,11 +1555,11 @@ const Engine = (() => {
     const memo = (key, n, fn) => { const m = M[key]; if (m && m.n === n) return m.v; const v = fn(); M[key] = { n, v }; return v; };
     const bs = (arr, t) => { let lo = 0, hi = arr.length; while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m].time < t) lo = m + 1; else hi = m; } return lo; };
     const win = (c, n) => c.slice(Math.max(0, n - 500), n);
-    const wk = data['1w'] || []; let p1 = 0, p4 = 0, pD = 0, pW = 0, steps = 0;
+    const wk = data['1w'] || [], bd = data.btc1d || []; let p1 = 0, p4 = 0, pD = 0, pW = 0, pB = 0, steps = 0;
     for (let j = 60; j < c15.length - 2; j++) {
       const t = c15[j].closeTime; if (t < o.startMs) continue; if (t > o.endMs) break;
       if (tick && (++steps % 600 === 0)) { const stop = await tick(j / c15.length); if (stop) break; }
-      while (pD < d1.length && d1[pD].closeTime <= t) pD++; while (p4 < c4.length && c4[p4].closeTime <= t) p4++; while (p1 < c1.length && c1[p1].closeTime <= t) p1++; while (pW < wk.length && wk[pW].closeTime <= t) pW++;
+      while (pD < d1.length && d1[pD].closeTime <= t) pD++; while (p4 < c4.length && c4[p4].closeTime <= t) p4++; while (p1 < c1.length && c1[p1].closeTime <= t) p1++; while (pW < wk.length && wk[pW].closeTime <= t) pW++; while (pB < bd.length && bd[pB].closeTime <= t) pB++;
       if (pD < 30 || p4 < 60 || p1 < 80) continue;
       const tD = memo('tD', pD, () => analyze(win(d1, pD), o.N).trend); if (!tD) continue;
       const t4 = memo('t4', p4, () => analyze(win(c4, p4), o.N).trend), t1 = memo('t1', p1, () => analyze(win(c1, p1), o.N).trend);
@@ -1590,7 +1591,8 @@ const Engine = (() => {
       const huX = osc.length ? (d > 0 ? Math.min(...osc) : Math.max(...osc)) : null;
       const cost = ((o.costPct + o.slipPct) / 100 * ent) / risk;
       const w1 = pW >= 10 ? analyze(win(wk, pW), o.N).trend === d : null; let turn = 0; for (let k = Math.max(0, p1 - 24); k < p1; k++) turn += c1[k].volume * c1[k].close;
-      out.push({ ...sig, t2: true, w1, turn, liq: turn >= 20e6, status: rs.status, r: rs.r, rNet: rs.r - cost, costR: cost, ag4, zone: zone.kind + ' ' + zone.tf, sw, huX, hu: huX != null && (d > 0 ? huX < 0 : huX > 100), hu25: huX != null && (d > 0 ? huX <= 25 : huX >= 75), riskAtr: risk / a4, mfe: rs.mfe, mae: rs.mae });
+      const btc = pB >= 30 ? memo('tB', pB, () => analyze(win(bd, pB), o.N).trend) === d : null;
+      out.push({ ...sig, t2: true, w1, btc, turn, liq: turn >= 20e6, status: rs.status, r: rs.r, rNet: rs.r - cost, costR: cost, ag4, zone: zone.kind + ' ' + zone.tf, sw, huX, hu: huX != null && (d > 0 ? huX < 0 : huX > 100), hu25: huX != null && (d > 0 ? huX <= 25 : huX >= 75), riskAtr: risk / a4, mfe: rs.mfe, mae: rs.mae });
     }
     return out;
   }
@@ -1598,6 +1600,7 @@ const Engine = (() => {
     const S_ = btStats, mk = (title, defs) => ({ title, rows: defs.map(([label, fn]) => ({ label, s: S_(tr.filter(fn)) })) }), A = x => x.ag4;
     return [
       mk('Potwierdzenia (w TRIGGER 2, 4 z 4)', [['ze sweepem (D1, 4H lub 1H)', x => A(x) && x.sw.length], ['bez sweepu', x => A(x) && !x.sw.length], ['  sweep 1D', x => A(x) && x.sw.includes('1D')], ['  sweep 4H', x => A(x) && x.sw.includes('4H')], ['  sweep 1H', x => A(x) && x.sw.includes('1H')], ['Hurst 4H w dołku / na górce', x => A(x) && x.hu], ['bez Hursta w dołku / na górce', x => A(x) && !x.hu], ['Hurst w dolnej / górnej ćwiartce', x => A(x) && x.hu25], ['sweep i Hurst razem', x => A(x) && x.sw.length && x.hu]]),
+      mk('Kalibracja: filtr BTC (2.12)', [['TRIGGER 2 + BTC 1D zgodny', x => A(x) && x.btc === true], ['TRIGGER 2, BTC 1D niezgodny', x => A(x) && x.btc === false]]),
       mk('Warianty dopisane przed testem (30.11)', [['b) 1W·1D·4H·1H zgodne (15M dowolny)', x => x.w1 === true], ['c) TRIGGER 2 + obrót 24h ≥ 20 mln USDT', x => A(x) && x.liq], ['   TRIGGER 2, obrót < 20 mln USDT', x => A(x) && !x.liq], ['b) i c) razem', x => x.w1 === true && x.liq]]),
       mk('Kierunek (TRIGGER 2)', [['LONG', x => A(x) && x.dir > 0], ['SHORT', x => A(x) && x.dir < 0]]),
       mk('Informacyjnie', [['3 z 4 (15M jeszcze przeciw)', x => !A(x)], ['razem 3 z 4 i 4 z 4', () => true]]),
@@ -3275,14 +3278,16 @@ if (typeof document !== 'undefined') (() => {
   // ---------- test TRIGGER 2 ----------
   function t2NoteHtml(startMs, endMs, cost, slip) {
     return `<div class="mu" style="margin-bottom:6px">TRIGGER 2, ${new Date(startMs).toLocaleDateString('pl-PL')}–${new Date(endMs).toLocaleDateString('pl-PL')}. READY: 1D, 4H i 1H w tym samym kierunku, w korekcie cena dotknęła aktywnej strefy OB/FVG (4H lub 1H). TRIGGER: wybicie linii korekty 1H zamknięciem 15M (+0,1 ATR) i 15M też w tym kierunku (4 z 4). Wejście na zamknięciu świecy wybicia, stop pod dołkiem korekty, cel 2R. Koszt ${cost}% + poślizg ${slip}%, wyniki netto. OI nie ma historii, więc nie jest tu liczony.</div>`
-      + `<div class="mu" style="font-size:11px;margin:6px 0">Kryteria ustalone z góry (30.11.2026), ustawienia: 50 coinów, okres 60 dni, koszt i poślizg domyślne. TRIGGER 2 uznajemy, jeśli średnie R po kosztach jest dodatnie w co najmniej 3 z 4 okien (teraz, 180, 360, 540 dni wstecz), a w oknie 540 dni (oglądanym na końcu) jest dodatnie i wyższe niż obecny TRIGGER (przycisk Start) w tym samym oknie. Potwierdzenie (sweep, Hurst) uznajemy za pomocne, jeśli „z” ma wyższe średnie R niż „bez” w co najmniej 3 z 4 okien, przy co najmniej 30 transakcjach w każdej grupie. Dopisane przed pierwszym uruchomieniem: wariant b (1W·1D·4H·1H zgodne, bez warunku 15M) i wariant c (TRIGGER 2 tylko przy obrocie 24h ≥ 20 mln USDT) oceniamy tym samym kryterium co TRIGGER 2; przy kilku wariantach któryś może przejść przypadkiem, więc rozstrzyga okno 540 dni. Wiersz „losowo”: te same coiny, czasy, stop i RR, kierunek losowy.</div>`;
+      + `<div class="mu" style="font-size:11px;margin:6px 0">Kryteria ustalone z góry (30.11.2026), ustawienia: 50 coinów, okres 60 dni, koszt i poślizg domyślne. TRIGGER 2 uznajemy, jeśli średnie R po kosztach jest dodatnie w co najmniej 3 z 4 okien (teraz, 180, 360, 540 dni wstecz), a w oknie 540 dni (oglądanym na końcu) jest dodatnie i wyższe niż obecny TRIGGER (przycisk Start) w tym samym oknie. Potwierdzenie (sweep, Hurst) uznajemy za pomocne, jeśli „z” ma wyższe średnie R niż „bez” w co najmniej 3 z 4 okien, przy co najmniej 30 transakcjach w każdej grupie. Dopisane przed pierwszym uruchomieniem: wariant b (1W·1D·4H·1H zgodne, bez warunku 15M) i wariant c (TRIGGER 2 tylko przy obrocie 24h ≥ 20 mln USDT) oceniamy tym samym kryterium co TRIGGER 2; przy kilku wariantach któryś może przejść przypadkiem, więc rozstrzyga okno 540 dni. Wiersz „losowo”: te same coiny, czasy, stop i RR, kierunek losowy.</div>`
+      + `<div class="mu" style="font-size:11px;margin:6px 0"><b>Kalibracja 2.12.2026</b> (po porażce w oknie 540 dni; jedna zmiana z uzasadnieniem): filtr BTC = sygnał tylko, gdy trend 1D BTC jest w tym samym kierunku. Filtr zostaje, jeśli w oknach 0, 180, 360 i 540 dni poprawia średnie R w co najmniej 3 z 4, a w oknie 540 dni daje co najmniej 0. Ostateczny test, jednorazowy, bez poprawek: okna 720 i 900 dni wstecz (nieoglądane przy TRIGGER 2). TRIGGER 2 + filtr BTC przechodzi, jeśli w obu ma dodatnie średnie R po kosztach i wyższe niż „losowo, kierunek wg trendu 1D”.</div>`;
   }
   async function runT2() {
     if (BT.running) { BT.stop = true; return; }
     BT.running = true; BT.stop = false; BT.trades = []; BT.skipped = []; $('btT2').textContent = 'Stop'; $('btRes').innerHTML = ''; $('btCsv').hidden = true;
     const nC = +$('btN').value, days = +$('btD').value, off = +$('btO').value, cost = +$('btC').value || 0, slip = +$('btS').value || 0, now = Date.now() - off * 86400e3, startMs = now - days * 86400e3, fetchEnd = off ? Math.min(Date.now(), now + 8 * 86400e3) : null;
-    const coins = S.coins.slice(0, nC), t0 = Date.now(), F = {}, base = [];
-    const rend = () => renderG([Engine.btCompare(BT.trades.filter(x => x.ag4), base, 'TRIGGER 2 (4 z 4)'), ...Engine.t2Groups(BT.trades)], t2NoteHtml(startMs, now, cost, slip) + brFunnelHtml(F));
+    const coins = S.coins.slice(0, nC), t0 = Date.now(), F = {}, base = [], baseB = []; let btc1d = [];
+    const rend = () => renderG([Engine.btCompare(BT.trades.filter(x => x.ag4 && x.btc === true), baseB, 'TRIGGER 2 + filtr BTC (kalibracja)'), Engine.btCompare(BT.trades.filter(x => x.ag4), base, 'TRIGGER 2 (4 z 4)'), ...Engine.t2Groups(BT.trades)], t2NoteHtml(startMs, now, cost, slip) + brFunnelHtml(F));
+    try { $('btProg').textContent = 'Pobieram trend dzienny BTC…'; btc1d = await klinesRange('BTCUSDT', '1d', startMs - 300 * 86400e3, fetchEnd); } catch (e) { btc1d = []; }
     try {
       for (let i = 0; i < coins.length && !BT.stop; i++) {
         const sym = coins[i].sym, say = m => { $('btProg').textContent = `Coin ${i + 1}/${coins.length}: ${sym.replace('USDT', '')} · ${m} · transakcji: ${BT.trades.filter(x => x.ag4).length}`; };
@@ -3290,9 +3295,11 @@ if (typeof document !== 'undefined') (() => {
         try {
           for (const [tf, back] of [['15m', 3], ['1h', 14], ['4h', 90], ['1d', 300], ['1w', 1400]]) { d[tf] = await klinesRange(sym, tf, startMs - back * 86400e3, fetchEnd); if (BT.stop) break; }
           if (BT.stop) break;
+          d.btc1d = btc1d;
           const tr = await Engine.backtestT2(d, { N: S.N, startMs, endMs: now, costPct: cost, slipPct: slip, funnel: F }, async f => { say(`liczę ${Math.round(f * 100)}%`); await sleep(0); return BT.stop; });
           BT.trades.push(...tr);
           const a = tr.filter(x => x.ag4); if (a.length) base.push(...Engine.btBaseline(d, a, { N: S.N, startMs, endMs: now, costPct: cost + slip, maxBars: 1344 }, 3000 + i));
+          const ab = a.filter(x => x.btc === true); if (ab.length) baseB.push(...Engine.btBaseline(d, ab, { N: S.N, startMs, endMs: now, costPct: cost + slip, maxBars: 1344 }, 5000 + i));
         } catch (e) { BT.skipped.push(sym.replace('USDT', '')); }
         rend();
       }
@@ -3373,8 +3380,8 @@ if (typeof document !== 'undefined') (() => {
   $('btTF').onclick = runTrendTest;
   $('btCsv').onclick = async () => {
     const gen = BT.trades.length && !BT.trades[0].pts, t2 = BT.trades.length && BT.trades[0].t2;
-    if (t2) { const h = ['data', 'coin', 'kierunek', 'interwaly', 'strefa', 'sweep', 'hurst_4H_skrajny_%', 'hurst_dolek_gorka', '1W_zgodny', 'obrot_24h_mln', 'ryzyko_ATR4H', 'koszt_R', 'status', 'R_brutto', 'R_netto', 'MFE_R', 'MAE_R'];
-      const csv = [h.join(',')].concat(BT.trades.map(x => [new Date(x.t).toISOString(), x.sym, x.dir > 0 ? 'LONG' : 'SHORT', x.ag4 ? '4z4' : '3z4', x.zone, x.sw.join('+') || 'brak', x.huX == null ? '' : x.huX.toFixed(0), x.hu ? 'tak' : 'nie', x.w1 == null ? '' : x.w1 ? 'tak' : 'nie', (x.turn / 1e6).toFixed(1), x.riskAtr.toFixed(2), x.costR.toFixed(3), x.status, x.r.toFixed(2), x.rNet.toFixed(3), x.mfe == null ? '' : x.mfe.toFixed(2), x.mae == null ? '' : x.mae.toFixed(2)].map(csvEsc).join(','))).join('\n');
+    if (t2) { const h = ['data', 'coin', 'kierunek', 'interwaly', 'strefa', 'sweep', 'hurst_4H_skrajny_%', 'hurst_dolek_gorka', '1W_zgodny', 'BTC_1D_zgodny', 'obrot_24h_mln', 'ryzyko_ATR4H', 'koszt_R', 'status', 'R_brutto', 'R_netto', 'MFE_R', 'MAE_R'];
+      const csv = [h.join(',')].concat(BT.trades.map(x => [new Date(x.t).toISOString(), x.sym, x.dir > 0 ? 'LONG' : 'SHORT', x.ag4 ? '4z4' : '3z4', x.zone, x.sw.join('+') || 'brak', x.huX == null ? '' : x.huX.toFixed(0), x.hu ? 'tak' : 'nie', x.w1 == null ? '' : x.w1 ? 'tak' : 'nie', x.btc == null ? '' : x.btc ? 'tak' : 'nie', (x.turn / 1e6).toFixed(1), x.riskAtr.toFixed(2), x.costR.toFixed(3), x.status, x.r.toFixed(2), x.rNet.toFixed(3), x.mfe == null ? '' : x.mfe.toFixed(2), x.mae == null ? '' : x.mae.toFixed(2)].map(csvEsc).join(','))).join('\n');
       const ta = $('btTa'); ta.value = csv; ta.hidden = false; ta.focus(); ta.select();
       try { await navigator.clipboard.writeText(csv); $('btCsv').textContent = 'Skopiowano'; } catch (e) { $('btCsv').textContent = 'Zaznaczono, skopiuj ręcznie'; } return; }
     const head = gen ? ['data', 'coin', 'kierunek', 'wariant', 'ext_ATR', 'glebokosc_sweepu_ATR', 'koszt_R', 'status', 'R_brutto', 'R_netto'] : ['data', 'coin', 'kierunek', 'wynik', 'wynik_baza', 'LS_%', 'strefa', 'wejscie_typ', 'pkt_trend', 'pkt_strefa', 'pkt_vp', 'pkt_hurst', 'status', 'R_brutto', 'R_netto', 'zmiana_dnia_%', 'miejsce_dnia', 'coinow', 'w_ruchach_dnia'];
