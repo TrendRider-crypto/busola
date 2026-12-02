@@ -544,6 +544,36 @@ html.light body.fold #top #nav button .n,html.light body.fold #top .bs{color:#8e
 html.light body.fold #srchBox,html.light body.fold #clock,html.light body.fold #clk2,html.light body.fold #btnTheme,html.light body.fold #srcChip,html.light body.fold #tbar .applink{background:#fff;border-color:transparent;box-shadow:var(--shd)}
 html.light body.fold #evView,html.light body.fold #evView .evw{border-color:transparent;box-shadow:none}
 html.light body.fold #list .row{background:linear-gradient(180deg,#eef1f4,#e6eaee);border-color:#dde2e7;box-shadow:none}html.light body.fold #list .row.sel{border-color:var(--acc);box-shadow:0 0 0 1px rgba(0,112,78,.3)}
+
+/* ---- Prawa kolumna bez przewijania na Foldzie (3.12): ciaśniejsze kafle ---- */
+body.fold #rcol{gap:8px}
+body.fold #rcol #sbar,body.fold #ivCard,body.fold #stCard{padding:8px 12px}
+body.fold #rcol .oc-h{margin-bottom:4px}
+body.fold #stCard::before{margin-bottom:3px}
+body.fold #rcol .fo1{margin:0 0 6px}
+body.fold #rcol .oc-b button{height:32px;min-height:32px;padding-top:0;padding-bottom:0}
+body.fold #ivCard .ivg{gap:5px}
+body.fold #ivCard .iv{height:26px;min-height:26px;padding-top:0;padding-bottom:0;display:flex;align-items:center;justify-content:center}
+body.fold #stCard .sc-r{gap:2px}
+body.fold #stCard .lay{line-height:15px;min-height:15px;margin:0}
+body.fold #liqRow{margin-top:5px;padding-top:5px}
+body.fold #liqRow .go{height:28px;min-height:28px;padding-top:0;padding-bottom:0}
+body.fold #rcol .oc-i{margin:0 0 6px;font-size:11.5px;line-height:15px}
+body.fold #rcol .oc-i .wn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.fold #rcol .oc-i .wn+.wn{display:none}
+body.fold #rcol .fo1{margin-bottom:4px}
+body.fold #rcol .oc-i{margin-bottom:4px}
+body.fold #rcol .oc-b button{height:30px;min-height:30px}
+body.fold #stCard .lay{line-height:14px;min-height:14px}
+body.fold #ivCard .ivg{gap:4px}
+body.fold #liqRow .lq{font-size:11px;letter-spacing:-.1px}body.fold #liqRow .go{padding-left:10px;padding-right:10px;font-size:12px}
+
+/* ---- Pasek narzędzi przy wykresie: przyciski kurczą się, żeby wszystkie były widoczne (3.12) ---- */
+body.fold #vtools{overflow:hidden;justify-content:flex-start}
+body.fold #vtools > *{flex:0 1 38px!important;min-height:24px!important}
+body.fold #vtools > .vsep{flex:0 0 1px;min-height:1px;margin:2px 6px}
+body.fold #vtools > .ddw > .ddb,body.fold #vtools > .ddw > button{height:100%;min-height:24px}
+body.fold #vtools > button{height:auto!important;max-height:38px}body.fold #vtools > .ddw{display:flex!important}body.fold #vtools > .ddw > .ddb{height:auto!important;flex:1}
 </style>
 </head>
 <body>
