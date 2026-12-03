@@ -699,6 +699,7 @@ body.fold #vtools > button{height:auto!important;max-height:38px}body.fold #vtoo
       <div class="mrow"><button id="jRefresh">Odśwież wyniki</button><button id="jCsv">Kopiuj CSV</button><button id="jClear">Wyczyść</button></div>
       <textarea id="jTa" hidden readonly rows="4"></textarea>
       <div id="jList"></div>
+      <div id="j2"></div><div class="mrow"><button id="jCsv2">Kopiuj CSV TRIGGER 2</button></div>
     </div>
   </aside>
 </div>
@@ -1586,7 +1587,9 @@ const Engine = (() => {
     const bs = (arr, t) => { let lo = 0, hi = arr.length; while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m].time < t) lo = m + 1; else hi = m; } return lo; };
     const win = (c, n) => c.slice(Math.max(0, n - 500), n);
     const wk = data['1w'] || [], bd = data.btc1d || []; let p1 = 0, p4 = 0, pD = 0, pW = 0, pB = 0, steps = 0;
-    for (let j = 60; j < c15.length - 2; j++) {
+    // o.live = teraz (ms): cichy zapis na żywo. Przeglądamy ostatnie 4 godz. świec 15M (żeby znać linie wybite wcześniej),
+    // a sygnał zapisujemy tylko z wybicia na jednej z ostatnich zamkniętych świec (do 35 min). Reguły identyczne jak w teście.
+    for (let j = o.live ? Math.max(60, c15.length - 17) : 60; j < (o.live ? c15.length : c15.length - 2); j++) {
       const t = c15[j].closeTime; if (t < o.startMs) continue; if (t > o.endMs) break;
       if (tick && (++steps % 600 === 0)) { const stop = await tick(j / c15.length); if (stop) break; }
       while (pD < d1.length && d1[pD].closeTime <= t) pD++; while (p4 < c4.length && c4[p4].closeTime <= t) p4++; while (p1 < c1.length && c1[p1].closeTime <= t) p1++; while (pW < wk.length && wk[pW].closeTime <= t) pW++; while (pB < bd.length && bd[pB].closeTime <= t) pB++;
@@ -1599,6 +1602,7 @@ const Engine = (() => {
       let st = lines[ln.key + '|' + d]; if (!st) { st = lines[ln.key + '|' + d] = { broken: false }; fc('1. linie korekty przy 1D=4H=1H (unikalne)'); }
       if (st.broken || !(x.close > lineAt(ln, ts) + o.bufAtr * ln.atr)) continue;
       st.broken = true; fc('2. wybicie: zamknięcie 15M za linią');
+      if (o.live && t < o.live - 35 * 60e3) continue;
       const k0 = bs(c15, ln.t1), ent = c15[j].close, entV = V15[j].close;
       // strefa wejścia: aktywna OB/FVG zgodna z kierunkiem, dotknięta w czasie korekty, po właściwej stronie wejścia
       const zs = [...memo('z4', p4, () => zones(win(c4, p4), o.N).map(z => ({ ...z, tf: '4H' }))), ...memo('z1', p1, () => zones(win(c1, p1), o.N).map(z => ({ ...z, tf: '1H' })))].filter(z => !z.t1 && z.dir === d && (d > 0 ? z.bottom < ent : z.top > ent));
@@ -1611,8 +1615,8 @@ const Engine = (() => {
       if (!(risk > 0 && risk >= o.minRisk * a4 && risk <= o.maxRisk * a4)) { fc('3x. stop poza progami 0,5–3 ATR(4H)'); continue; }
       if (last[d] && t <= last[d]) { fc('3y. poprzednia pozycja w tym kierunku trwa'); continue; }
       const ag4 = analyze(c15.slice(Math.max(0, j + 1 - 500), j + 1), o.N).trend === d;
-      const sig = { sym: data.sym, dir: d, t, entry: ent, stop: d > 0 ? stopV : -stopV, rr: o.minRR }, rs = resolveTrade(sig, c15.slice(j + 1, j + 2 + o.maxBars), o.maxBars);
-      if (rs.status === 'open') { fc('3z. pozycja nie zamknęła się w limicie'); continue; }
+      const sig = { sym: data.sym, dir: d, t, entry: ent, stop: d > 0 ? stopV : -stopV, rr: o.minRR }, rs = o.live ? { status: 'open', r: null, mfe: 0, mae: 0 } : resolveTrade(sig, c15.slice(j + 1, j + 2 + o.maxBars), o.maxBars);
+      if (rs.status === 'open' && !o.live) { fc('3z. pozycja nie zamknęła się w limicie'); continue; }
       last[d] = rs.exitTime || t; fc(ag4 ? '4. TRANSAKCJA: TRIGGER 2 (4 z 4)' : '4. transakcja informacyjna: 3 z 4 (15M przeciw)');
       // potwierdzenia, tylko z danych znanych w chwili wybicia
       const sw = [];
@@ -1622,7 +1626,7 @@ const Engine = (() => {
       const cost = ((o.costPct + o.slipPct) / 100 * ent) / risk;
       const w1 = pW >= 10 ? analyze(win(wk, pW), o.N).trend === d : null; let turn = 0; for (let k = Math.max(0, p1 - 24); k < p1; k++) turn += c1[k].volume * c1[k].close;
       const btc = pB >= 30 ? memo('tB', pB, () => analyze(win(bd, pB), o.N).trend) === d : null;
-      out.push({ ...sig, t2: true, w1, btc, turn, liq: turn >= 20e6, status: rs.status, r: rs.r, rNet: rs.r - cost, costR: cost, ag4, zone: zone.kind + ' ' + zone.tf, sw, huX, hu: huX != null && (d > 0 ? huX < 0 : huX > 100), hu25: huX != null && (d > 0 ? huX <= 25 : huX >= 75), riskAtr: risk / a4, mfe: rs.mfe, mae: rs.mae });
+      out.push({ ...sig, t2: true, w1, btc, turn, liq: turn >= 20e6, status: rs.status, r: rs.r, rNet: o.live ? null : rs.r - cost, costR: cost, ag4, zone: zone.kind + ' ' + zone.tf, sw, huX, hu: huX != null && (d > 0 ? huX < 0 : huX > 100), hu25: huX != null && (d > 0 ? huX <= 25 : huX >= 75), riskAtr: risk / a4, mfe: rs.mfe, mae: rs.mae });
     }
     return out;
   }
@@ -2538,7 +2542,7 @@ if (typeof document !== 'undefined') (() => {
           const cs = await computeSetup(c.sym);
           S.trends[c.sym] = Object.fromEntries(Object.entries(cs.tr).map(([k, v]) => [k, { trend: v.trend }]));
           S.scores[c.sym] = summ(cs.res)
-          SPK[c.sym] = ((cs.tr['1h'] && cs.tr['1h'].c) || []).slice(-24).map(k => k.close); flowNote(c.sym, cs);
+          SPK[c.sym] = ((cs.tr['1h'] && cs.tr['1h'].c) || []).slice(-24).map(k => k.close); flowNote(c.sym, cs); await t2Live(c.sym, cs);
           logSignal(c.sym, cs); structObs(c.sym, cs);
         } catch (e) { S.trends[c.sym] = null; }
         done++; $('btnScan').textContent = `Skanuję ${done}/${S.coins.length}`; $('scanBar').firstChild.firstChild.style.width = (done / S.coins.length * 100) + '%'; $('scanBar').lastChild.textContent = `${done}/${S.coins.length} rynków`;
@@ -2932,6 +2936,28 @@ if (typeof document !== 'undefined') (() => {
   ['live', 'demo'].forEach(m => { try { const a = JSON.parse(localStorage.getItem('journal_' + m) || '[]'); if (Array.isArray(a)) J[m] = a.filter(x => x && x.sym && x.entry && x.stop); } catch (e) { /* pusty dziennik */ } });
   const jl = () => J[S.demo ? 'demo' : 'live'];
   const saveJ = () => { try { localStorage.setItem('journal_' + (S.demo ? 'demo' : 'live'), JSON.stringify(jl())); } catch (e) { /* tylko w pamięci strony */ } };
+  // ---------- TRIGGER 2: cichy zapis na żywo (bez pieniędzy, osobno od Dziennika TRIGGER) ----------
+  // Dodane 3.12.2026 po teście na historii (3 okresy na plus, okres 540 dni wyraźnie na minus, filtr BTC nie pomógł).
+  // Zapisujemy sygnały, żeby ocenić TRIGGER 2 na nowych danych, których nikt jeszcze nie widział. Obecny TRIGGER i jego Dziennik bez zmian.
+  const J2 = { live: [], demo: [] };
+  ['live', 'demo'].forEach(m => { try { const a = JSON.parse(localStorage.getItem('journal2_' + m) || '[]'); if (Array.isArray(a)) J2[m] = a.filter(x => x && x.sym && x.entry && x.stop); } catch (e) { /* pusty */ } });
+  const jl2 = () => J2[S.demo ? 'demo' : 'live'];
+  const saveJ2 = () => { try { localStorage.setItem('journal2_' + (S.demo ? 'demo' : 'live'), JSON.stringify(jl2())); } catch (e) { /* tylko w pamięci strony */ } };
+  let BTC1D = [];
+  async function t2Live(sym, cs) {
+    try {
+      const tr = cs.tr; if (!tr || !tr['15m'] || !tr['1h'] || !tr['4h'] || !tr['1d']) return;
+      if (sym === 'BTCUSDT') BTC1D = tr['1d'].c;
+      const d = { sym, '15m': tr['15m'].c, '1h': tr['1h'].c, '4h': tr['4h'].c, '1d': tr['1d'].c, '1w': (tr['1w'] && tr['1w'].c) || [], btc1d: BTC1D };
+      const now = Date.now(), out = await Engine.backtestT2(d, { N: S.N, live: now, endMs: now });
+      for (const x of out) {
+        if (!x.ag4) continue;   // TRIGGER 2 = 4 z 4; sygnały 3 z 4 nie są zapisywane
+        const sig = { id: sym + '|' + x.t + '|' + x.dir, sym, dir: x.dir, t: x.t, entry: x.entry, stop: x.stop, rr: x.rr, zone: x.zone, btc: x.btc, w1: x.w1, sw: x.sw, hu: x.hu, turn: x.turn, liq: x.liq, status: 'open', r: null, mfe: 0, mae: 0, ex: U.ex };
+        if (Engine.isDuplicate(jl2(), sig)) continue;
+        jl2().push(sig); saveJ2();
+      }
+    } catch (e) { /* bez zapisu przy błędzie danych */ }
+  }
   function logSignal(sym, cs) {
     const sig = Engine.makeSignal(sym, cs.res, cs.price, Date.now());
     if (!sig || Engine.isDuplicate(jl(), sig)) return;
@@ -2960,7 +2986,8 @@ if (typeof document !== 'undefined') (() => {
   async function updateJournal() {
     const open = jl().filter(x => x.status === 'open');
     for (const x of open) { try { Object.assign(x, Engine.resolveTrade(x, await klinesSince(x.sym, x.t))); } catch (e) { /* spróbujemy przy następnym odświeżeniu */ } }
-    saveJ(); renderJournal();
+    for (const x of jl2().filter(y => y.status === 'open')) { try { Object.assign(x, Engine.resolveTrade(x, await klinesSince(x.sym, x.t))); } catch (e) { /* następnym razem */ } }
+    saveJ(); saveJ2(); renderJournal();
   }
   function renderJournal() {
     const list = jl();
@@ -2974,10 +3001,18 @@ if (typeof document !== 'undefined') (() => {
     $('jStats').innerHTML = `<div class="jst"><span class="h">${S.demo ? 'DEMO' : 'LIVE'}</span><span class="h">zamk.</span><span class="h">wygr.</span><span class="h">suma</span><span class="h">śr.</span><span class="h">PF</span>${row('Wszystkie', list)}${row('z LS', list.filter(x => x.ls > 0))}${row('bez LS', list.filter(x => !x.ls))}${row('w Ruchach dnia', list.filter(x => x.rk && x.rk.inMap))}${row('poza Ruchami', list.filter(x => x.rk && !x.rk.inMap))}${row('przepływ zgodny', list.filter(x => x.flow && x.flow === (x.dir > 0 ? 'lb' : 'sb')))}${row('przepływ inny', list.filter(x => x.flow && x.flow !== (x.dir > 0 ? 'lb' : 'sb')))}${row('przepływ zgodny, 3 giełdy', list.filter(x => x.flow3 && x.flow3 === (x.dir > 0 ? 'lb' : 'sb')))}${row('przepływ inny, 3 giełdy', list.filter(x => x.flow3 && x.flow3 !== (x.dir > 0 ? 'lb' : 'sb')))}</div>` +
       `<div class="mu" style="font-size:11px">${n < 30 ? `Mało danych (${n} zamkniętych): wnioski dopiero od ok. 30 zamkniętych sygnałów.${S.demo ? ' To dane syntetyczne, tylko do testu.' : ''}` : 'Wynik w R = wielokrotność ryzyka na transakcję (1R = odległość wejścia od stopu).'}</div>`;
     const stTxt = x => x.status === 'open' ? `<span class="wr">otwarty${x.mfe ? ' · MFE ' + x.mfe.toFixed(1) + 'R' : ''}</span>` : x.status === 'win' ? `<b class="up">${fR(x.r)}</b>` : x.status === 'loss' ? `<b class="dn">${fR(x.r)}</b>` : `<span class="${x.r >= 0 ? 'up' : 'dn'}">wygasł ${fR(x.r)}</span>`;
+    const l2 = jl2(), n2 = Engine.journalStats(l2).n;
+    $('j2').innerHTML = `<div class="oc-h" style="margin-top:12px">TRIGGER 2 · cichy test na żywo (bez pieniędzy)</div><div class="mu" style="font-size:11px;margin-bottom:6px">Zapis od 3.12.2026. Na historii: 3 okresy na plus, okres IV–VI 2025 wyraźnie na minus. Te sygnały pokażą, ile TRIGGER 2 jest wart na nowych danych. ${n2 < 30 ? `Zamkniętych: ${n2}. Wnioski od ok. 30, a uczciwie od ok. 100 z wielu różnych dni.` : ''}</div>`
+      + `<div class="jst"><span class="h">TRIGGER 2</span><span class="h">zamk.</span><span class="h">wygr.</span><span class="h">suma</span><span class="h">śr.</span><span class="h">PF</span>${row('Wszystkie', l2)}${row('BTC 1D zgodny', l2.filter(x => x.btc === true))}${row('BTC 1D przeciw', l2.filter(x => x.btc === false))}${row('LONG', l2.filter(x => x.dir > 0))}${row('SHORT', l2.filter(x => x.dir < 0))}</div>`
+      + ([...l2].reverse().slice(0, 30).map(x => `<div class="jrow"><span><b class="${x.dir > 0 ? 'up' : 'dn'}">${x.sym.replace('USDT', '')} ${x.dir > 0 ? '↑ LONG' : '↓ SHORT'}</b> <small>${fdate(x.t / 1000)} · ${esc(x.zone || '')}${x.btc === true ? ' · BTC zgodny' : x.btc === false ? ' · BTC przeciw' : ''}${x.sw && x.sw.length ? ' · sweep ' + x.sw.join('+') : ''}</small></span><span>${stTxt(x)}</span><small class="mu" style="grid-column:1/3">we ${fmt(x.entry)} · st ${fmt(x.stop)} · cel ${fmt(x.entry + x.dir * (x.rr || 2) * Math.abs(x.entry - x.stop))}</small></div>`).join('') || '<span class="mu">Jeszcze brak sygnałów TRIGGER 2. Zapisują się same przy każdym skanie.</span>');
     $('jList').innerHTML = [...list].reverse().map(x => `<div class="jrow"><span><b class="${x.dir > 0 ? 'up' : 'dn'}">${x.sym.replace('USDT', '')} ${x.dir > 0 ? '↑ LONG' : '↓ SHORT'}</b> <small>${fdate(x.t / 1000)} · ${x.score} pkt${x.ls ? ' (LS +' + x.ls + '%)' : ''} · ${esc(x.zone)}${x.rk ? ` · Ruchy dnia ${x.rk.pos}/${x.rk.n}${x.rk.inMap ? ' ✓' : ''}` : ''}${x.flow ? ' · ' + FLOWLAB[x.flow] : ''}${x.flow3 ? ' · 3 giełdy: ' + FLOWLAB[x.flow3] : ''}</small></span><span>${stTxt(x)}</span><small class="mu" style="grid-column:1/3">we ${fmt(x.entry)} · st ${fmt(x.stop)} · cel ${fmt(x.entry + x.dir * (x.rr || 2) * Math.abs(x.entry - x.stop))}</small></div>`).join('') || '<span class="mu">Brak sygnałów. Włącz „Auto-skan" albo uruchom „Skanuj trendy", a TRIGGER zapisze się tutaj.</span>';
   }
   const FLOWLAB = { lb: 'Nowe longi', sb: 'Nowe shorty', sc: 'Zamykanie shortów', lu: 'Zamykanie longów', flat: 'Bez wyraźnego ruchu' };
   const csvEsc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  function journalCsv2() {
+    const head = ['data', 'coin', 'kierunek', 'strefa', 'BTC_1D_zgodny', 'sweep', 'hurst_dolek_gorka', 'obrot_24h_mln', 'wejscie', 'stop', 'cel', 'status', 'R', 'MFE_R', 'MAE_R'];
+    return [head.join(',')].concat(jl2().map(x => [new Date(x.t).toISOString(), x.sym, x.dir > 0 ? 'LONG' : 'SHORT', x.zone, x.btc == null ? '' : x.btc ? 'tak' : 'nie', (x.sw || []).join('+') || 'brak', x.hu ? 'tak' : 'nie', x.turn ? (x.turn / 1e6).toFixed(1) : '', x.entry, x.stop, x.entry + x.dir * (x.rr || 2) * Math.abs(x.entry - x.stop), x.status, x.r == null ? '' : x.r.toFixed(2), (x.mfe || 0).toFixed(2), (x.mae || 0).toFixed(2)].map(csvEsc).join(','))).join('\n');
+  }
   function journalCsv() {
     const head = ['data', 'coin', 'kierunek', 'wynik', 'wynik_baza', 'LS_%', 'strefa', 'wejscie', 'stop', 'cel', 'status', 'R', 'MFE_R', 'MAE_R', 'uzyto_1W', 'zmiana_dnia_%', 'miejsce_dnia', 'coinow', 'w_ruchach_dnia', 'cena_4g_%', 'OI_4g_%', 'przeplyw', 'OI_4g_3gieldy_%', 'przeplyw_3gieldy'];
     return [head.join(',')].concat(jl().map(x => [new Date(x.t).toISOString(), x.sym, x.dir > 0 ? 'LONG' : 'SHORT', x.score, x.base, x.ls || 0, x.zone, x.entry, x.stop, x.entry + x.dir * (x.rr || 2) * Math.abs(x.entry - x.stop), x.status, x.r == null ? '' : x.r.toFixed(2), (x.mfe || 0).toFixed(2), (x.mae || 0).toFixed(2), x.w1 === false ? 'nie' : 'tak', x.rk ? x.rk.chg : '', x.rk ? x.rk.pos : '', x.rk ? x.rk.n : '', x.rk ? (x.rk.inMap ? 'tak' : 'nie') : '', x.p4 ?? '', x.oi4 ?? '', x.flow ? FLOWLAB[x.flow] : '', x.oi4x ?? '', x.flow3 ? FLOWLAB[x.flow3] : ''].map(csvEsc).join(','))).join('\n');
@@ -3514,6 +3549,13 @@ if (typeof document !== 'undefined') (() => {
     try { await navigator.clipboard.writeText(csv); $('jCsv').textContent = 'Skopiowano'; }
     catch (e) { $('jCsv').textContent = 'Zaznaczono, skopiuj ręcznie'; }
     setTimeout(() => { $('jCsv').textContent = 'Kopiuj CSV'; }, 2500);
+  };
+  $('jCsv2').onclick = async () => {
+    const csv = journalCsv2(), ta = $('jTa');
+    ta.value = csv; ta.hidden = false; ta.focus(); ta.select();
+    try { await navigator.clipboard.writeText(csv); $('jCsv2').textContent = 'Skopiowano'; }
+    catch (e) { $('jCsv2').textContent = 'Zaznaczono, skopiuj ręcznie'; }
+    setTimeout(() => { $('jCsv2').textContent = 'Kopiuj CSV TRIGGER 2'; }, 2500);
   };
   let clearArmed = 0;
   $('jClear').onclick = () => {
