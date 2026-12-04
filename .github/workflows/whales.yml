@@ -1,0 +1,30 @@
+name: Wieloryby Hyperliquid (lista dla Nawigatora)
+
+# Raz dziennie zapisuje listę 150 największych portfeli Hyperliquid na gałęzi "whales" (plik whales.json).
+# Gałąź ma zawsze jeden commit (nadpisywany), więc repozytorium nie puchnie.
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: whales
+  cancel-in-progress: false
+
+jobs:
+  whales:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pobierz ranking i zapisz listę
+        run: |
+          python3 collector/whales.py /tmp/whales.json
+          mkdir /tmp/w && cd /tmp/w && git init -q -b whales
+          cp /tmp/whales.json .
+          git config user.name "busola-collector"; git config user.email "collector@users.noreply.github.com"
+          git add whales.json && git commit -q -m "wieloryby $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" whales:whales

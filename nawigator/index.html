@@ -631,6 +631,40 @@ html.glass.g-neon body.fold #pxTop b{text-shadow:0 0 14px rgba(198,244,50,.35)}
 html.glass.g-neon body.fold #list .row .scn:empty{display:none}
 html.glass.g-neon body.fold #sbar .fbig{width:48px;height:48px;font-size:19px!important}
 html.glass.g-neon body.fold #sbar .fo1{margin-bottom:2px}
+
+/* ---- Mapa zleceń (zakładka w Nawigatorze Fold) ---- */
+#obz{display:none}
+body.fold[data-vt="z"] #obz{display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;flex:1;min-height:0}
+body.fold[data-vt="z"] #cgrid,body.fold[data-vt="z"] #under,body.fold[data-vt="z"] #bar .b2,body.fold[data-vt="z"] #info{display:none!important}
+body.fold[data-vt="z"] #rcol{display:none}
+body.fold[data-vt="z"] #main{grid-column:2/4}
+body.fold[data-vt="z"] #chartCard{display:flex;flex-direction:column;height:100%}
+#obz .oz-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#obz .seg{display:flex;gap:2px;padding:2px;border-radius:10px;background:rgba(0,0,0,.25);border:1px solid var(--gl,rgba(255,255,255,.12))}
+#obz .seg button{height:28px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--mut);font:inherit;font-size:12px;white-space:nowrap}
+#obz .seg button.on{background:rgba(255,255,255,.1);color:var(--txt);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+html.glass.g-neon #obz .seg button.on{background:rgba(198,244,50,.14);color:#e6ff9a;box-shadow:inset 0 0 0 1px rgba(198,244,50,.4)}
+#obz .mu{color:var(--mut);font-size:11.5px}
+#obz .oz-body{display:grid;grid-template-columns:minmax(0,1fr) 236px;gap:10px;min-height:0}
+#obz .oz-l{display:grid;grid-template-rows:minmax(0,1fr) 124px;gap:8px;min-height:0}
+#obz .oz-cv{position:relative;min-height:0;border-radius:12px;overflow:hidden;border:1px solid var(--gl,rgba(255,255,255,.12));background:#050303}
+#obz canvas{display:block;width:100%;height:100%}
+#obz .oz-empty{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;color:#c9a99a;font-size:13px}
+#obz .oz-r{display:flex;flex-direction:column;gap:8px;min-height:0;overflow-y:auto;scrollbar-width:none}
+#obz .oz-p{padding:9px 11px;border-radius:14px;border:1px solid var(--gl,rgba(255,255,255,.12));background:linear-gradient(160deg,var(--pg1,rgba(255,255,255,.06)),var(--pg2,rgba(255,255,255,.03)))}
+#obz h4{font-size:12.5px;margin:0 0 5px;font-weight:600}
+#obz .oz-leg{height:8px;border-radius:4px;background:linear-gradient(90deg,#080404,#460606,#96120a,#d73c0c,#f59614,#fae13c,#ffffeb)}
+#obz .oz-legv{display:flex;justify-content:space-between;font-size:10px;color:var(--mut);margin-top:2px}
+#obz .oz-s{font-size:10.5px;line-height:1.35;margin-top:4px}
+#obz .oz-w{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:12px}
+#obz .oz-bar{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;font-size:12px;margin:3px 0}
+#obz .oz-bar .bar{height:7px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden;display:flex}
+#obz .oz-bar .bar i{display:block;height:100%}
+#obz .oz-src{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;font-size:11px}
+#obz .up{color:var(--up)}#obz .dn{color:var(--dn)}
+html.light #obz .oz-cv{background:#050303}
+
+#obz .oz-empty[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -3668,6 +3702,7 @@ if (typeof document !== 'undefined') (() => {
     const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'light' ? '#f2f5f4' : '#020202';
     $('btnTheme').textContent = themeIcon(t); $('btnTheme').title = 'Motyw: ' + ({ dark: 'ciemny', light: 'jasny', glass: 'szkło' })[t] + ' (stuknij, aby zmienić)'; draw();
   };
+  window.S = S;   // stan Nawigatora dla modułu Mapa zleceń (tylko odczyt)
   $('btnTheme').textContent = themeIcon(curTheme());
   $('btnTheme').onclick = () => setTheme(({ dark: 'light', light: 'glass', glass: 'dark' })[curTheme()], true);
   $('btnDemo').onclick = async () => {
@@ -4047,6 +4082,319 @@ if (typeof document !== 'undefined') (() => {
   };
   let q = 0; new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; mark(); }); }).observe(document.body, { childList: true, subtree: true, characterData: true });
   mark();
+})();
+</script>
+<script>
+/* =====================================================================================
+   MAPA ZLECEŃ (styl FireCharts) + CVD wg wielkości zleceń + WIELORYBY  (4.12.2026)
+   Tylko informacja na ekranie. Nie zmienia oceny, statusów ani TRIGGERA.
+   Dane na żywo z publicznych strumieni giełd (bez kluczy), zbierane, gdy Nawigator jest otwarty:
+   - arkusz zleceń: Binance Futures (diff + snapshot 1000), Bybit linear (500 poziomów), OKX swap (400 poziomów)
+   - transakcje: te same giełdy, dzielone na 5 grup wielkości (do 1 tys. $, 1–10 tys., 10–100 tys., 100 tys.–1 mln, ponad 1 mln)
+   Co 60 s zapis kolumny: suma zleceń w $ na koszyk ceny (0,05% ceny), osobno dla giełd, plus delta transakcji.
+   Historia w pamięci przeglądarki (IndexedDB) do 7 dni na coin. Zbierane: BTC i aktualnie wybrany coin.
+   ===================================================================================== */
+(function () {
+  if (!document.body.classList.contains('fold')) return;
+  const SS = () => window.S || {};
+  const $ = id => document.getElementById(id);
+  const EXS = ['Binance', 'Bybit', 'OKX'], EXK = { Binance: 'B', Bybit: 'Y', OKX: 'O' };
+  const BUCK = [1e3, 1e4, 1e5, 1e6], BLAB = ['<1 tys.', '1–10 tys.', '10–100 tys.', '0,1–1 mln', '>1 mln'], BCOL = ['#f59e0b', '#4ade80', '#f87171', '#a78bfa', '#e2e8f0'];
+  const bIdx = u => { let i = 0; while (i < BUCK.length && u >= BUCK[i]) i++; return i; };
+  const SAMPLE_MS = 60e3, KEEP_MS = 7 * 86400e3, RANGE = 0.05;   // zapis ±5% od ceny
+  const fmtUsd = v => v >= 1e6 ? (v / 1e6).toFixed(1).replace('.', ',') + ' mln $' : v >= 1e3 ? Math.round(v / 1e3) + ' tys. $' : Math.round(v) + ' $';
+  const fmtPx = p => p >= 1000 ? Math.round(p).toLocaleString('pl-PL') : p >= 1 ? p.toFixed(3).replace('.', ',') : p.toPrecision(4).replace('.', ',');
+  const prefixMult = sym => { const m = /^(1000+)/.exec(sym); return m ? +m[1] : 1; };
+  const baseOf = sym => sym.replace(/USDT$/, '').replace(/^1000+/, '');
+  const niceBin = mid => { const r = mid * 0.0005, e = Math.pow(10, Math.floor(Math.log10(r))), m = r / e; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * e; };
+
+  // ---------- IndexedDB: kolumny w paczkach godzinowych ----------
+  let dbp = null;
+  const db = () => dbp || (dbp = new Promise((res) => { try { const r = indexedDB.open('nawigator_obmap', 1); r.onupgradeneeded = () => { r.result.createObjectStore('h'); r.result.createObjectStore('meta'); }; r.onsuccess = () => res(r.result); r.onerror = () => res(null); } catch (e) { res(null); } }));
+  const idb = async (store, mode, fn) => { const d = await db(); if (!d) return null; return new Promise(res => { try { const tx = d.transaction(store, mode), st = tx.objectStore(store), q = fn(st); tx.oncomplete = () => res(q && q.result); tx.onerror = () => res(null); } catch (e) { res(null); } }); };
+  const hourKey = (sym, t) => sym + '|' + Math.floor(t / 3600e3);
+
+  // ---------- jeden coin: książki trzech giełd + transakcje ----------
+  const FEEDS = new Map();
+  function makeFeed(sym) {
+    const f = { sym, mult: prefixMult(sym), bin: 0, cols: [], ex: {}, acc: { B: [0, 0, 0, 0, 0], Y: [0, 0, 0, 0, 0], O: [0, 0, 0, 0, 0] }, pulled: [], closed: false, timer: null };
+    EXS.forEach(n => f.ex[n] = { bids: new Map(), asks: new Map(), ok: false, st: 'łączę…', ws: null, ping: null, retry: 0 });
+    return f;
+  }
+  const midOf = f => { const m = []; EXS.forEach(n => { const e = f.ex[n]; if (!e.ok || !e.bids.size || !e.asks.size) return; let b = -Infinity, a = Infinity; e.bids.forEach((q, p) => { if (p > b) b = p; }); e.asks.forEach((q, p) => { if (p < a) a = p; }); if (isFinite(b) && isFinite(a) && a >= b) m.push((a + b) / 2); }); return m.length ? m.reduce((x, y) => x + y, 0) / m.length : 0; };
+  const applyLv = (map, lv, conv) => lv.forEach(x => { const p = conv.p(+x[0]), q = +x[1]; if (!(p > 0)) return; if (!(q > 0)) map.delete(p); else map.set(p, conv.u(+x[0], q)); });
+
+  function wsOpen(f, n, url, onOpen, onMsg) {
+    const e = f.ex[n]; if (f.closed) return;
+    let ws; try { ws = new WebSocket(url); } catch (er) { e.st = 'błąd połączenia'; return; }
+    e.ws = ws;
+    ws.onopen = () => { e.retry = 0; onOpen(ws); };
+    ws.onmessage = ev => { if (typeof ev.data !== 'string' || ev.data === 'pong') return; let m; try { m = JSON.parse(ev.data); } catch (er) { return; } onMsg(m, ws); };
+    ws.onclose = () => { clearInterval(e.ping); e.ok = false; if (f.closed) return; e.st = 'rozłączono, ponawiam…'; const d = Math.min(60e3, 2e3 * Math.pow(2, e.retry++)); setTimeout(() => connect(f, n), d); };
+    ws.onerror = () => { try { ws.close(); } catch (er) { /* */ } };
+  }
+  async function connect(f, n) {
+    const e = f.ex[n]; e.bids.clear(); e.asks.clear(); e.ok = false;
+    const s = f.sym, lo = s.toLowerCase();
+    if (n === 'Binance') {
+      let buf = [], synced = false, last = 0;
+      const conv = { p: p => p, u: (p, q) => q };
+      const sync = async () => {
+        try {
+          const r = await fetch(`https://fapi.binance.com/fapi/v1/depth?symbol=${s}&limit=1000`); const snap = await r.json(); if (!snap || !snap.bids) throw 0;
+          e.bids.clear(); e.asks.clear(); applyLv(e.bids, snap.bids, conv); applyLv(e.asks, snap.asks, conv); last = snap.lastUpdateId;
+          buf = buf.filter(x => x.u >= last); synced = true; let first = true;
+          for (const x of buf) { if (first && !(x.U <= last && x.u >= last)) { synced = false; break; } first = false; applyLv(e.bids, x.b, conv); applyLv(e.asks, x.a, conv); last = x.u; }
+          buf = []; if (synced) { e.ok = true; e.st = 'na żywo'; } else setTimeout(sync, 1500);
+        } catch (er) { e.st = 'brak danych (arkusz)'; setTimeout(sync, 15e3); }
+      };
+      wsOpen(f, n, `wss://fstream.binance.com/stream?streams=${lo}@depth@500ms/${lo}@aggTrade`, () => { e.st = 'synchronizuję…'; sync(); }, m => {
+        const d = m.data || m; if (!d || !d.e) return;
+        if (d.e === 'aggTrade') { const u = +d.p * +d.q; f.acc.B[bIdx(u)] += d.m ? -u : u; return; }
+        if (d.e !== 'depthUpdate') return;
+        if (!synced) { buf.push(d); if (buf.length > 2000) buf.shift(); return; }
+        if (d.pu !== last) { synced = false; e.ok = false; e.st = 'synchronizuję…'; buf = [d]; sync(); return; }
+        applyLv(e.bids, d.b, conv); applyLv(e.asks, d.a, conv); last = d.u;
+      });
+    } else if (n === 'Bybit') {
+      const conv = { p: p => p, u: (p, q) => q };
+      wsOpen(f, n, 'wss://stream.bybit.com/v5/public/linear', ws => {
+        ws.send(JSON.stringify({ op: 'subscribe', args: [`orderbook.500.${s}`, `publicTrade.${s}`] })); e.st = 'subskrybuję…';
+        e.ping = setInterval(() => { try { ws.send(JSON.stringify({ op: 'ping' })); } catch (er) { /* */ } }, 20e3);
+      }, m => {
+        if (m.op === 'subscribe' && m.success === false) { e.st = 'brak tego coina na Bybit'; f.ex[n].closed = true; try { e.ws.close(); } catch (er) { /* */ } return; }
+        if (!m.topic) return;
+        if (m.topic.startsWith('publicTrade')) { (m.data || []).forEach(t => { const u = +t.p * +t.v; f.acc.Y[bIdx(u)] += t.S === 'Sell' ? -u : u; }); return; }
+        const d = m.data; if (!d) return;
+        if (m.type === 'snapshot' || d.u === 1) { e.bids.clear(); e.asks.clear(); }
+        applyLv(e.bids, d.b || [], conv); applyLv(e.asks, d.a || [], conv); e.ok = true; e.st = 'na żywo';
+      });
+    } else if (n === 'OKX') {
+      const inst = baseOf(s) + '-USDT-SWAP'; let ct = 0;
+      try { const r = await (await fetch(`https://www.okx.com/api/v5/public/instruments?instType=SWAP&instId=${inst}`)).json(); ct = r && r.data && r.data[0] ? +r.data[0].ctVal : 0; } catch (er) { ct = 0; }
+      if (!(ct > 0)) { e.st = 'brak tego coina na OKX'; return; }
+      const conv = { p: p => p * f.mult, u: (p, q) => q * ct * f.mult };   // ilość w jednostkach ceny Binance (np. 1000PEPE)
+      wsOpen(f, n, 'wss://ws.okx.com:8443/ws/v5/public', ws => {
+        ws.send(JSON.stringify({ op: 'subscribe', args: [{ channel: 'books', instId: inst }, { channel: 'trades', instId: inst }] })); e.st = 'subskrybuję…';
+        e.ping = setInterval(() => { try { ws.send('ping'); } catch (er) { /* */ } }, 25e3);
+      }, m => {
+        if (m.event === 'error') { e.st = 'brak danych z OKX'; return; }
+        if (!m.arg || !m.data) return;
+        if (m.arg.channel === 'trades') { m.data.forEach(t => { const u = +t.px * +t.sz * ct; f.acc.O[bIdx(u)] += t.side === 'sell' ? -u : u; }); return; }
+        const d = m.data[0]; if (!d) return;
+        if (m.action === 'snapshot') { e.bids.clear(); e.asks.clear(); }
+        applyLv(e.bids, d.bids || [], conv); applyLv(e.asks, d.asks || [], conv); e.ok = true; e.st = 'na żywo';
+      });
+    }
+  }
+
+  function sample(f) {
+    const mid = midOf(f); if (!(mid > 0)) return;
+    if (!f.bin) f.bin = niceBin(mid);
+    const col = { t: Date.now(), mid, d: {}, c: {} };
+    EXS.forEach(n => {
+      const e = f.ex[n], k = EXK[n]; col.c[k] = f.acc[k].map(v => Math.round(v)); f.acc[k] = [0, 0, 0, 0, 0];
+      if (!e.ok) return; const o = {};
+      const add = (q, p) => { if (Math.abs(p - mid) > mid * RANGE) return; const b = Math.round(p / f.bin); o[b] = (o[b] || 0) + p * q; };
+      e.bids.forEach(add); e.asks.forEach(add);
+      const arr = []; for (const b in o) if (o[b] >= 2e3) arr.push(+b, Math.round(o[b])); col.d[k] = arr;
+    });
+    detectPulled(f, col);
+    f.cols.push(col); const cut = Date.now() - KEEP_MS; while (f.cols.length && f.cols[0].t < cut) f.cols.shift();
+    const key = hourKey(f.sym, col.t), hr = f.cols.filter(c => hourKey(f.sym, c.t) === key);
+    idb('h', 'readwrite', st => st.put({ bin: f.bin, cols: hr }, key));
+    idb('meta', 'readwrite', st => st.put({ bin: f.bin, pulled: f.pulled }, f.sym));
+    if (UI.sym === f.sym && UI.open) render();
+  }
+  const colMap = (col, exs) => { const m = new Map(); exs.forEach(n => { const a = col.d[EXK[n]]; if (!a) return; for (let i = 0; i < a.length; i += 2) m.set(a[i], (m.get(a[i]) || 0) + a[i + 1]); }); return m; };
+  function detectPulled(f, col) {
+    const old = f.cols[f.cols.length - 5]; if (!old) return;
+    const mo = colMap(old, EXS), mn = colMap(col, EXS); let mx = 0; mo.forEach(v => { if (v > mx) mx = v; });
+    const lowP = Math.min(...f.cols.slice(-5).map(c => c.mid), col.mid), hiP = Math.max(...f.cols.slice(-5).map(c => c.mid), col.mid);
+    mo.forEach((v, b) => {
+      const p = b * f.bin; if (v < Math.max(2.5e5, mx * 0.2) || Math.abs(p - col.mid) > col.mid * 0.02) return;
+      if (p >= lowP - f.bin && p <= hiP + f.bin) return;                 // cena tam doszła: zjedzona, nie zdjęta
+      if ((mn.get(b) || 0) < v * 0.3) f.pulled.push({ t: col.t, p, usd: v, side: p > col.mid ? 'a' : 'b' });
+    });
+    if (f.pulled.length > 8) f.pulled = f.pulled.slice(-8);
+  }
+  async function startFeed(sym) {
+    if (FEEDS.has(sym)) return FEEDS.get(sym);
+    const f = makeFeed(sym); FEEDS.set(sym, f);
+    // historia z pamięci przeglądarki
+    try {
+      const meta = await idb('meta', 'readonly', st => st.get(sym)); if (meta) { f.bin = meta.bin; f.pulled = meta.pulled || []; }
+      const now = Date.now(), keys = []; for (let t = now - KEEP_MS; t <= now; t += 3600e3) keys.push(hourKey(sym, t));
+      for (const k of keys) { const h = await idb('h', 'readonly', st => st.get(k)); if (h && h.cols && h.bin === f.bin) f.cols.push(...h.cols); }
+      f.cols.sort((a, b) => a.t - b.t);
+    } catch (er) { /* bez historii */ }
+    if (window.S && S.demo) { demoFeed(f); return f; }
+    EXS.forEach(n => connect(f, n));
+    f.timer = setInterval(() => sample(f), SAMPLE_MS);
+    setTimeout(() => sample(f), 8e3);
+    return f;
+  }
+  function stopFeed(sym) { const f = FEEDS.get(sym); if (!f) return; f.closed = true; clearInterval(f.timer); EXS.forEach(n => { const e = f.ex[n]; clearInterval(e.ping); try { e.ws && e.ws.close(); } catch (er) { /* */ } }); FEEDS.delete(sym); }
+
+  // ---------- DEMO: sztuczne dane (tryb Demo i testy) ----------
+  function demoFeed(f) {
+    let sd = 7; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    let px = f.sym === 'BTCUSDT' ? 98000 : 3.2; f.bin = niceBin(px); const now = Date.now(); f.cols = [];
+    const walls = [[0.98, 5.2e6, 0, 1440], [1.021, 3.1e6, 100, 1440], [0.992, 1.6e6, 700, 1440], [1.007, 2.2e6, 200, 900]].map(w => [Math.round(px * w[0] / f.bin), w[1], w[2], w[3]]);
+    for (let i = 0; i < 1440; i++) {
+      px *= 1 + (r() - 0.5) * 0.0016 + Math.sin(i / 180) * 0.0002;
+      const col = { t: now - (1440 - i) * 60e3, mid: px, d: {}, c: {} }, mb = Math.round(px / f.bin);
+      EXS.forEach((n, k) => {
+        const arr = [];
+        for (let b = mb - 60; b <= mb + 60; b++) { let v = 6e4 * Math.exp(-Math.abs(b - mb) / 18) * (0.3 + r() * 1.4) / (k + 1); walls.forEach(([wb, ws, a, z]) => { if (i >= a && i <= z && Math.abs(b - wb) <= 1) v += ws / 3 / (Math.abs(b - wb) + 1); }); if (v >= 2e3) arr.push(b, Math.round(v)); }
+        col.d[EXK[n]] = arr; col.c[EXK[n]] = [0, 1, 2, 3, 4].map(j => Math.round((r() - 0.48 + (j === 3 ? -0.08 : 0.02)) * 4e4 * (j + 1)));
+      });
+      f.cols.push(col);
+    }
+    f.pulled = [{ t: now - 3 * 3600e3, p: f.cols[f.cols.length - 1].mid * 1.004, usd: 1.8e6, side: 'a' }];
+    EXS.forEach(n => { f.ex[n].ok = true; f.ex[n].st = 'DEMO'; });
+  }
+
+  // ---------- WIELORYBY ----------
+  const WH = { list: null, at: 0, pos: {}, prev: {}, bin: {}, busy: false, hlNames: null };
+  async function whaleList() {
+    if (WH.list && Date.now() - WH.at < 6 * 3600e3) return WH.list;
+    try { const r = await fetch('https://raw.githubusercontent.com/TrendRider-crypto/busola/whales/whales.json', { cache: 'no-store' }); const j = await r.json(); WH.list = j; WH.at = Date.now(); } catch (e) { WH.list = WH.list || null; }
+    return WH.list;
+  }
+  const hlPost = body => fetch('https://api.hyperliquid.xyz/info', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json());
+  const hlCoin = sym => { const m = prefixMult(sym); return (m === 1000 ? 'k' : '') + baseOf(sym); };
+  async function whalesFor(sym) {
+    if (WH.busy) return; WH.busy = true;
+    try {
+      if (window.S && S.demo) { WH.pos[sym] = { at: Date.now(), n: 100, long: 41, short: 59, lu: 182e6, su: 241e6, chg: { a: '0x7a…3f', d: -12e6, t: Date.now() - 14 * 60e3 }, upd: 'DEMO' }; WH.bin[sym] = { l: 54, s: 46 }; return; }
+      try { const b = await (await fetch(`https://fapi.binance.com/futures/data/topLongShortPositionRatio?symbol=${sym}&period=5m&limit=1`)).json(); if (b && b[0]) WH.bin[sym] = { l: +b[0].longAccount * 100, s: +b[0].shortAccount * 100, t: +b[0].timestamp }; } catch (e) { /* */ }
+      if (!WH.hlNames) { try { const m = await hlPost({ type: 'meta' }); WH.hlNames = new Set((m.universe || []).map(u => u.name)); } catch (e) { WH.hlNames = new Set(); } }
+      const coin = hlCoin(sym);
+      if (!WH.hlNames.has(coin)) { WH.pos[sym] = { none: 'Tego coina nie ma na Hyperliquid.' }; return; }
+      const L = await whaleList(); if (!L || !L.rows) { WH.pos[sym] = { none: 'Lista wielorybów jeszcze niegotowa (odświeża się raz dziennie).' }; return; }
+      const addrs = L.rows.slice(0, 100).map(x => x.a), res = {};
+      for (let i = 0; i < addrs.length; i += 5) {
+        await Promise.all(addrs.slice(i, i + 5).map(async a => { try { const st = await hlPost({ type: 'clearinghouseState', user: a }); (st.assetPositions || []).forEach(ap => { const p = ap.position || {}; if (p.coin === coin) res[a] = +p.positionValue * Math.sign(+p.szi); }); } catch (e) { /* pomijamy */ } }));
+        await new Promise(r => setTimeout(r, 250));
+      }
+      const prev = WH.prev[sym] || {}; let chg = null;
+      if (WH.prev[sym]) Object.keys({ ...res, ...prev }).forEach(a => { const d = (res[a] || 0) - (prev[a] || 0); if (Math.abs(d) > 1e5 && (!chg || Math.abs(d) > Math.abs(chg.d))) chg = { a: a.slice(0, 6) + '…' + a.slice(-2), d, t: Date.now() }; });
+      WH.prev[sym] = res;
+      const v = Object.values(res);
+      WH.pos[sym] = { at: Date.now(), n: v.length, long: v.filter(x => x > 0).length, short: v.filter(x => x < 0).length, lu: v.filter(x => x > 0).reduce((s, x) => s + x, 0), su: -v.filter(x => x < 0).reduce((s, x) => s + x, 0), chg: chg || (WH.pos[sym] && WH.pos[sym].chg) || null, upd: L.updated };
+    } finally { WH.busy = false; if (UI.open) renderSide(); }
+  }
+
+  // ---------- INTERFEJS ----------
+  const UI = { open: false, sym: null, rng: 'd', flt: 1e5, ex: 'all', line: false, kl: null, klAt: 0, klKey: '' };
+  const host = document.createElement('div'); host.id = 'obz';
+  host.innerHTML = `<div class="oz-top"><div class="seg" id="ozEx"><button data-x="all" class="on">Wszystkie giełdy</button><button data-x="Binance">Binance</button><button data-x="Bybit">Bybit</button><button data-x="OKX">OKX</button></div>
+    <div class="seg" id="ozRng"><button data-r="d" class="on">1D</button><button data-r="w">1T</button></div>
+    <span class="mu">od</span><div class="seg" id="ozFlt"><button data-f="0">0 $</button><button data-f="100000" class="on">100 tys. $</button><button data-f="1000000">1 mln $</button></div>
+    <div class="seg" id="ozLine"><button data-l="0" class="on">Świece</button><button data-l="1">Linia</button></div><span class="mu" id="ozInfo"></span></div>
+    <div class="oz-body"><div class="oz-l"><div class="oz-cv"><canvas id="ozHeat"></canvas><div class="oz-empty" id="ozEmpty" hidden></div></div><div class="oz-cv oz-cvd"><canvas id="ozCvd"></canvas></div></div>
+    <div class="oz-r"><section class="oz-p"><h4>Największe ściany teraz</h4><div id="ozWalls" class="oz-w"></div></section>
+    <section class="oz-p"><h4>Wieloryby</h4><div id="ozWh"></div></section>
+    <section class="oz-p"><h4>Skala</h4><div class="oz-leg"></div><div class="oz-legv"><span>0</span><span>0,5 mln $</span><span>2 mln $</span><span>5+ mln $</span></div></section>
+    <section class="oz-p"><h4>Źródła</h4><div id="ozSrc" class="oz-src"></div></section></div></div>`;
+  const cc = $('chartCard'); if (!cc) return; cc.appendChild(host);
+  const tabs = $('vtabs'); const tb = document.createElement('button'); tb.dataset.v = 'z'; tb.textContent = 'Mapa zleceń'; tabs.appendChild(tb);
+  const segClick = (id, key, fn) => { $(id).onclick = e => { const b = e.target.closest('button'); if (!b) return; [...$(id).children].forEach(x => x.classList.toggle('on', x === b)); fn(b.dataset[key]); render(); }; };
+  segClick('ozEx', 'x', v => UI.ex = v); segClick('ozRng', 'r', v => { UI.rng = v; UI.klAt = 0; }); segClick('ozFlt', 'f', v => UI.flt = +v); segClick('ozLine', 'l', v => UI.line = v === '1');
+
+  async function candles(sym) {
+    const key = sym + UI.rng; if (UI.klKey === key && Date.now() - UI.klAt < 120e3) return UI.kl;
+    if (window.S && S.demo) { const f = FEEDS.get(sym); if (!f) return null; const step = UI.rng === 'd' ? 15 : 60, out = []; for (let i = 0; i < f.cols.length; i += step) { const g = f.cols.slice(i, i + step).map(c => c.mid); if (g.length) out.push({ t: f.cols[i].t, o: g[0], c: g[g.length - 1], h: Math.max(...g), l: Math.min(...g) }); } UI.kl = out; UI.klKey = key; UI.klAt = Date.now(); return out; }
+    try { const iv = UI.rng === 'd' ? '15m' : '1h', n = UI.rng === 'd' ? 96 : 168; const r = await (await fetch(`https://fapi.binance.com/fapi/v1/klines?symbol=${sym}&interval=${iv}&limit=${n}`)).json(); UI.kl = r.map(k => ({ t: k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4] })); UI.klKey = key; UI.klAt = Date.now(); } catch (e) { /* bez świec */ }
+    return UI.kl;
+  }
+  const PAL = [[8, 4, 4], [70, 6, 6], [150, 18, 10], [215, 60, 12], [245, 150, 20], [250, 225, 60], [255, 255, 235]];
+  const heatCol = v => { const t = Math.min(1, Math.log10(1 + v / 8e4) / Math.log10(1 + 5e6 / 8e4)), x = t * (PAL.length - 1), k = Math.min(PAL.length - 2, Math.floor(x)), q = x - k, a = PAL[k], b = PAL[k + 1]; return `rgb(${a.map((u, j) => Math.round(u + (b[j] - u) * q)).join(',')})`; };
+  const setCanvas = cv => { const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1; cv.width = Math.max(1, r.width * d); cv.height = Math.max(1, r.height * d); const x = cv.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); return { x, W: r.width, H: r.height }; };
+
+  async function render() {
+    if (!UI.open) return; const f = FEEDS.get(UI.sym); if (!f) return;
+    const exs = UI.ex === 'all' ? EXS : [UI.ex], span = UI.rng === 'd' ? 86400e3 : 7 * 86400e3, now = Date.now(), t0 = now - span;
+    const cols = f.cols.filter(c => c.t >= t0), kl = await candles(f.sym) || [];
+    const first = f.cols[0], hrs = first ? (now - first.t) / 3600e3 : 0;
+    $('ozInfo').textContent = first ? `zbierane od ${new Date(first.t).toLocaleString('pl-PL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · ${hrs < 1 ? Math.round(hrs * 60) + ' min' : Math.round(hrs) + ' g'}${window.S && S.demo ? ' · DEMO' : ''}` : 'zbieranie startuje…';
+    const { x, W, H } = setCanvas($('ozHeat')), PW = W - 140, HH = H - 20;
+    x.fillStyle = '#050303'; x.fillRect(0, 0, W, H);
+    $('ozEmpty').hidden = cols.length >= 2; $('ozEmpty').textContent = 'Zbieram arkusz zleceń. Pierwsze kolumny pojawią się po 1–2 minutach, a mapa rośnie, dopóki Nawigator jest otwarty.';
+    // zakres cen
+    const mids = cols.map(c => c.mid).concat(kl.filter(k => k.t >= t0).flatMap(k => [k.h, k.l]));
+    if (!mids.length) { renderSide(); return; }
+    let lo = Math.min(...mids), hi = Math.max(...mids); const pad = (hi - lo) * 0.25 + (hi + lo) / 2 * 0.004; lo -= pad; hi += pad;
+    const y = p => HH - (p - lo) / (hi - lo) * HH, xT = t => (t - t0) / span * PW, cw = Math.max(1, PW / (span / SAMPLE_MS)) + 0.6, bh = Math.max(1, f.bin / (hi - lo) * HH) + 0.6;
+    cols.forEach(c => { const m = colMap(c, exs), X = xT(c.t); m.forEach((v, b) => { if (v < Math.max(UI.flt, 2e4)) return; const p = b * f.bin; if (p < lo || p > hi) return; x.fillStyle = heatCol(v); x.fillRect(X, y(p + f.bin / 2), cw, bh); }); });
+    // świece / linia
+    const kv = kl.filter(k => k.t >= t0 - 3600e3);
+    if (UI.line) { x.strokeStyle = '#5fb4ff'; x.lineWidth = 1.6; x.beginPath(); kv.forEach((k, i) => { const X = xT(k.t), Y = y(k.c); i ? x.lineTo(X, Y) : x.moveTo(X, Y); }); x.stroke(); }
+    else { const kw = Math.max(1.5, PW / (span / (UI.rng === 'd' ? 900e3 : 3600e3)) * 0.62); kv.forEach(k => { const X = xT(k.t + (UI.rng === 'd' ? 450e3 : 1800e3)), up = k.c >= k.o; x.strokeStyle = 'rgba(0,0,0,.85)'; x.lineWidth = 2.4; x.beginPath(); x.moveTo(X, y(k.h)); x.lineTo(X, y(k.l)); x.stroke(); x.strokeStyle = up ? '#7dffb0' : '#ff8a8a'; x.lineWidth = 1; x.beginPath(); x.moveTo(X, y(k.h)); x.lineTo(X, y(k.l)); x.stroke(); x.fillStyle = up ? '#7dffb0' : '#ff8a8a'; const a = y(Math.max(k.o, k.c)), b = y(Math.min(k.o, k.c)); x.fillRect(X - kw / 2, a, kw, Math.max(1, b - a)); }); }
+    // profil teraz
+    const lc = cols[cols.length - 1]; let top = [];
+    if (lc) {
+      const m = colMap(lc, exs); let mx = 0; m.forEach(v => { if (v > mx) mx = v; });
+      m.forEach((v, b) => { const p = b * f.bin; if (p < lo || p > hi) return; x.fillStyle = p > lc.mid ? 'rgba(248,113,113,.85)' : 'rgba(74,222,128,.85)'; x.fillRect(PW + 2, y(p + f.bin / 2), v / mx * 64, bh); });
+      x.setLineDash([4, 4]); x.strokeStyle = 'rgba(255,255,255,.7)'; x.beginPath(); x.moveTo(0, y(lc.mid)); x.lineTo(PW + 70, y(lc.mid)); x.stroke(); x.setLineDash([]);
+      x.fillStyle = '#c6f432'; x.fillRect(PW + 72, y(lc.mid) - 9, 66, 18); x.fillStyle = '#111'; x.font = '600 11px Inter,system-ui'; x.fillText(fmtPx(lc.mid), PW + 76, y(lc.mid) + 4);
+      [...m.entries()].filter(([b]) => Math.abs(b * f.bin - lc.mid) > lc.mid * 0.0015).sort((a, b) => b[1] - a[1]).forEach(e => { if (top.length < 4 && !top.some(t => Math.abs(t[0] - e[0]) < 4)) top.push(e); });
+      const lab = []; top.forEach(e => { const Y = y(e[0] * f.bin); if (Math.abs(Y - y(lc.mid)) > 14 && !lab.some(q => Math.abs(y(q[0] * f.bin) - Y) < 19)) lab.push(e); });
+      x.font = '600 11px Inter,system-ui'; lab.forEach(([b, v]) => { const p = b * f.bin; if (p < lo || p > hi) return; const s = (p > lc.mid ? '▲ ' : '▼ ') + fmtPx(p) + ' · ' + fmtUsd(v), tw = x.measureText(s).width + 8; x.fillStyle = 'rgba(0,0,0,.6)'; x.fillRect(PW - tw - 4, y(p) - 9, tw, 17); x.fillStyle = p > lc.mid ? '#ffb4b4' : '#b8f5cf'; x.fillText(s, PW - tw, y(p) + 4); });
+    }
+    // oś cen i czasu
+    x.fillStyle = '#8e97a7'; x.font = '11px Inter,system-ui'; const raw = (hi - lo) / 6, stp = Math.pow(10, Math.floor(Math.log10(raw))), s2 = stp * (raw / stp > 5 ? 10 : raw / stp > 2 ? 5 : raw / stp > 1 ? 2 : 1);
+    for (let p = Math.ceil(lo / s2) * s2; p < hi; p += s2) { if (Math.abs(y(p) - (lc ? y(lc.mid) : -99)) > 12) x.fillText(fmtPx(p), PW + 74, y(p) + 4); }
+    for (let k = 1; k < 4; k++) { const t = t0 + span * k / 4; x.fillText(new Date(t).toLocaleString('pl-PL', UI.rng === 'd' ? { hour: '2-digit', minute: '2-digit' } : { day: '2-digit', month: '2-digit' }), xT(t) - 16, H - 5); }
+    UI.top = top; UI.lc = lc;
+    renderCvd(cols, exs, t0, span);
+    renderSide();
+  }
+  function renderCvd(cols, exs, t0, span) {
+    const { x, W, H } = setCanvas($('ozCvd')), PW = W - 140, HH = H - 22;
+    x.fillStyle = 'rgba(5,3,3,.9)'; x.fillRect(0, 0, W, H);
+    x.fillStyle = '#8e97a7'; x.font = '11px Inter,system-ui'; x.fillText('CVD wg wielkości transakcji: kto kupuje, kto sprzedaje (każda linia w swojej skali)', 8, 13);
+    if (cols.length < 2) return;
+    for (let j = 0; j < 5; j++) {
+      let v = 0; const pts = cols.map(c => { exs.forEach(n => { const a = c.c && c.c[EXK[n]]; if (a) v += a[j] || 0; }); return [c.t, v]; });
+      const mn = Math.min(...pts.map(p => p[1])), mx = Math.max(...pts.map(p => p[1])), rg = mx - mn || 1;
+      x.strokeStyle = BCOL[j]; x.lineWidth = 1.5; x.beginPath(); pts.forEach(([t, w], i) => { const X = (t - t0) / span * PW, Y = 20 + (1 - (w - mn) / rg) * (HH - 22); i ? x.lineTo(X, Y) : x.moveTo(X, Y); }); x.stroke();
+      x.fillStyle = BCOL[j]; x.font = '600 10px Inter,system-ui'; x.fillText((v >= 0 ? '▲ ' : '▼ ') + BLAB[j] + ' ' + fmtUsd(Math.abs(v)), PW + 4, 24 + j * 15);
+    }
+  }
+  function renderSide() {
+    const f = FEEDS.get(UI.sym); if (!f) return;
+    const lc = UI.lc, top = UI.top || [];
+    $('ozWalls').innerHTML = (top.length ? top.map(([b, v]) => { const p = b * f.bin, a = lc && p > lc.mid; return `<span class="${a ? 'dn' : 'up'}">${a ? 'Sprzedaż' : 'Kupno'} ${fmtPx(p)}</span><b>${fmtUsd(v)}</b>`; }).join('') : '<span class="mu">Jeszcze brak danych.</span>')
+      + (f.pulled.length ? `<span class="mu oz-s" style="grid-column:1/3">Zdjęte przed ceną: ${f.pulled.slice(-2).reverse().map(q => `${fmtPx(q.p)} (${fmtUsd(q.usd)}, ${new Date(q.t).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })})`).join(' · ')}</span>` : '');
+    const w = WH.pos[UI.sym], bn = WH.bin[UI.sym];
+    let h = '';
+    if (!w) h += '<div class="mu">Pobieram pozycje wielorybów…</div>';
+    else if (w.none) h += `<div class="mu">Hyperliquid: ${w.none}</div>`;
+    else { const tot = w.long + w.short || 1; h += `<div class="mu">Hyperliquid · ${w.n} ze 100 największych portfeli ma pozycję</div><div class="oz-bar"><span class="up">Long ${w.long}</span><div class="bar"><i style="width:${w.long / tot * 100}%;background:var(--up)"></i><i style="width:${w.short / tot * 100}%;background:var(--dn)"></i></div><span class="dn">${w.short} Short</span></div><div class="mu">long ${fmtUsd(w.lu)} · short ${fmtUsd(w.su)} · netto <b class="${w.lu - w.su >= 0 ? 'up' : 'dn'}">${w.lu - w.su >= 0 ? '+' : '−'}${fmtUsd(Math.abs(w.lu - w.su))}</b></div>${w.chg ? `<div class="mu oz-s">Zmiana: ${w.chg.a} ${w.chg.d > 0 ? 'dołożył long / zdjął short' : 'dołożył short / zdjął long'} ${fmtUsd(Math.abs(w.chg.d))} (${new Date(w.chg.t).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })})</div>` : ''}`; }
+    if (bn) h += `<div class="mu" style="margin-top:6px">Binance · top 20% traderów (pozycje)</div><div class="oz-bar"><span class="up">${bn.l.toFixed(0)}%</span><div class="bar"><i style="width:${bn.l}%;background:var(--up)"></i><i style="width:${bn.s}%;background:var(--dn)"></i></div><span class="dn">${bn.s.toFixed(0)}%</span></div>`;
+    h += '<div class="mu oz-s">Informacja, nie sygnał. Wieloryby też się mylą.</div>';
+    $('ozWh').innerHTML = h;
+    $('ozSrc').innerHTML = EXS.map(n => { const e = f.ex[n]; let rng = ''; if (e.ok && e.bids.size && e.asks.size) { let b = Infinity, a = -Infinity; e.bids.forEach((q, p) => { if (p < b) b = p; }); e.asks.forEach((q, p) => { if (p > a) a = p; }); const m = midOf(f); if (m) rng = ` · ±${((a - b) / 2 / m * 100).toFixed(1).replace('.', ',')}%`; } return `<span>${n}</span><span class="${e.ok ? 'up' : 'mu'}">${e.st}${rng}</span>`; }).join('');
+  }
+
+  // ---------- sterowanie: który coin, kiedy rysować ----------
+  let lastSel = null, whT = 0;
+  const tick = async () => {
+    const sel = window.S && S.sel ? S.sel : 'BTCUSDT';
+    if (window.S && S.demo !== tick.demo) { [...FEEDS.keys()].forEach(stopFeed); tick.demo = S.demo; lastSel = null; }
+    if (sel !== lastSel) { [...FEEDS.keys()].filter(k => k !== 'BTCUSDT' && k !== sel).forEach(stopFeed); await startFeed('BTCUSDT'); await startFeed(sel); lastSel = sel; UI.sym = sel; UI.klAt = 0; if (UI.open) { render(); whalesFor(sel); whT = Date.now(); } }
+    const open = document.body.dataset.vt === 'z';
+    if (open && !UI.open) { UI.open = true; render(); whalesFor(UI.sym); whT = Date.now(); }
+    UI.open = open;
+    if (open && Date.now() - whT > 5 * 60e3) { whT = Date.now(); whalesFor(UI.sym); }
+    if (open && window.S && S.demo) renderSide();
+  };
+  tick.demo = window.S ? S.demo : false;
+  setInterval(tick, 2000); setTimeout(tick, 1500);
+  window.addEventListener('resize', () => { if (UI.open) render(); });
+  window.OBZ = { FEEDS, UI, render, sample, WH };   // do testów
 })();
 </script>
 </body>
