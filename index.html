@@ -878,8 +878,8 @@ function liquidityOf(c, price, now) {
   const unswept = p => { for (let k = p.idx + 1; k < closed.length; k++) if (p.type === 'H' ? closed[k].high > p.price : closed[k].low < p.price) return false; return true; };
   const hs = a.pivots.filter(p => p.type === 'H' && unswept(p)).map(p => p.price), ls = a.pivots.filter(p => p.type === 'L' && unswept(p)).map(p => p.price);
   const sweeps = [];
-  const sh = hs.filter(v => v <= hiNow); if (sh.length) sweeps.push({ side: 'H', price: Math.max(...sh) });
-  const sl = ls.filter(v => v >= loNow); if (sl.length) sweeps.push({ side: 'L', price: Math.min(...sl) });
+  const sh = hs.filter(v => v <= hiNow); if (sh.length) { const v = Math.max(...sh); sweeps.push({ side: 'H', price: v, back: price < v }); }
+  const sl = ls.filter(v => v >= loNow); if (sl.length) { const v = Math.min(...sl); sweeps.push({ side: 'L', price: v, back: price > v }); }
   const ah = hs.filter(v => v > hiNow).sort((x, y) => x - y), bl = ls.filter(v => v < loNow).sort((x, y) => y - x);
   const mk = (arr, sgn) => arr.length ? { price: arr[0], dist: (arr[0] / price - 1) * 100, n: arr.filter(v => Math.abs(v - arr[0]) <= tol).length, equal: arr.filter(v => Math.abs(v - arr[0]) <= tol).length >= 2, near: sgn * (arr[0] - price) <= 0.25 * atr } : null;
   return { above: mk(ah, 1), below: mk(bl, -1), sweeps };
@@ -1889,7 +1889,7 @@ function lqHtml(d) {
   for (const tf of ['1D', '1H', '4H']) {
     const x = L[tf]; if (!x) continue;
     h += `<div class="zside">${tf}</div>${row('Szczyt nad ceną', 'stopy shortów', x.above, 'równe szczyty')}${row('Dołek pod ceną', 'stopy longów', x.below, 'równe dołki')}`;
-    if (tf !== '1D') for (const sw of x.sweeps) msgs += `<div class="react pb"><span class="ic">⚡</span><div><b>Zbieranie płynności ${tf}</b><span class="t">Cena weszła ${sw.side === 'H' ? 'ponad niezdjęty szczyt' : 'pod niezdjęty dołek'} ${fmtPrice(sw.price)} (${sw.side === 'H' ? 'stopy shortów' : 'stopy longów'}).</span></div></div>`;
+    if (tf !== '1D') for (const sw of x.sweeps) msgs += `<div class="react pb"><span class="ic">⚡</span><div><b>Zbieranie płynności ${tf}</b><span class="t">Cena weszła ${sw.side === 'H' ? 'ponad niezdjęty szczyt' : 'pod niezdjęty dołek'} ${fmtPrice(sw.price)} (${sw.side === 'H' ? 'stopy shortów' : 'stopy longów'}). ${sw.back ? `<b>Cena wróciła ${sw.side === 'H' ? 'pod' : 'nad'} poziom</b>; zamknięcie świecy ${tf} potwierdzi albo nie.` : `Cena jest nadal ${sw.side === 'H' ? 'nad' : 'pod'} poziomem.`}</span></div></div>`;
     for (const [k, nm] of [['above', 'szczytu'], ['below', 'dołka']]) if (x[k] && x[k].near && !x.sweeps.length) msgs += `<div class="react pb"><span class="ic">≈</span><div><b>Cena blisko płynności ${tf}</b><span class="t">Zbliża się do niezdjętego ${nm} ${fmtPrice(x[k].price)} (${fmtPct(x[k].dist)}).</span></div></div>`;
   }
   return h + '</div>' + msgs + '<div class="note">Szacunek ze struktury (niezdjęte szczyty i dołki pivotów), nie realne zlecenia ani mapa likwidacji.</div>';
