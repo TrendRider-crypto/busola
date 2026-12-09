@@ -2193,6 +2193,16 @@ if (typeof document !== 'undefined') (() => {
         ctx.font = 'bold 10px system-ui,sans-serif'; const w = ctx.measureText(L.t).width + 10;
         ctx.fillStyle = L.col; ctx.fillRect(cw - w - 4, y - 8, w, 16); ctx.fillStyle = '#020202'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(L.t, cw - w / 2 - 4, y);
       });
+      // poziom zmiany trendu 1D (opis): zamknięcie dnia za nim odwróci trend 1D
+      if (ann.flip && ann.flip.level) {
+        const y = Y(ann.flip.level);
+        if (y > 0 && y < ch) {
+          const t = 'Zmiana trendu 1D ' + (ann.flip.trend === -1 ? 'powyżej ' : 'poniżej ') + fmt(ann.flip.level);
+          ctx.strokeStyle = '#f2b766'; ctx.lineWidth = 1; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cw, y); ctx.stroke(); ctx.setLineDash([]);
+          ctx.font = 'bold 10px system-ui,sans-serif'; const w = ctx.measureText(t).width + 10;
+          ctx.fillStyle = 'rgba(242,183,102,.92)'; ctx.fillRect(8, y - 8, w, 16); ctx.fillStyle = '#020202'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, 8 + w / 2, y);
+        }
+      }
       // profil wolumenu (tło, od prawej) + POC / VAH / VAL
       if (ann.showVP && ann.vp) {
         const vp = ann.vp, maxw = cw * 0.16;
@@ -2709,8 +2719,10 @@ if (typeof document !== 'undefined') (() => {
         // niezdjęte szczyty nad ceną i dołki pod ceną jako poziomy w prawo (jak na TradingView), po 4 najbliższe z każdej strony
         liq.push(...openLevels(t === S.tf ? all : ct, ct, S.N, all[all.length - 1].close, 4).map(x => ({ ...x, tf: t })));
       }
+      let flip = null;
+      try { const c1d = S.tf === '1d' ? closed : closedOnly(await klines(sym, '1d')); if (sym !== S.sel) return; const f = window.flip1d && window.flip1d(c1d, all[all.length - 1].close); if (f && f.level) flip = f; } catch (e) { flip = null; }
       const vp = Engine.volumeProfile(closed, 150, 48);
-      Chart.set(all, { events: a.events.slice(-14), pivots: a.pivots.slice(-40), showPiv: false, zones: zs, sweeps: sws, liq, vp, showZones: true, showVP: $('chkVP').checked, hurst: $('chkHU').checked ? Engine.hurst(all) : null, st: $('chkST').checked ? indST(all) : null, ema: $('chkEMA').checked ? indEMAs(all) : null, macd: $('chkMACD').checked ? indMACD(all) : null, rsi: $('chkRSI').checked ? indRSI(all) : null, tf: S.tf }, keep);
+      Chart.set(all, { flip, events: a.events.slice(-14), pivots: a.pivots.slice(-40), showPiv: false, zones: zs, sweeps: sws, liq, vp, showZones: true, showVP: $('chkVP').checked, hurst: $('chkHU').checked ? Engine.hurst(all) : null, st: $('chkST').checked ? indST(all) : null, ema: $('chkEMA').checked ? indEMAs(all) : null, macd: $('chkMACD').checked ? indMACD(all) : null, rsi: $('chkRSI').checked ? indRSI(all) : null, tf: S.tf }, keep);
       DRW.sync();
       S.vkey = vkey;
       S.lastPrice = fmt(all[all.length - 1].close);
@@ -2779,7 +2791,7 @@ if (typeof document !== 'undefined') (() => {
       const b = tr['1d'].trend, ag = b ? ['4h', '1h', '15m'].filter(k => tr[k].trend === b).length + 1 : 0, ev = tr['1d'].last;
       const k1 = `<h4>Trend · struktura</h4><div class="bd2">${['1d', '4h', '1h', '15m'].map(k => badge(tr, k, TFS.find(t => t[0] === k)[1])).join('')}</div>
         <div class="kv"><span class="mu">Kierunek 1D</span><b class="${ar(b)}">${b > 0 ? 'LONG' : b < 0 ? 'SHORT' : 'brak'}${b ? ', ' + ag + ' z 4' : ''}</b></div>
-        <div class="kv"><span class="mu">Ostatnie zdarzenie 1D</span><span>${ev ? `<b class="${ev.dir === 1 ? 'up' : 'dn'}">${ev.kind} ${ev.dir === 1 ? '↑' : '↓'}</b> ${fmt(ev.price)}` : '–'}</span></div>${structRows(tr, price)}`;
+        <div class="kv"><span class="mu">Ostatnie zdarzenie 1D</span><span>${ev ? `<b class="${ev.dir === 1 ? 'up' : 'dn'}">${ev.kind} ${ev.dir === 1 ? '↑' : '↓'}</b> ${fmt(ev.price)}` : '–'}</span></div>${flipRows(tr, price)}${structRows(tr, price)}`;
       // 2. płynność
       const d1 = await klines(sym, '1d'); if (sym !== S.sel) return;
       const u1 = anatUnswept(closedOnly(d1), price), u4 = anatUnswept(c4, price), sw = anatSweeps(d1, price, 3);
@@ -3121,6 +3133,23 @@ if (typeof document !== 'undefined') (() => {
     if (h4 === -d1) return { stage: 2, dir: -d1 };
     if (h1 === -d1) return { stage: 1, dir: -d1 };
     return { stage: 0, dir: 0 };
+  }
+  // Trend 1D (opis, nie sygnał): od kiedy obecny kierunek (pierwsze złamanie w tym kierunku po zmianie) i poziom, którego zamknięcie dnia go odwróci
+  // (spadkowy: ostatni niezłamany szczyt struktury; wzrostowy: ostatni niezłamany dołek). Zmiana tylko na zamknięciu dnia (00:00 UTC).
+  window.flip1d = function (c, price) {
+    if (!c || c.length < 30 || !(price > 0)) return null;
+    if (S.demo) price = c[c.length - 1].close;   // w DEMO interwały mają osobne, niezgodne ceny
+    const a = Engine.analyze(c, S.N); if (!a.trend) return null;
+    let k = a.events.length - 1; while (k > 0 && a.events[k - 1].dir === a.events[k].dir) k--;
+    const ev = a.events[k], lv = a.trend === -1 ? a.lastH : a.lastL;
+    return { trend: a.trend, since: ev ? c[ev.idx].time : null, at: ev ? c[ev.idx].close : null, chg: ev ? (price / c[ev.idx].close - 1) * 100 : null,
+      level: lv && !lv.broken ? lv.price : null, dist: lv && !lv.broken ? (lv.price / price - 1) * 100 : null };
+  };
+  function flipRows(tr, price) {
+    let f; try { f = window.flip1d(tr['1d'].c, price); } catch (e) { return ''; } if (!f) return '';
+    const dn = f.trend === -1, d = f.since ? new Date(f.since * 1000).toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit', year: '2-digit' }) : '–';
+    return `<div class="kv"><span class="mu">Trend 1D</span><span><b class="${dn ? 'dn' : 'up'}">${dn ? 'spadkowy' : 'wzrostowy'}</b> od ${d}${f.chg != null ? ` · od zmiany <b class="${f.chg >= 0 ? 'up' : 'dn'}">${pc(f.chg)}</b>` : ''}</span></div>`
+      + (f.level ? `<div class="kv"><span class="mu">Zmiana na ${dn ? 'wzrostowy' : 'spadkowy'}</span><span>zamknięcie dnia ${dn ? 'powyżej' : 'poniżej'} <b class="mono">${fmt(f.level)}</b> <span class="mu">(${pc(f.dist)})</span></span></div>` : '');
   }
   function structRows(tr, price) {
     let st; try { st = structStage(tr); } catch (e) { return ''; }
