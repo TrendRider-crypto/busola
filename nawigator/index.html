@@ -764,7 +764,7 @@ html.light #obz .oz-cv{background:#050303}
         <label class="mu">Koszt round-trip % <input id="btC" type="number" step="0.01" min="0" value="0.10" style="width:64px"></label>
         <label class="mu" title="Dodatkowy koszt wejścia limitem po cenie poziomu (poślizg), liczony razem z kosztem round-trip">Poślizg % <select id="btS"><option value="0" selected>0</option><option value="0.05">0,05</option><option value="0.1">0,1</option></select></label>
         <label class="mu" title="Testuj starszy okres: np. 180 dni + przesunięcie 180 dni = dane sprzed 360 do 180 dni temu">Przesunięcie <select id="btO"><option value="0" selected>teraz</option><option value="60">60 dni wstecz</option><option value="90">90 dni wstecz</option><option value="180">180 dni wstecz</option><option value="360">360 dni wstecz</option><option value="540">540 dni wstecz</option><option value="720">720 dni wstecz</option></select></label>
-        <button id="btGo">Start</button><button id="btTF" title="Test odniesienia: trend-following na świecach dziennych (kanał Donchiana)">Trend 1D</button><button id="btRK" title="Test rankingu dnia: czy najsilniejsze coiny od 00:00 UTC idą dalej (kontynuacja), czy się cofają (odwrócenie). Bez zleceń, na świecach 1H. Używa pól Coiny, Okres, Przesunięcie, Koszt i Poślizg.">Ranking</button><button id="btLP" title="Test na historii: zebranie płynności i cofka na D1 u 5 najmocniejszych i 5 najsłabszych coinów dnia. Stały okres 700 dni. Używa pól Coiny i Koszt.">Płynność D1</button><button id="btMG" title="Test na historii: czy cena częściej idzie najpierw do bliższego niezdjętego poziomu (szczyt/dołek 4H), niż wynika z samej odległości. Stały okres 700 dni. Używa pola Coiny.">Magnes</button><button id="btRT" title="Test na historii: zebranie płynności na 4H, powrót nad poziom, retest na 1H i wejście. Stop pod knotem, cel 2R albo najbliższy szczyt, wyjście po 72 h. Stały okres 700 dni. Używa pól Coiny, Koszt i Poślizg.">Zebranie+retest</button><button id="btBR" title="Test wybicia i retestu linii korekty (strategia z transmisji) w wariancie A (stop pod dołkiem korekty, cel 2R), osobno dla wybicia i dla retestu. Porównanie z losowymi wejściami.">Wybicie+retest</button><button id="btT2" title="TRIGGER 2: 1D, 4H, 1H i 15M w tym samym kierunku, cena w korekcie dotknęła strefy OB/FVG, wejście na wybiciu linii korekty 1H zamknięciem 15M. Stop pod dołkiem korekty, cel 2R. Potwierdzenia: sweep D1/4H/1H i Hurst 4H. Porównanie z losowymi wejściami, kryteria ustalone z góry.">TRIGGER 2</button><button id="btSR" title="Test sweep + reclaim: sweep poziomu z 1H (klaster lub pojedynczy pivot) i wejście rynkowe po reclaimie na 15M. Stop pod knotem, cel 2R, wyjście po 12 h, koszt max 0,2R. Warianty V0, V1 (CHoCH 15M), V2 (rozciągnięcie). Porównanie z losowymi wejściami i kryteria ustalone z góry.">Sweep+reclaim</button><button id="btCsv" hidden>Kopiuj CSV</button>
+        <button id="btGo">Start</button><button id="btTF" title="Test odniesienia: trend-following na świecach dziennych (kanał Donchiana)">Trend 1D</button><button id="btRK" title="Test rankingu dnia: czy najsilniejsze coiny od 00:00 UTC idą dalej (kontynuacja), czy się cofają (odwrócenie). Bez zleceń, na świecach 1H. Używa pól Coiny, Okres, Przesunięcie, Koszt i Poślizg.">Ranking</button><button id="btLP" title="Test na historii: zebranie płynności i cofka na D1 u 5 najmocniejszych i 5 najsłabszych coinów dnia. Stały okres 700 dni. Używa pól Coiny i Koszt.">Płynność D1</button><button id="btMG" title="Test na historii: czy cena częściej idzie najpierw do bliższego niezdjętego poziomu (szczyt/dołek 4H), niż wynika z samej odległości. Stały okres 700 dni. Używa pola Coiny.">Magnes</button><button id="btRT" title="Test na historii: zebranie płynności na 4H, powrót nad poziom, retest na 1H i wejście. Stop pod knotem, cel 2R albo najbliższy szczyt, wyjście po 72 h. Stały okres 700 dni. Używa pól Coiny, Koszt i Poślizg.">Zebranie+retest</button><button id="btEX" title="Test na historii: zebranie płynności zewnętrznej (główne szczyty/dołki swing), powrót, CHoCH i retest. Osobno D1 i 4H. Cel: przeciwna płynność zewnętrzna. Stały okres 700 dni. Używa pól Coiny, Koszt i Poślizg.">Płynność zewn.</button><button id="btBR" title="Test wybicia i retestu linii korekty (strategia z transmisji) w wariancie A (stop pod dołkiem korekty, cel 2R), osobno dla wybicia i dla retestu. Porównanie z losowymi wejściami.">Wybicie+retest</button><button id="btT2" title="TRIGGER 2: 1D, 4H, 1H i 15M w tym samym kierunku, cena w korekcie dotknęła strefy OB/FVG, wejście na wybiciu linii korekty 1H zamknięciem 15M. Stop pod dołkiem korekty, cel 2R. Potwierdzenia: sweep D1/4H/1H i Hurst 4H. Porównanie z losowymi wejściami, kryteria ustalone z góry.">TRIGGER 2</button><button id="btSR" title="Test sweep + reclaim: sweep poziomu z 1H (klaster lub pojedynczy pivot) i wejście rynkowe po reclaimie na 15M. Stop pod knotem, cel 2R, wyjście po 12 h, koszt max 0,2R. Warianty V0, V1 (CHoCH 15M), V2 (rozciągnięcie). Porównanie z losowymi wejściami i kryteria ustalone z góry.">Sweep+reclaim</button><button id="btCsv" hidden>Kopiuj CSV</button>
       </div>
       <div id="btProg" class="mu"></div>
       <textarea id="btTa" hidden readonly rows="4"></textarea>
@@ -3769,6 +3769,106 @@ if (typeof document !== 'undefined') (() => {
   }
   $('btRT').onclick = runRT;
 
+  // ---------- test na historii: płynność ZEWNĘTRZNA + powrót + CHoCH + retest (10.12.2026, wg przykładów HYPE 4H i BTC 1D) ----------
+  // Kryteria zapisane PRZED pierwszym uruchomieniem:
+  // Okres stały: ostatnie 700 dni (wyniki tylko z tego okresu; starsze świece wyłącznie do struktury). Osobno D1 i 4H, każdy na swoich świecach.
+  // Płynność zewnętrzna = pivot swing: D1 N=10, 4H N=20 (szczyt/dołek najwyższy/najniższy z N świec po obu stronach), potwierdzony, niezdjęty, nie starszy niż 365 świec.
+  // LONG (dołek): świeca schodzi pod poziom; w niej albo w 2 kolejnych zamknięcie wraca nad poziom (powrót). Knot = najniższy dołek tych świec.
+  // CHoCH: w ciągu 10 świec po powrocie zamknięcie nad ostatnim szczytem struktury wewnętrznej (pivot N=3) sprzed zebrania. Nowy dołek pod knotem = nieważne.
+  // Wejście A: na zamknięciu świecy CHoCH. Wejście B (GŁÓWNE): retest poziomu CHoCH w ciągu 10 świec (dotknięcie do +0,2% i zamknięcie nad nim); nieważne przy zamknięciu pod poziomem zebrania.
+  // Stop 0,1% za knotem. Cel: najbliższa niezdjęta płynność zewnętrzna po drugiej stronie, jeśli jest co najmniej 1R dalej, inaczej 3R. Wyjście po 60 świecach (D1) / 90 świecach (4H).
+  // Stop i cel w tej samej świecy = stop. SHORT lustrzanie. Porównanie: 5 losowych wejść na transakcję (ten sam coin, kierunek, stop w % i cel w R).
+  // GŁÓWNA HIPOTEZA: D1, wejście B. DZIAŁA gdy: (1) średnie R po kosztach > 0, (2) lepsze od losowych z p < 0,05 (bootstrap po tygodniach),
+  // (3) lepsze w co najmniej 2 z 3 części okresu, (4) co najmniej 40 transakcji. 4H i wejście A tylko informacyjnie.
+  function exSim(c, i0, dir, entry, stop, tgt, cost, maxH) {
+    const R = Math.abs(entry - stop); if (!(R > 0)) return null; const cR = entry * cost / 100 / R;
+    for (let k = i0 + 1; k < Math.min(c.length, i0 + 1 + maxH); k++) { const b = c[k];
+      if (dir > 0 ? b.low <= stop : b.high >= stop) return -1 - cR; if (dir > 0 ? b.high >= tgt : b.low <= tgt) return Math.abs(tgt - entry) / R - cR; }
+    const last = c[Math.min(c.length - 1, i0 + maxH)]; return (last.close - entry) * dir / R - cR;
+  }
+  function exStudy(data, key, NX, maxH, startMs, endMs, cost) {
+    const trades = [], F = { 'zebrania z powrotem': 0, 'bez CHoCH': 0, 'CHoCH': 0, 'bez retestu': 0 }; let sd = 5150; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    for (const d of data) {
+      const c = d[key]; if (!c || c.length < 120) continue; const n = c.length, PX = Engine.analyze(c, NX).pivots, PI = Engine.analyze(c, 3).pivots;
+      for (const p of PX) { p.sw = n; for (let k = p.idx + 1; k < n; k++) if (p.type === 'H' ? c[k].high > p.price : c[k].low < p.price) { p.sw = k; break; } }
+      const startI = c.findIndex(k => k.time * 1000 >= startMs); if (startI < 0) continue;
+      const tgtOf = (e, dir, entry, R) => { let t = null; for (const q of PX) { if (q.type !== (dir > 0 ? 'H' : 'L') || q.confirm > e || q.sw <= e) continue; if (dir > 0 ? q.price > entry : q.price < entry) if (t == null || (dir > 0 ? q.price < t : q.price > t)) t = q.price; }
+        return t != null && Math.abs(t - entry) >= R ? { t, ext: true } : { t: entry + dir * 3 * R, ext: false }; };
+      for (const p of PX) {
+        const j = p.sw; if (j >= n || p.confirm >= j || j - p.idx > 365) continue;
+        if (c[j].time * 1000 < startMs || j + maxH + 25 >= n) continue;
+        const dir = p.type === 'L' ? 1 : -1, L = p.price;
+        let r = -1, ext = dir > 0 ? Infinity : -Infinity;
+        for (let k = j; k <= j + 2; k++) { ext = dir > 0 ? Math.min(ext, c[k].low) : Math.max(ext, c[k].high); if (dir > 0 ? c[k].close > L : c[k].close < L) { r = k; break; } }
+        if (r < 0) continue; F['zebrania z powrotem']++;
+        // ostatni pivot wewnętrzny po drugiej stronie sprzed zebrania (potwierdzony przed powrotem)
+        let q = null; for (const x of PI) if (x.type === (dir > 0 ? 'H' : 'L') && x.idx < j && x.confirm <= r && (!q || x.idx > q.idx)) q = x;
+        if (!q || (dir > 0 ? q.price <= c[r].close : q.price >= c[r].close)) { F['bez CHoCH']++; continue; }
+        const C = q.price; let k0 = -1;
+        for (let k = r + 1; k <= r + 10 && k < n; k++) { if (dir > 0 ? c[k].low < ext : c[k].high > ext) break; if (dir > 0 ? c[k].close > C : c[k].close < C) { k0 = k; break; } }
+        if (k0 < 0) { F['bez CHoCH']++; continue; } F['CHoCH']++;
+        const stop = dir > 0 ? ext * 0.999 : ext * 1.001;
+        const mk = (e, kind) => { const entry = c[e].close, R = Math.abs(entry - stop); if (!(R > 0) || entry * cost / 100 > 0.3 * R) return null;
+          const T = tgtOf(e, dir, entry, R), m = Math.abs(T.t - entry) / R, r0 = exSim(c, e, dir, entry, stop, T.t, cost, maxH), sp = R / entry, rr = [];
+          for (let z = 0; z < 5; z++) { const k = startI + Math.floor(rnd() * Math.max(1, n - maxH - 2 - startI)), en = c[k].close, st = en - dir * sp * en; rr.push(exSim(c, k, dir, en, st, en + dir * m * sp * en, cost, maxH)); }
+          const v = rr.filter(x => x != null);
+          return { sym: d.sym, tf: key, kind, t: c[e].time * 1000, dir, level: L, ext, choch: C, entry, stop, tgt: T.t, tgtExt: T.ext, m, r: r0, rand: v.length ? v.reduce((a, b) => a + b, 0) / v.length : null }; };
+        const A = mk(k0, 'A'); if (A) trades.push(A);
+        let e = -1; for (let k = k0 + 1; k <= k0 + 10 && k < n; k++) { if (dir > 0 ? (c[k].close < L || c[k].low < ext) : (c[k].close > L || c[k].high > ext)) break; if (dir > 0 ? (c[k].low <= C * 1.002 && c[k].close > C) : (c[k].high >= C * 0.998 && c[k].close < C)) { e = k; break; } }
+        if (e < 0) { F['bez retestu']++; continue; }
+        const B = mk(e, 'B'); if (B) trades.push(B);
+      }
+    }
+    return { trades, F };
+  }
+  function exStats(T, startMs, endMs) {
+    const v = T.filter(x => x.r != null && x.rand != null); if (!v.length) return { n: 0 };
+    const W = 7 * 86400e3, by = new Map(), mean = (a, k) => a.reduce((s2, x) => s2 + x[k], 0) / a.length;
+    v.forEach(x => { const w = Math.floor(x.t / W); if (!by.has(w)) by.set(w, []); by.get(w).push(x.r - x.rand); });
+    const ws = [...by.keys()]; let sd = 31; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647; let le = 0; const B = 2000;
+    if (ws.length > 5) for (let b = 0; b < B; b++) { let s2 = 0, m = 0; for (let k = 0; k < ws.length; k++) by.get(ws[Math.floor(rnd() * ws.length)]).forEach(z => { s2 += z; m++; }); if (s2 / m <= 0) le++; }
+    const third = (endMs - startMs) / 3, parts = [0, 1, 2].map(q => { const a = v.filter(x => x.t >= startMs + q * third && x.t < startMs + (q + 1) * third); return a.length ? mean(a, 'r') - mean(a, 'rand') : null; });
+    const w = v.filter(x => x.r > 0), gl = -v.filter(x => x.r <= 0).reduce((s2, x) => s2 + x.r, 0);
+    return { n: v.length, win: w.length / v.length, r: mean(v, 'r'), rand: mean(v, 'rand'), diff: mean(v, 'r') - mean(v, 'rand'), p: ws.length > 5 ? le / B : null, parts, pf: gl > 0 ? w.reduce((s2, x) => s2 + x.r, 0) / gl : null, m: mean(v, 'm') };
+  }
+  function exHtml(res, startMs, endMs, cost) {
+    const f = v => v == null ? '–' : (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2).replace('.', ',') + 'R', ok = b => b ? '<b class="up">tak</b>' : '<b class="dn">nie</b>';
+    const head = `<tr><th></th><th>trans.</th><th>wygr.</th><th>śr. cel</th><th>śr. R</th><th>losowe</th><th>różnica</th><th>p</th><th>PF</th></tr>`;
+    const row = (lab, g) => { const st = exStats(g, startMs, endMs); return `<tr><td>${lab}</td><td>${st.n}</td><td>${st.n ? Math.round(st.win * 100) + '%' : '–'}</td><td>${st.n ? st.m.toFixed(1).replace('.', ',') + 'R' : '–'}</td><td class="${st.r > 0 ? 'up' : 'dn'}">${f(st.r)}</td><td>${f(st.rand)}</td><td class="${st.diff > 0 ? 'up' : 'dn'}">${f(st.diff)}</td><td>${st.p == null ? '–' : st.p.toFixed(3).replace('.', ',')}</td><td>${st.pf == null ? '–' : st.pf.toFixed(2).replace('.', ',')}</td></tr>`; };
+    const tbl = (tf, lab) => { const T = res[tf].trades; return `<div class="btg" style="margin-top:6px">${lab} · lejek: ${Object.entries(res[tf].F).map(([k, v]) => `${k} ${v}`).join(' · ')}</div><table class="rkt">${head}${row('Wejście B: retest po CHoCH', T.filter(x => x.kind === 'B'))}${row('· longi', T.filter(x => x.kind === 'B' && x.dir > 0))}${row('· shorty', T.filter(x => x.kind === 'B' && x.dir < 0))}${row('Wejście A: zamknięcie CHoCH', T.filter(x => x.kind === 'A'))}${row('· longi', T.filter(x => x.kind === 'A' && x.dir > 0))}${row('· shorty', T.filter(x => x.kind === 'A' && x.dir < 0))}</table>`; };
+    const M = exStats(res.d1.trades.filter(x => x.kind === 'B'), startMs, endMs);
+    const pass = { c1: M.n > 0 && M.r > 0, c2: M.n > 0 && M.diff > 0 && M.p != null && M.p < 0.05, c3: M.n > 0 && M.parts.filter(v => v != null && v > 0).length >= 2, c4: M.n >= 40 }, all = Object.values(pass).every(Boolean);
+    return `<div class="mu" style="margin-bottom:6px">Płynność zewnętrzna + powrót + CHoCH, ${new Date(startMs).toLocaleDateString('pl-PL')}–${new Date(endMs).toLocaleDateString('pl-PL')}, koszt ${cost.toFixed(2).replace('.', ',')}% na transakcję. Cel: przeciwna płynność zewnętrzna (≥ 1R), inaczej 3R.</div>
+      ${tbl('d1', 'D1 (swing N=10, wyjście po 60 dniach)')}${tbl('h4', '4H (swing N=20, wyjście po 90 świecach)')}
+      <div class="mu" style="margin-top:4px">Główna hipoteza (D1, wejście B), różnica w częściach okresu: ${M.n ? M.parts.map(f).join(' · ') : '–'}.</div>
+      <div class="btg" style="margin-top:8px">Kryteria ustalone przed testem (D1, retest po CHoCH)</div>
+      <div class="btr"><span>1. Średnie R po kosztach &gt; 0</span>${ok(pass.c1)}</div><div class="btr"><span>2. Lepsze od losowych wejść (p &lt; 0,05)</span>${ok(pass.c2)}</div>
+      <div class="btr"><span>3. Lepsze w co najmniej 2 z 3 części okresu</span>${ok(pass.c3)}</div><div class="btr"><span>4. Co najmniej 40 transakcji</span>${ok(pass.c4)}</div>
+      <div class="btr"><span><b>Werdykt</b></span>${all ? '<b class="up">DZIAŁA na historii (potwierdzić na żywo)</b>' : '<b class="dn">NIE DZIAŁA wg kryteriów</b>'}</div>
+      <div class="mu" style="font-size:11px;margin-top:6px">„Losowe” = wejście w przypadkowym momencie w tym samym coinie i kierunku, z tym samym stopem i celem w R. 4H i wejście A są tylko informacyjne. Lista coinów to dzisiejszy skaner.</div>`;
+  }
+  async function runEX() {
+    if (BT.running) { BT.stop = true; return; }
+    BT.running = true; BT.stop = false; BT.trades = []; BT.lp = null; BT.mg = null; BT.rt = null; $('btEX').textContent = 'Stop'; $('btRes').innerHTML = ''; $('btCsv').hidden = true;
+    const nC = +$('btN').value, cost = (+$('btC').value || 0) + (+$('btS').value || 0), endMs = Date.now(), startMs = endMs - 700 * 86400e3, coins = S.coins.slice(0, nC), data = [], skipped = [], t0 = Date.now();
+    try {
+      for (let i = 0; i < coins.length && !BT.stop; i++) {
+        const sym = coins[i].sym; $('btProg').textContent = `Pobieram świece D1 i 4H: ${i + 1}/${coins.length} ${sym.replace('USDT', '')}`;
+        try { const d1 = (await klinesRange(sym, '1d', startMs - 500 * 86400e3, endMs)).filter(k => k.closeTime <= endMs), h4 = (await klinesRange(sym, '4h', startMs - 150 * 86400e3, endMs)).filter(k => k.closeTime <= endMs);
+          if (d1.length >= 200) data.push({ sym, d1, h4 }); else skipped.push(sym.replace('USDT', '')); } catch (e) { skipped.push(sym.replace('USDT', '')); }
+      }
+      if (BT.stop) $('btProg').textContent = 'Zatrzymano.';
+      else {
+        $('btProg').textContent = 'Liczę…'; await new Promise(r => setTimeout(r, 30));
+        const r = { d1: exStudy(data, 'd1', 10, 60, startMs, endMs, cost), h4: exStudy(data, 'h4', 20, 90, startMs, endMs, cost) }; BT.ex = r;
+        $('btRes').innerHTML = exHtml(r, startMs, endMs, cost); $('btCsv').hidden = !(r.d1.trades.length + r.h4.trades.length);
+        $('btProg').textContent = `Gotowe. Coinów z danymi: ${data.length}${skipped.length ? ' (bez danych: ' + skipped.join(', ') + ')' : ''}, czas ${Math.round((Date.now() - t0) / 1000)} s.`;
+      }
+    } catch (e) { $('btProg').textContent = 'Błąd: ' + e.message; }
+    BT.running = false; $('btEX').textContent = 'Płynność zewn.';
+  }
+  $('btEX').onclick = runEX;
+
   // ---------- test wybicia i retestu linii korekty (tylko warianty A; B1/B2 ukryte w UI) ----------
   const BR_SHOW = Engine.BR_VARIANTS.filter(([k]) => k.endsWith('|A'));
   function brNoteHtml(startMs, endMs, cost, slip) {
@@ -3913,6 +4013,12 @@ if (typeof document !== 'undefined') (() => {
   }
   $('btTF').onclick = runTrendTest;
   $('btCsv').onclick = async () => {
+    if (BT.ex && $('btRes').innerHTML.includes('Płynność zewnętrzna + powrót')) {
+      const T = BT.ex.d1.trades.concat(BT.ex.h4.trades);
+      const csv = ['data,interwal,wejscie_typ,coin,kierunek,poziom,knot,choch,wejscie,stop,cel,cel_zewn,cel_R,R,losowe_R'].concat(T.map(x => [new Date(x.t).toISOString(), x.tf, x.kind, x.sym, x.dir > 0 ? 'long' : 'short', x.level, x.ext, x.choch, x.entry, x.stop, x.tgt, x.tgtExt ? 'tak' : 'nie', x.m.toFixed(2), x.r == null ? '' : x.r.toFixed(3), x.rand == null ? '' : x.rand.toFixed(3)].join(','))).join('\n');
+      try { await navigator.clipboard.writeText(csv); $('btCsv').textContent = 'Skopiowano'; } catch (e) { $('btTa').hidden = false; $('btTa').value = csv; $('btTa').select(); $('btCsv').textContent = 'Zaznaczono, skopiuj ręcznie'; }
+      setTimeout(() => { $('btCsv').textContent = 'Kopiuj CSV'; }, 2500); return;
+    }
     if (BT.rt && $('btRes').innerHTML.includes('Zebranie płynności 4H + powrót')) {
       const csv = ['data,coin,kierunek,trend_1D,poziom,knot,wejscie,stop,cel_2R,cel_szczyt,R_2R,R_szczyt,losowe_2R,losowe_szczyt'].concat(BT.rt.trades.map(x => [new Date(x.t).toISOString(), x.sym, x.dir > 0 ? 'long' : 'short', x.al, x.level, x.ext, x.entry, x.stop, x.tA, x.tB ?? '', x.rA == null ? '' : x.rA.toFixed(3), x.rB == null ? '' : x.rB.toFixed(3), x.randA == null ? '' : x.randA.toFixed(3), x.randB == null ? '' : x.randB.toFixed(3)].join(','))).join('\n');
       try { await navigator.clipboard.writeText(csv); $('btCsv').textContent = 'Skopiowano'; } catch (e) { $('btTa').hidden = false; $('btTa').value = csv; $('btTa').select(); $('btCsv').textContent = 'Zaznaczono, skopiuj ręcznie'; }
