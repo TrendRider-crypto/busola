@@ -3095,10 +3095,13 @@ if (typeof document !== 'undefined') (() => {
         try { window.navToast && window.navToast(`<b>${esc(title)}</b><br>${esc(body)}`, 25000, sym ? () => { S.sel = sym; renderList(); draw(); } : null); } catch (er) { /* */ }
         if (!S.demo) { try { if ('Notification' in window && Notification.permission === 'granted') new Notification(title, { body }); } catch (er) { /* */ } }
       };
-      if (msgs.length && msgs.length <= 2) msgs.forEach(m => show(m.title, m.body, m.sym));
+      // 10.12.2026: test na historii (700 dni, 112 zdarzeń) NIE DZIAŁA wg kryteriów, więc bez dymków i dźwięku. Zostaje tylko cichy zapis do porównania na żywo.
+      const LP_NOTIFY = false;
+      if (!LP_NOTIFY) { /* bez powiadomień */ }
+      else if (msgs.length && msgs.length <= 2) msgs.forEach(m => show(m.title, m.body, m.sym));
       else if (msgs.length) { const up = msgs.filter(m => m.dir > 0).map(m => m.coin), dn = msgs.filter(m => m.dir < 0).map(m => m.coin);
         show(`Płynność D1: ${msgs.length} coinów zebrało płynność i cofka`, [up.length ? `Cofka w górę ▲ (mocne): ${up.join(', ')}` : '', dn.length ? `Cofka w dół ▼ (słabe): ${dn.join(', ')}` : ''].filter(Boolean).join('. ') + '. Szczegóły w Dzienniku. Informacja, nie sygnał.'); }
-      if (msgs.length) { try { window.navBeep && window.navBeep(); } catch (er) { /* */ } }
+      if (LP_NOTIFY && msgs.length) { try { window.navBeep && window.navBeep(); } catch (er) { /* */ } }
       if (added) saveLP();
       await lpUpdate(); renderLP();
     } catch (e) { /* bez zapisu przy błędzie danych */ }
@@ -3121,7 +3124,7 @@ if (typeof document !== 'undefined') (() => {
     const el = $('jLP'); if (!el) return; const L = jlp().slice().sort((a, b) => b.t - a.t), D = L.filter(x => x.done);
     const avg = (a, k) => a.length ? a.reduce((s, x) => s + x[k], 0) / a.length : null, f = v => v == null ? '–' : pc(v);
     const st = (lab, a) => `<div class="jst"><span>${lab}</span><span>${a.length}</span><span>${a.length ? Math.round(a.filter(x => x.r5 > 0).length / a.length * 100) + '%' : '–'}</span><span>${f(avg(a, 'r1'))}</span><span>${f(avg(a, 'r3'))}</span><span>${f(avg(a, 'r5'))}</span><span>${a.length ? Math.round(a.filter(x => x.inv).length / a.length * 100) + '%' : '–'}</span></div>`;
-    el.innerHTML = `<div class="oc-h" style="margin-top:12px">Płynność D1 · najmocniejsze i najsłabsze z Ruchów dnia (informacja, cichy zapis)</div><div class="mu" style="font-size:11px;margin-bottom:6px">Zapis od 10.12.2026. Zdarzeń: ${L.length}, z wynikiem po 5 dniach: ${D.length}. Wnioski od ok. 30 zdarzeń z różnych dni. „Unieważnione” = cena wróciła za knot w ciągu 5 dni.</div>`
+    el.innerHTML = `<div class="oc-h" style="margin-top:12px">Płynność D1 · najmocniejsze i najsłabsze z Ruchów dnia (cichy zapis, bez powiadomień)</div><div class="mu" style="font-size:11px;margin-bottom:6px">Test na historii (700 dni, 112 zdarzeń): nie działa, po 3 dniach średnio −1,4%. Zapis tylko do porównania na żywo. Zapis od 10.12.2026. Zdarzeń: ${L.length}, z wynikiem po 5 dniach: ${D.length}. Wnioski od ok. 30 zdarzeń z różnych dni. „Unieważnione” = cena wróciła za knot w ciągu 5 dni.</div>`
       + `<div class="jst"><span class="h">PŁYNNOŚĆ D1</span><span class="h">zdarz.</span><span class="h">na plus 5D</span><span class="h">1D</span><span class="h">3D</span><span class="h">5D</span><span class="h">unieważn.</span></div>`
       + st('Wszystkie', D) + st('Mocne ▲', D.filter(x => x.dir > 0)) + st('Słabe ▼', D.filter(x => x.dir < 0))
       + L.slice(0, 12).map(x => { const live = !x.done && PXC[x.sym] > 0 ? (PXC[x.sym] / x.entry - 1) * 100 * x.dir : null;
