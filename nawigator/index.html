@@ -764,7 +764,7 @@ html.light #obz .oz-cv{background:#050303}
         <label class="mu">Koszt round-trip % <input id="btC" type="number" step="0.01" min="0" value="0.10" style="width:64px"></label>
         <label class="mu" title="Dodatkowy koszt wejścia limitem po cenie poziomu (poślizg), liczony razem z kosztem round-trip">Poślizg % <select id="btS"><option value="0" selected>0</option><option value="0.05">0,05</option><option value="0.1">0,1</option></select></label>
         <label class="mu" title="Testuj starszy okres: np. 180 dni + przesunięcie 180 dni = dane sprzed 360 do 180 dni temu">Przesunięcie <select id="btO"><option value="0" selected>teraz</option><option value="60">60 dni wstecz</option><option value="90">90 dni wstecz</option><option value="180">180 dni wstecz</option><option value="360">360 dni wstecz</option><option value="540">540 dni wstecz</option><option value="720">720 dni wstecz</option></select></label>
-        <button id="btGo">Start</button><button id="btTF" title="Test odniesienia: trend-following na świecach dziennych (kanał Donchiana)">Trend 1D</button><button id="btRK" title="Test rankingu dnia: czy najsilniejsze coiny od 00:00 UTC idą dalej (kontynuacja), czy się cofają (odwrócenie). Bez zleceń, na świecach 1H. Używa pól Coiny, Okres, Przesunięcie, Koszt i Poślizg.">Ranking</button><button id="btBR" title="Test wybicia i retestu linii korekty (strategia z transmisji) w wariancie A (stop pod dołkiem korekty, cel 2R), osobno dla wybicia i dla retestu. Porównanie z losowymi wejściami.">Wybicie+retest</button><button id="btT2" title="TRIGGER 2: 1D, 4H, 1H i 15M w tym samym kierunku, cena w korekcie dotknęła strefy OB/FVG, wejście na wybiciu linii korekty 1H zamknięciem 15M. Stop pod dołkiem korekty, cel 2R. Potwierdzenia: sweep D1/4H/1H i Hurst 4H. Porównanie z losowymi wejściami, kryteria ustalone z góry.">TRIGGER 2</button><button id="btSR" title="Test sweep + reclaim: sweep poziomu z 1H (klaster lub pojedynczy pivot) i wejście rynkowe po reclaimie na 15M. Stop pod knotem, cel 2R, wyjście po 12 h, koszt max 0,2R. Warianty V0, V1 (CHoCH 15M), V2 (rozciągnięcie). Porównanie z losowymi wejściami i kryteria ustalone z góry.">Sweep+reclaim</button><button id="btCsv" hidden>Kopiuj CSV</button>
+        <button id="btGo">Start</button><button id="btTF" title="Test odniesienia: trend-following na świecach dziennych (kanał Donchiana)">Trend 1D</button><button id="btRK" title="Test rankingu dnia: czy najsilniejsze coiny od 00:00 UTC idą dalej (kontynuacja), czy się cofają (odwrócenie). Bez zleceń, na świecach 1H. Używa pól Coiny, Okres, Przesunięcie, Koszt i Poślizg.">Ranking</button><button id="btLP" title="Test na historii: zebranie płynności i cofka na D1 u 5 najmocniejszych i 5 najsłabszych coinów dnia. Stały okres 700 dni. Używa pól Coiny i Koszt.">Płynność D1</button><button id="btBR" title="Test wybicia i retestu linii korekty (strategia z transmisji) w wariancie A (stop pod dołkiem korekty, cel 2R), osobno dla wybicia i dla retestu. Porównanie z losowymi wejściami.">Wybicie+retest</button><button id="btT2" title="TRIGGER 2: 1D, 4H, 1H i 15M w tym samym kierunku, cena w korekcie dotknęła strefy OB/FVG, wejście na wybiciu linii korekty 1H zamknięciem 15M. Stop pod dołkiem korekty, cel 2R. Potwierdzenia: sweep D1/4H/1H i Hurst 4H. Porównanie z losowymi wejściami, kryteria ustalone z góry.">TRIGGER 2</button><button id="btSR" title="Test sweep + reclaim: sweep poziomu z 1H (klaster lub pojedynczy pivot) i wejście rynkowe po reclaimie na 15M. Stop pod knotem, cel 2R, wyjście po 12 h, koszt max 0,2R. Warianty V0, V1 (CHoCH 15M), V2 (rozciągnięcie). Porównanie z losowymi wejściami i kryteria ustalone z góry.">Sweep+reclaim</button><button id="btCsv" hidden>Kopiuj CSV</button>
       </div>
       <div id="btProg" class="mu"></div>
       <textarea id="btTa" hidden readonly rows="4"></textarea>
@@ -3491,6 +3491,85 @@ if (typeof document !== 'undefined') (() => {
   }
   $('btRK').onclick = runRank;
 
+  // ---------- test na historii: Płynność D1 u najmocniejszych i najsłabszych coinów dnia (10.12.2026) ----------
+  // Kryteria zapisane PRZED pierwszym uruchomieniem (nie zmieniamy ich po wynikach):
+  // Okres stały: ostatnie 700 dni (okna 720/900/1080 zostają nietknięte do testu trendowego). Starsze świece tylko do wyznaczenia szczytów i dołków.
+  // Dzień D: ranking wg zmiany świecy D (zamknięcie/otwarcie). Mocne = 5 najwyższych z wynikiem > 0, słabe = 5 najniższych z wynikiem < 0.
+  // Zdarzenie: świeca D zebrała niezdjęty dołek (mocne) / szczyt (słabe) i zamknęła się z powrotem (swingSweeps tylko na świecach do D włącznie).
+  // Wejście na zamknięciu D. Wynik po 1, 3 i 5 dniach w kierunku cofki, minus koszt round-trip. Unieważnienie: cena za knotem w ciągu 5 dni.
+  // Porównanie: te same grupy (5 mocnych / 5 słabych) tego samego dnia bez zdarzenia. Różnica liczona dzień po dniu.
+  // DZIAŁA tylko gdy po 3 dniach: (1) średni wynik zdarzeń po kosztach > 0, (2) różnica zdarzenie − porównanie > 0 z p < 0,05 (bootstrap po dniach),
+  // (3) różnica > 0 w co najmniej 2 z 3 części okresu, (4) zdarzenia z co najmniej 30 różnych dni.
+  function lpStudy(data, startMs, endMs, cost) {
+    const DAY = 86400e3, ev = [], byDay = new Map();
+    const idx = data.map(d => { const m = new Map(); d.c.forEach((k, i) => m.set(Math.round(k.time * 1000 / DAY), i)); return m; });
+    for (let t = Math.ceil(startMs / DAY); t * DAY <= endMs - 6 * DAY; t++) {
+      const rows = [];
+      data.forEach((d, j) => { const i = idx[j].get(t); if (i == null || i < 60 || i + 5 >= d.c.length) return; const k = d.c[i]; rows.push({ j, i, chg: (k.close / k.open - 1) * 100 }); });
+      if (rows.length < 20) continue;
+      rows.sort((a, b) => b.chg - a.chg);
+      const groups = [[rows.slice(0, 5).filter(r => r.chg > 0), 1], [rows.slice(-5).filter(r => r.chg < 0), -1]];
+      for (const [g, dir] of groups) for (const r of g) {
+        const c = data[r.j].c, i = r.i, res = h => (c[i + h].close / c[i].close - 1) * 100 * dir - cost;
+        const sw = swingSweeps(c.slice(Math.max(0, i - 300), i + 1), S.N, 250), last = Math.min(i, 300), hit = sw.find(q => q.idx === last && q.dir === dir);
+        let inv = false; if (hit) for (let h = 1; h <= 5; h++) if (dir > 0 ? c[i + h].low < hit.extreme : c[i + h].high > hit.extreme) inv = true;
+        const o = { day: t * DAY, sym: data[r.j].sym, dir, chg: r.chg, ev: !!hit, level: hit ? hit.level : null, extreme: hit ? hit.extreme : null, entry: c[i].close, r1: res(1), r3: res(3), r5: res(5), inv };
+        ev.push(o); if (!byDay.has(t)) byDay.set(t, []); byDay.get(t).push(o);
+      }
+    }
+    const E = ev.filter(x => x.ev), mean = (a, k) => a.length ? a.reduce((s, x) => s + x[k], 0) / a.length : null;
+    // różnica dzień po dniu (tylko dni ze zdarzeniem i z porównaniem w tej samej grupie)
+    const diffs = h => { const out = []; byDay.forEach((a, t) => { [1, -1].forEach(dir => { const e = a.filter(x => x.dir === dir && x.ev), b = a.filter(x => x.dir === dir && !x.ev); if (e.length && b.length) out.push({ t, d: mean(e, h) - mean(b, h) }); }); }); return out; };
+    const boot = arr => { if (arr.length < 5) return null; const days = [...new Set(arr.map(x => x.t))], by = new Map(); arr.forEach(x => { if (!by.has(x.t)) by.set(x.t, []); by.get(x.t).push(x.d); });
+      let sd = 12345; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647; let le = 0; const B = 2000;
+      for (let b = 0; b < B; b++) { let s = 0, n = 0; for (let k = 0; k < days.length; k++) { const v = by.get(days[Math.floor(rnd() * days.length)]); v.forEach(z => { s += z; n++; }); } if (s / n <= 0) le++; } return le / B; };
+    const out = { n: ev.length, nev: E.length, evDays: new Set(E.map(x => x.day)).size, rows: ev, h: {} };
+    for (const h of ['r1', 'r3', 'r5']) {
+      const D = diffs(h), md = D.length ? D.reduce((s, x) => s + x.d, 0) / D.length : null, third = (endMs - startMs) / 3;
+      const parts = [0, 1, 2].map(p => { const a = D.filter(x => x.t * DAY >= startMs + p * third && x.t * DAY < startMs + (p + 1) * third); return a.length ? a.reduce((s, x) => s + x.d, 0) / a.length : null; });
+      out.h[h] = { ev: mean(E, h), base: mean(ev.filter(x => !x.ev), h), evUp: mean(E.filter(x => x.dir > 0), h), evDn: mean(E.filter(x => x.dir < 0), h), baseUp: mean(ev.filter(x => !x.ev && x.dir > 0), h), baseDn: mean(ev.filter(x => !x.ev && x.dir < 0), h),
+        win: E.length ? E.filter(x => x[h] > 0).length / E.length : null, diff: md, nd: D.length, p: boot(D), parts };
+    }
+    out.inv = E.length ? E.filter(x => x.inv).length / E.length : null;
+    const H = out.h.r3; out.pass = { c1: H.ev != null && H.ev > 0, c2: H.diff != null && H.diff > 0 && H.p != null && H.p < 0.05, c3: H.parts.filter(v => v != null && v > 0).length >= 2, c4: out.evDays >= 30 };
+    out.ok = Object.values(out.pass).every(Boolean);
+    return out;
+  }
+  function lpHtml(r, startMs, endMs, cost) {
+    const f = v => v == null ? '–' : (v >= 0 ? '+' : '') + v.toFixed(2) + '%', cl = v => v == null ? '' : v > 0 ? 'up' : 'dn', ok = b => b ? '<b class="up">tak</b>' : '<b class="dn">nie</b>';
+    const tr = (lab, k) => `<tr><td>${lab}</td>${['r1', 'r3', 'r5'].map(h => `<td class="${cl(r.h[h][k])}">${f(r.h[h][k])}</td>`).join('')}</tr>`;
+    const H = r.h.r3;
+    return `<div class="mu" style="margin-bottom:6px">Płynność D1 u 5 najmocniejszych i 5 najsłabszych coinów dnia, ${new Date(startMs).toLocaleDateString('pl-PL')}–${new Date(endMs).toLocaleDateString('pl-PL')}, koszt ${cost.toFixed(2)}% na transakcję. Coin-dni w grupach: <b>${r.n}</b>, zdarzeń: <b>${r.nev}</b> z <b>${r.evDays}</b> różnych dni.</div>
+      <table class="rkt"><tr><th>wynik w kierunku cofki, po kosztach</th><th>1 dzień</th><th>3 dni</th><th>5 dni</th></tr>${tr('Zdarzenia (wszystkie)', 'ev')}${tr('· mocne, cofka ▲', 'evUp')}${tr('· słabe, cofka ▼', 'evDn')}${tr('Te same grupy bez zdarzenia', 'base')}${tr('· mocne bez zdarzenia', 'baseUp')}${tr('· słabe bez zdarzenia', 'baseDn')}${tr('Różnica dzień po dniu', 'diff')}
+      <tr><td>% zdarzeń na plus</td>${['r1', 'r3', 'r5'].map(h => `<td>${r.h[h].win == null ? '–' : Math.round(r.h[h].win * 100) + '%'}</td>`).join('')}</tr>
+      <tr><td>p (bootstrap po dniach)</td>${['r1', 'r3', 'r5'].map(h => `<td>${r.h[h].p == null ? '–' : r.h[h].p.toFixed(3).replace('.', ',')}</td>`).join('')}</tr></table>
+      <div class="mu" style="margin-top:4px">Różnica po 3 dniach w częściach okresu: ${H.parts.map(f).join(' · ')}. Unieważnione (cena za knotem w 5 dni): ${r.inv == null ? '–' : Math.round(r.inv * 100) + '%'}.</div>
+      <div class="btg" style="margin-top:8px">Kryteria ustalone przed testem (po 3 dniach)</div>
+      <div class="btr"><span>1. Zdarzenia średnio na plus po kosztach</span>${ok(r.pass.c1)}</div><div class="btr"><span>2. Lepsze od tych samych grup bez zdarzenia (p &lt; 0,05)</span>${ok(r.pass.c2)}</div>
+      <div class="btr"><span>3. Lepsze w co najmniej 2 z 3 części okresu</span>${ok(r.pass.c3)}</div><div class="btr"><span>4. Zdarzenia z co najmniej 30 różnych dni</span>${ok(r.pass.c4)}</div>
+      <div class="btr"><span><b>Werdykt</b></span>${r.ok ? '<b class="up">DZIAŁA na historii (potwierdzić na żywo)</b>' : '<b class="dn">NIE DZIAŁA wg kryteriów</b>'}</div>
+      <div class="mu" style="font-size:11px;margin-top:6px">Lista coinów to dzisiejszy skaner (coiny, które wypadły z rynku, nie są liczone). Ranking wg całej świecy D, a na żywo Nawigator patrzy na ranking w trakcie następnego dnia, więc to przybliżenie.</div>`;
+  }
+  async function runLP() {
+    if (BT.running) { BT.stop = true; return; }
+    BT.running = true; BT.stop = false; BT.trades = []; $('btLP').textContent = 'Stop'; $('btRes').innerHTML = ''; $('btCsv').hidden = true;
+    const nC = +$('btN').value, cost = (+$('btC').value || 0) + (+$('btS').value || 0), endMs = Date.now(), startMs = endMs - 700 * 86400e3, coins = S.coins.slice(0, nC), data = [], skipped = [], t0 = Date.now();
+    try {
+      for (let i = 0; i < coins.length && !BT.stop; i++) {
+        const sym = coins[i].sym; $('btProg').textContent = `Pobieram świece D1: ${i + 1}/${coins.length} ${sym.replace('USDT', '')}`;
+        try { const c = (await klinesRange(sym, '1d', startMs - 300 * 86400e3, endMs)).filter(k => k.closeTime <= endMs); if (c.length >= 120) data.push({ sym, c }); else skipped.push(sym.replace('USDT', '')); } catch (e) { skipped.push(sym.replace('USDT', '')); }
+      }
+      if (BT.stop) $('btProg').textContent = 'Zatrzymano.';
+      else {
+        const r = lpStudy(data, startMs, endMs, cost); BT.lp = r;
+        $('btRes').innerHTML = lpHtml(r, startMs, endMs, cost); $('btCsv').hidden = !r.rows.length;
+        $('btProg').textContent = `Gotowe. Coinów z danymi: ${data.length}${skipped.length ? ' (bez danych: ' + skipped.join(', ') + ')' : ''}, czas ${Math.round((Date.now() - t0) / 1000)} s.`;
+      }
+    } catch (e) { $('btProg').textContent = 'Błąd: ' + e.message; }
+    BT.running = false; $('btLP').textContent = 'Płynność D1';
+  }
+  $('btLP').onclick = runLP;
+
   // ---------- test wybicia i retestu linii korekty (tylko warianty A; B1/B2 ukryte w UI) ----------
   const BR_SHOW = Engine.BR_VARIANTS.filter(([k]) => k.endsWith('|A'));
   function brNoteHtml(startMs, endMs, cost, slip) {
@@ -3635,6 +3714,11 @@ if (typeof document !== 'undefined') (() => {
   }
   $('btTF').onclick = runTrendTest;
   $('btCsv').onclick = async () => {
+    if (BT.lp && $('btLP') && $('btRes').innerHTML.includes('Płynność D1 u 5')) {
+      const csv = ['dzien,coin,grupa,zmiana_dnia_%,zdarzenie,poziom,knot,wejscie,wynik_1D_%,wynik_3D_%,wynik_5D_%,uniewazniony'].concat(BT.lp.rows.map(x => [new Date(x.day).toISOString().slice(0, 10), x.sym, x.dir > 0 ? 'mocny' : 'slaby', x.chg.toFixed(2), x.ev ? 'tak' : 'nie', x.level ?? '', x.extreme ?? '', x.entry, x.r1.toFixed(3), x.r3.toFixed(3), x.r5.toFixed(3), x.ev ? (x.inv ? 'tak' : 'nie') : ''].join(','))).join('\n');
+      try { await navigator.clipboard.writeText(csv); $('btCsv').textContent = 'Skopiowano'; } catch (e) { $('btTa').hidden = false; $('btTa').value = csv; $('btTa').select(); $('btCsv').textContent = 'Zaznaczono, skopiuj ręcznie'; }
+      setTimeout(() => { $('btCsv').textContent = 'Kopiuj CSV'; }, 2500); return;
+    }
     const gen = BT.trades.length && !BT.trades[0].pts, t2 = BT.trades.length && BT.trades[0].t2;
     if (t2) { const h = ['data', 'coin', 'kierunek', 'interwaly', 'strefa', 'sweep', 'hurst_4H_skrajny_%', 'hurst_dolek_gorka', '1W_zgodny', 'BTC_1D_zgodny', 'obrot_24h_mln', 'ryzyko_ATR4H', 'koszt_R', 'status', 'R_brutto', 'R_netto', 'MFE_R', 'MAE_R'];
       const csv = [h.join(',')].concat(BT.trades.map(x => [new Date(x.t).toISOString(), x.sym, x.dir > 0 ? 'LONG' : 'SHORT', x.ag4 ? '4z4' : '3z4', x.zone, x.sw.join('+') || 'brak', x.huX == null ? '' : x.huX.toFixed(0), x.hu ? 'tak' : 'nie', x.w1 == null ? '' : x.w1 ? 'tak' : 'nie', x.btc == null ? '' : x.btc ? 'tak' : 'nie', (x.turn / 1e6).toFixed(1), x.riskAtr.toFixed(2), x.costR.toFixed(3), x.status, x.r.toFixed(2), x.rNet.toFixed(3), x.mfe == null ? '' : x.mfe.toFixed(2), x.mae == null ? '' : x.mae.toFixed(2)].map(csvEsc).join(','))).join('\n');
