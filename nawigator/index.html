@@ -764,7 +764,7 @@ html.light #obz .oz-cv{background:#050303}
         <label class="mu">Koszt round-trip % <input id="btC" type="number" step="0.01" min="0" value="0.10" style="width:64px"></label>
         <label class="mu" title="Dodatkowy koszt wejścia limitem po cenie poziomu (poślizg), liczony razem z kosztem round-trip">Poślizg % <select id="btS"><option value="0" selected>0</option><option value="0.05">0,05</option><option value="0.1">0,1</option></select></label>
         <label class="mu" title="Testuj starszy okres: np. 180 dni + przesunięcie 180 dni = dane sprzed 360 do 180 dni temu">Przesunięcie <select id="btO"><option value="0" selected>teraz</option><option value="60">60 dni wstecz</option><option value="90">90 dni wstecz</option><option value="180">180 dni wstecz</option><option value="360">360 dni wstecz</option><option value="540">540 dni wstecz</option><option value="720">720 dni wstecz</option></select></label>
-        <button id="btGo">Start</button><button id="btTF" title="Test odniesienia: trend-following na świecach dziennych (kanał Donchiana)">Trend 1D</button><button id="btRK" title="Test rankingu dnia: czy najsilniejsze coiny od 00:00 UTC idą dalej (kontynuacja), czy się cofają (odwrócenie). Bez zleceń, na świecach 1H. Używa pól Coiny, Okres, Przesunięcie, Koszt i Poślizg.">Ranking</button><button id="btLP" title="Test na historii: zebranie płynności i cofka na D1 u 5 najmocniejszych i 5 najsłabszych coinów dnia. Stały okres 700 dni. Używa pól Coiny i Koszt.">Płynność D1</button><button id="btBR" title="Test wybicia i retestu linii korekty (strategia z transmisji) w wariancie A (stop pod dołkiem korekty, cel 2R), osobno dla wybicia i dla retestu. Porównanie z losowymi wejściami.">Wybicie+retest</button><button id="btT2" title="TRIGGER 2: 1D, 4H, 1H i 15M w tym samym kierunku, cena w korekcie dotknęła strefy OB/FVG, wejście na wybiciu linii korekty 1H zamknięciem 15M. Stop pod dołkiem korekty, cel 2R. Potwierdzenia: sweep D1/4H/1H i Hurst 4H. Porównanie z losowymi wejściami, kryteria ustalone z góry.">TRIGGER 2</button><button id="btSR" title="Test sweep + reclaim: sweep poziomu z 1H (klaster lub pojedynczy pivot) i wejście rynkowe po reclaimie na 15M. Stop pod knotem, cel 2R, wyjście po 12 h, koszt max 0,2R. Warianty V0, V1 (CHoCH 15M), V2 (rozciągnięcie). Porównanie z losowymi wejściami i kryteria ustalone z góry.">Sweep+reclaim</button><button id="btCsv" hidden>Kopiuj CSV</button>
+        <button id="btGo">Start</button><button id="btTF" title="Test odniesienia: trend-following na świecach dziennych (kanał Donchiana)">Trend 1D</button><button id="btRK" title="Test rankingu dnia: czy najsilniejsze coiny od 00:00 UTC idą dalej (kontynuacja), czy się cofają (odwrócenie). Bez zleceń, na świecach 1H. Używa pól Coiny, Okres, Przesunięcie, Koszt i Poślizg.">Ranking</button><button id="btLP" title="Test na historii: zebranie płynności i cofka na D1 u 5 najmocniejszych i 5 najsłabszych coinów dnia. Stały okres 700 dni. Używa pól Coiny i Koszt.">Płynność D1</button><button id="btMG" title="Test na historii: czy cena częściej idzie najpierw do bliższego niezdjętego poziomu (szczyt/dołek 4H), niż wynika z samej odległości. Stały okres 700 dni. Używa pola Coiny.">Magnes</button><button id="btBR" title="Test wybicia i retestu linii korekty (strategia z transmisji) w wariancie A (stop pod dołkiem korekty, cel 2R), osobno dla wybicia i dla retestu. Porównanie z losowymi wejściami.">Wybicie+retest</button><button id="btT2" title="TRIGGER 2: 1D, 4H, 1H i 15M w tym samym kierunku, cena w korekcie dotknęła strefy OB/FVG, wejście na wybiciu linii korekty 1H zamknięciem 15M. Stop pod dołkiem korekty, cel 2R. Potwierdzenia: sweep D1/4H/1H i Hurst 4H. Porównanie z losowymi wejściami, kryteria ustalone z góry.">TRIGGER 2</button><button id="btSR" title="Test sweep + reclaim: sweep poziomu z 1H (klaster lub pojedynczy pivot) i wejście rynkowe po reclaimie na 15M. Stop pod knotem, cel 2R, wyjście po 12 h, koszt max 0,2R. Warianty V0, V1 (CHoCH 15M), V2 (rozciągnięcie). Porównanie z losowymi wejściami i kryteria ustalone z góry.">Sweep+reclaim</button><button id="btCsv" hidden>Kopiuj CSV</button>
       </div>
       <div id="btProg" class="mu"></div>
       <textarea id="btTa" hidden readonly rows="4"></textarea>
@@ -3573,6 +3573,85 @@ if (typeof document !== 'undefined') (() => {
   }
   $('btLP').onclick = runLP;
 
+  // ---------- test na historii: „magnes” płynności (10.12.2026) ----------
+  // Kryteria zapisane PRZED pierwszym uruchomieniem:
+  // Okres stały: ostatnie 700 dni (okna 720/900/1080 nietknięte). Świece 4H z Binance, pivoty N jak w Nawigatorze, znane dopiero po potwierdzeniu (N świec).
+  // Codziennie o 00:00 UTC, dla każdego coina: cena = zamknięcie ostatniej świecy 4H. Najbliższy niezdjęty szczyt nad ceną (H) i dołek pod ceną (L), nie starsze niż 300 świec 4H.
+  // Patrzymy do 10 dni naprzód (60 świec 4H), który poziom cena dotknie pierwsza. Oba w tej samej świecy albo żaden = pomijamy (liczymy osobno).
+  // Oczekiwanie bez „magnesu” (błądzenie losowe bez trendu): szansa, że pierwszy będzie bliższy poziom = dalsza odległość / (bliższa + dalsza), w logarytmach.
+  // MAGNES DZIAŁA tylko gdy: (1) bliższy poziom pierwszy częściej niż oczekiwanie o co najmniej 3 punkty procentowe,
+  // (2) p < 0,05 (bootstrap blokami po 10 dni), (3) przewaga > 0 w co najmniej 2 z 3 części okresu, (4) co najmniej 100 dni z próbkami.
+  function mgStudy(data, startMs, endMs) {
+    const DAY = 86400e3, rows = [];
+    for (const d of data) {
+      const c = d.c, n = c.length, P = Engine.analyze(c, S.N).pivots;
+      // indeks zdjęcia każdego pivota
+      for (const p of P) { p.sw = n; for (let k = p.idx + 1; k < n; k++) if (p.type === 'H' ? c[k].high > p.price : c[k].low < p.price) { p.sw = k; break; } }
+      for (let i = 1; i < n - 1; i++) {
+        const tms = c[i].time * 1000; if (tms % DAY !== 0 || tms < startMs || tms > endMs - 10 * DAY) continue;
+        const r = i - 1, px = c[r].close; let H = null, L = null;
+        for (const p of P) {
+          if (p.confirm > r || p.sw <= r || r - p.idx > 300) continue;
+          if (p.type === 'H' && p.price > px && (!H || p.price < H)) H = p.price;
+          if (p.type === 'L' && p.price < px && (!L || p.price > L)) L = p.price;
+        }
+        if (!H || !L) continue;
+        const dH = Math.log(H / px), dL = Math.log(px / L), near = dH <= dL ? 'H' : 'L', exp = Math.max(dH, dL) / (dH + dL);
+        let first = null, amb = false;
+        for (let k = i; k < Math.min(n, i + 60); k++) { const up = c[k].high >= H, dn = c[k].low <= L; if (up && dn) { amb = true; break; } if (up) { first = 'H'; break; } if (dn) { first = 'L'; break; } }
+        rows.push({ day: tms, sym: d.sym, px, H, L, dH: dH * 100, dL: dL * 100, near, exp, first, amb, nearFirst: first ? (first === near ? 1 : 0) : null });
+      }
+    }
+    const ok = rows.filter(x => x.first), byDay = new Map();
+    ok.forEach(x => { const b = Math.floor(x.day / DAY / 10); if (!byDay.has(b)) byDay.set(b, []); byDay.get(b).push(x.nearFirst - x.exp); });
+    const blocks = [...byDay.keys()], all = ok.map(x => x.nearFirst - x.exp), diff = all.length ? all.reduce((s, v) => s + v, 0) / all.length : null;
+    let sd = 777; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647; let le = 0; const B = 2000;
+    if (blocks.length > 5) for (let b = 0; b < B; b++) { let s2 = 0, m = 0; for (let k = 0; k < blocks.length; k++) { const v = byDay.get(blocks[Math.floor(rnd() * blocks.length)]); v.forEach(z => { s2 += z; m++; }); } if (s2 / m <= 0) le++; }
+    const third = (endMs - startMs) / 3, part = q => { const a = ok.filter(x => x.day >= startMs + q * third && x.day < startMs + (q + 1) * third); return a.length ? a.reduce((s2, x) => s2 + x.nearFirst - x.exp, 0) / a.length : null; };
+    const bin = (lo, hi) => { const a = ok.filter(x => { const r = Math.max(x.dH, x.dL) / Math.min(x.dH, x.dL); return r >= lo && r < hi; }); return { n: a.length, obs: a.length ? a.reduce((s2, x) => s2 + x.nearFirst, 0) / a.length : null, exp: a.length ? a.reduce((s2, x) => s2 + x.exp, 0) / a.length : null }; };
+    const nd = new Set(ok.map(x => Math.floor(x.day / DAY))).size;
+    const out = { rows, n: rows.length, nOk: ok.length, amb: rows.filter(x => x.amb).length, none: rows.filter(x => !x.first && !x.amb).length, days: nd,
+      obs: ok.length ? ok.reduce((s2, x) => s2 + x.nearFirst, 0) / ok.length : null, exp: ok.length ? ok.reduce((s2, x) => s2 + x.exp, 0) / ok.length : null, diff, p: blocks.length > 5 ? le / B : null,
+      parts: [0, 1, 2].map(part), bins: [[1, 1.5], [1.5, 3], [3, 1e9]].map(([a, b]) => ({ lab: b > 1e8 ? 'dalszy ponad 3× dalej' : `dalszy ${String(a).replace('.', ',')}–${String(b).replace('.', ',')}× dalej`, ...bin(a, b) })),
+      upFirst: ok.length ? ok.filter(x => x.first === 'H').length / ok.length : null, medNear: (() => { const a = ok.map(x => Math.min(x.dH, x.dL)).sort((u, v) => u - v); return a.length ? a[Math.floor(a.length / 2)] : null; })() };
+    out.pass = { c1: diff != null && diff >= 0.03, c2: out.p != null && out.p < 0.05 && diff > 0, c3: out.parts.filter(v => v != null && v > 0).length >= 2, c4: nd >= 100 };
+    out.ok = Object.values(out.pass).every(Boolean);
+    return out;
+  }
+  function mgHtml(r, startMs, endMs) {
+    const pp = v => v == null ? '–' : Math.round(v * 100) + '%', pd = v => v == null ? '–' : (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(1).replace('.', ',') + ' pkt', ok = b => b ? '<b class="up">tak</b>' : '<b class="dn">nie</b>';
+    return `<div class="mu" style="margin-bottom:6px">Magnes płynności (4H), ${new Date(startMs).toLocaleDateString('pl-PL')}–${new Date(endMs).toLocaleDateString('pl-PL')}. Próbek (coin-dni): <b>${r.n}</b>, z rozstrzygnięciem w 10 dni: <b>${r.nOk}</b> z <b>${r.days}</b> dni. Oba poziomy w jednej świecy: ${r.amb}, żaden w 10 dni: ${r.none}. Mediana odległości do bliższego poziomu: ${r.medNear == null ? '–' : r.medNear.toFixed(1).replace('.', ',')}%.</div>
+      <table class="rkt"><tr><th></th><th>bliższy pierwszy</th><th>oczekiwane bez magnesu</th><th>różnica</th></tr>
+      <tr><td><b>Wszystkie</b></td><td>${pp(r.obs)}</td><td>${pp(r.exp)}</td><td class="${r.diff > 0 ? 'up' : 'dn'}">${pd(r.diff)}</td></tr>
+      ${r.bins.map(b => `<tr><td>${b.lab} (${b.n})</td><td>${pp(b.obs)}</td><td>${pp(b.exp)}</td><td class="${b.obs - b.exp > 0 ? 'up' : 'dn'}">${b.n ? pd(b.obs - b.exp) : '–'}</td></tr>`).join('')}</table>
+      <div class="mu" style="margin-top:4px">p (bootstrap blokami 10 dni): ${r.p == null ? '–' : r.p.toFixed(3).replace('.', ',')}. Różnica w częściach okresu: ${r.parts.map(pd).join(' · ')}. Szczyt nad ceną dotknięty pierwszy: ${pp(r.upFirst)}.</div>
+      <div class="btg" style="margin-top:8px">Kryteria ustalone przed testem</div>
+      <div class="btr"><span>1. Bliższy poziom pierwszy częściej o co najmniej 3 pkt</span>${ok(r.pass.c1)}</div><div class="btr"><span>2. p &lt; 0,05</span>${ok(r.pass.c2)}</div>
+      <div class="btr"><span>3. Przewaga w co najmniej 2 z 3 części okresu</span>${ok(r.pass.c3)}</div><div class="btr"><span>4. Co najmniej 100 dni z próbkami</span>${ok(r.pass.c4)}</div>
+      <div class="btr"><span><b>Werdykt</b></span>${r.ok ? '<b class="up">MAGNES DZIAŁA na historii</b>' : '<b class="dn">MAGNESU NIE WIDAĆ wg kryteriów</b>'}</div>
+      <div class="mu" style="font-size:11px;margin-top:6px">„Oczekiwane bez magnesu” to wynik, jaki dałaby sama odległość, gdyby cena błądziła losowo. Lista coinów to dzisiejszy skaner.</div>`;
+  }
+  async function runMG() {
+    if (BT.running) { BT.stop = true; return; }
+    BT.running = true; BT.stop = false; BT.trades = []; BT.lp = null; $('btMG').textContent = 'Stop'; $('btRes').innerHTML = ''; $('btCsv').hidden = true;
+    const nC = +$('btN').value, endMs = Date.now(), startMs = endMs - 700 * 86400e3, coins = S.coins.slice(0, nC), data = [], skipped = [], t0 = Date.now();
+    try {
+      for (let i = 0; i < coins.length && !BT.stop; i++) {
+        const sym = coins[i].sym; $('btProg').textContent = `Pobieram świece 4H: ${i + 1}/${coins.length} ${sym.replace('USDT', '')}`;
+        try { const c = (await klinesRange(sym, '4h', startMs - 60 * 86400e3, endMs)).filter(k => k.closeTime <= endMs); if (c.length >= 600) data.push({ sym, c }); else skipped.push(sym.replace('USDT', '')); } catch (e) { skipped.push(sym.replace('USDT', '')); }
+      }
+      if (BT.stop) $('btProg').textContent = 'Zatrzymano.';
+      else {
+        $('btProg').textContent = 'Liczę…'; await new Promise(r => setTimeout(r, 30));
+        const r = mgStudy(data, startMs, endMs); BT.mg = r;
+        $('btRes').innerHTML = mgHtml(r, startMs, endMs); $('btCsv').hidden = !r.rows.length;
+        $('btProg').textContent = `Gotowe. Coinów z danymi: ${data.length}${skipped.length ? ' (bez danych: ' + skipped.join(', ') + ')' : ''}, czas ${Math.round((Date.now() - t0) / 1000)} s.`;
+      }
+    } catch (e) { $('btProg').textContent = 'Błąd: ' + e.message; }
+    BT.running = false; $('btMG').textContent = 'Magnes';
+  }
+  $('btMG').onclick = runMG;
+
   // ---------- test wybicia i retestu linii korekty (tylko warianty A; B1/B2 ukryte w UI) ----------
   const BR_SHOW = Engine.BR_VARIANTS.filter(([k]) => k.endsWith('|A'));
   function brNoteHtml(startMs, endMs, cost, slip) {
@@ -3717,6 +3796,11 @@ if (typeof document !== 'undefined') (() => {
   }
   $('btTF').onclick = runTrendTest;
   $('btCsv').onclick = async () => {
+    if (BT.mg && $('btRes').innerHTML.includes('Magnes płynności')) {
+      const csv = ['dzien,coin,cena,szczyt,dolek,odl_szczyt_%,odl_dolek_%,blizszy,pierwszy,oczekiwane_blizszy'].concat(BT.mg.rows.map(x => [new Date(x.day).toISOString().slice(0, 10), x.sym, x.px, x.H, x.L, x.dH.toFixed(3), x.dL.toFixed(3), x.near === 'H' ? 'szczyt' : 'dolek', x.amb ? 'oba' : x.first ? (x.first === 'H' ? 'szczyt' : 'dolek') : 'zaden', x.exp.toFixed(4)].join(','))).join('\n');
+      try { await navigator.clipboard.writeText(csv); $('btCsv').textContent = 'Skopiowano'; } catch (e) { $('btTa').hidden = false; $('btTa').value = csv; $('btTa').select(); $('btCsv').textContent = 'Zaznaczono, skopiuj ręcznie'; }
+      setTimeout(() => { $('btCsv').textContent = 'Kopiuj CSV'; }, 2500); return;
+    }
     if (BT.lp && $('btLP') && $('btRes').innerHTML.includes('Płynność D1 u 5')) {
       const csv = ['dzien,coin,grupa,zmiana_dnia_%,zdarzenie,poziom,knot,wejscie,wynik_1D_%,wynik_3D_%,wynik_5D_%,uniewazniony'].concat(BT.lp.rows.map(x => [new Date(x.day).toISOString().slice(0, 10), x.sym, x.dir > 0 ? 'mocny' : 'slaby', x.chg.toFixed(2), x.ev ? 'tak' : 'nie', x.level ?? '', x.extreme ?? '', x.entry, x.r1.toFixed(3), x.r3.toFixed(3), x.r5.toFixed(3), x.ev ? (x.inv ? 'tak' : 'nie') : ''].join(','))).join('\n');
       try { await navigator.clipboard.writeText(csv); $('btCsv').textContent = 'Skopiowano'; } catch (e) { $('btTa').hidden = false; $('btTa').value = csv; $('btTa').select(); $('btCsv').textContent = 'Zaznaczono, skopiuj ręcznie'; }
