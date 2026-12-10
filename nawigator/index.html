@@ -153,6 +153,7 @@ button.t3h{display:block;width:100%;text-align:left;background:none;border:0;cur
 .jrow{display:grid;grid-template-columns:1fr auto;gap:1px 8px;padding:4px 0;border-bottom:1px dashed var(--line);font-variant-numeric:tabular-nums}
 .jst{display:grid;grid-template-columns:78px repeat(5,1fr);gap:2px 6px;margin:8px 0 2px;font-variant-numeric:tabular-nums;font-size:12px}
 .jst .h{color:var(--mut);font-size:10px;text-transform:uppercase}
+#jLP .jst{grid-template-columns:96px repeat(6,1fr)}
 #jTa{width:100%;margin-top:6px;background:var(--inp);color:var(--txt);border:1px solid var(--line);border-radius:6px;font:11px monospace}
 #jTa[hidden]{display:none}
 .mrow{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
@@ -791,6 +792,7 @@ html.light #obz .oz-cv{background:#050303}
       <textarea id="jTa" hidden readonly rows="4"></textarea>
       <div id="jList"></div>
       <div id="j2"></div><div class="mrow"><button id="jCsv2">Kopiuj CSV TRIGGER 2</button></div>
+      <div id="jLP"></div><div class="mrow"><button id="jCsvLP">Kopiuj CSV Płynność D1</button></div>
     </div>
   </aside>
 </div>
@@ -2643,7 +2645,7 @@ if (typeof document !== 'undefined') (() => {
           const cs = await computeSetup(c.sym);
           S.trends[c.sym] = Object.fromEntries(Object.entries(cs.tr).map(([k, v]) => [k, { trend: v.trend }]));
           S.scores[c.sym] = summ(cs.res)
-          SPK[c.sym] = ((cs.tr['1h'] && cs.tr['1h'].c) || []).slice(-24).map(k => k.close); flowNote(c.sym, cs); await t2Live(c.sym, cs);
+          SPK[c.sym] = ((cs.tr['1h'] && cs.tr['1h'].c) || []).slice(-24).map(k => k.close); flowNote(c.sym, cs); await t2Live(c.sym, cs); D1C[c.sym] = cs.tr['1d'] ? cs.tr['1d'].c : null; PXC[c.sym] = cs.price;
           logSignal(c.sym, cs); structObs(c.sym, cs);
         } catch (e) { S.trends[c.sym] = null; }
         done++; $('btnScan').textContent = `Skanuję ${done}/${S.coins.length}`; $('scanBar').firstChild.firstChild.style.width = (done / S.coins.length * 100) + '%'; $('scanBar').lastChild.textContent = `${done}/${S.coins.length} rynków`;
@@ -2654,7 +2656,7 @@ if (typeof document !== 'undefined') (() => {
     await Promise.all([worker(), worker(), worker(), worker()]);
     S.scanning = false; $('btnScan').textContent = 'Skanuj trendy (100)'; $('scanBar').hidden = true;
     $('sortSel').value = 'sc'; renderList(); renderTop3();
-    tagJournal(); updateJournal(); structAfterScan();
+    tagJournal(); updateJournal(); structAfterScan(); lpAfterScan();
   }
 
   // ---------- lista ----------
@@ -3061,6 +3063,74 @@ if (typeof document !== 'undefined') (() => {
       }
     } catch (e) { /* bez zapisu przy błędzie danych */ }
   }
+  // ---------- Płynność D1 u najmocniejszych i najsłabszych z Ruchów dnia (informacja + cichy zapis, 10.12.2026) ----------
+  // Po każdym skanie: 5 najmocniejszych (największy wzrost od 00:00 UTC) i 5 najsłabszych coinów skanera, tak jak na Mapie.
+  // Mocny: ostatnia ZAMKNIĘTA świeca D1 zeszła pod niezdjęty dołek i zamknęła się z powrotem nad nim (zebrał stopy longów, cofka w górę).
+  // Słaby: to samo przy szczycie (cofka w dół). Każde zdarzenie raz na świecę D1. Nie zmienia TRIGGERA ani Dziennika.
+  // Wynik sprawdzamy po 1, 3 i 5 dniach (zmiana ceny w kierunku cofki) oraz czy cena wróciła za knot (unieważnienie).
+  const D1C = {}, PXC = {};
+  const LP = { live: [], demo: [] };
+  ['live', 'demo'].forEach(m => { try { const a = JSON.parse(localStorage.getItem('journal_lp_' + m) || '[]'); if (Array.isArray(a)) LP[m] = a.filter(x => x && x.sym && x.entry); } catch (e) { /* pusty */ } });
+  const jlp = () => LP[S.demo ? 'demo' : 'live'];
+  const saveLP = () => { try { localStorage.setItem('journal_lp_' + (S.demo ? 'demo' : 'live'), JSON.stringify(jlp())); } catch (e) { /* tylko w pamięci strony */ } };
+  async function lpAfterScan() {
+    try {
+      const rows = S.coins.map(c => ({ sym: c.sym, chg: DAYC[c.sym] })).filter(x => x.chg != null && isFinite(x.chg)).sort((a, b) => b.chg - a.chg);
+      if (rows.length < 10) return;
+      const strong = rows.slice(0, 5).filter(x => x.chg > 0).map((x, i) => ({ ...x, dir: 1, pos: i + 1 }));
+      const weak = rows.slice(-5).filter(x => x.chg < 0).reverse().map((x, i) => ({ ...x, dir: -1, pos: i + 1 }));
+      let added = 0; const msgs = [];
+      for (const w of strong.concat(weak)) {
+        const c = D1C[w.sym], px = PXC[w.sym]; if (!c || c.length < 40 || !(px > 0)) continue;
+        const last = c.length - 1, s = swingSweeps(c, S.N, 250).find(q => q.idx === last && q.dir === w.dir); if (!s) continue;
+        const id = w.sym + '|' + c[last].time + '|' + w.dir; if (jlp().some(x => x.id === id)) continue;
+        const e = { id, sym: w.sym, dir: w.dir, t: Date.now(), day: c[last].time * 1000, level: s.level, extreme: s.extreme, close: c[last].close, entry: px, pos: w.pos, n: rows.length, chg: +w.chg.toFixed(2), r1: null, r3: null, r5: null, inv: null, done: false };
+        jlp().push(e); added++;
+        const coin = w.sym.replace('USDT', '');
+        msgs.push({ sym: w.sym, coin, dir: w.dir, title: `${coin} D1: zebrał płynność ${w.dir > 0 ? 'pod dołkiem' : 'nad szczytem'} i cofka ${w.dir > 0 ? 'w górę ▲' : 'w dół ▼'}`,
+          body: `Knot do ${fmt(s.extreme)}, zamknięcie dnia ${w.dir > 0 ? 'nad' : 'pod'} ${fmt(s.level)}. ${w.dir > 0 ? 'Mocny' : 'Słaby'} w Ruchach dnia (#${w.pos}, ${pc(w.chg)}). Informacja, nie sygnał.` });
+      }
+      // do 2 zdarzeń: osobno; więcej: jedno zbiorcze (dymek i powiadomienie)
+      const show = (title, body, sym) => {
+        try { window.navToast && window.navToast(`<b>${esc(title)}</b><br>${esc(body)}`, 25000, sym ? () => { S.sel = sym; renderList(); draw(); } : null); } catch (er) { /* */ }
+        if (!S.demo) { try { if ('Notification' in window && Notification.permission === 'granted') new Notification(title, { body }); } catch (er) { /* */ } }
+      };
+      if (msgs.length && msgs.length <= 2) msgs.forEach(m => show(m.title, m.body, m.sym));
+      else if (msgs.length) { const up = msgs.filter(m => m.dir > 0).map(m => m.coin), dn = msgs.filter(m => m.dir < 0).map(m => m.coin);
+        show(`Płynność D1: ${msgs.length} coinów zebrało płynność i cofka`, [up.length ? `Cofka w górę ▲ (mocne): ${up.join(', ')}` : '', dn.length ? `Cofka w dół ▼ (słabe): ${dn.join(', ')}` : ''].filter(Boolean).join('. ') + '. Szczegóły w Dzienniku. Informacja, nie sygnał.'); }
+      if (msgs.length) { try { window.navBeep && window.navBeep(); } catch (er) { /* */ } }
+      if (added) saveLP();
+      await lpUpdate(); renderLP();
+    } catch (e) { /* bez zapisu przy błędzie danych */ }
+  }
+  // wynik po 5 dniach: świece 1H od chwili zapisu (jedno zapytanie na zdarzenie)
+  async function lpUpdate() {
+    if (S.demo) return; let ch = false; const now = Date.now();
+    for (const x of jlp()) {
+      if (x.done || now < x.t + 5 * 86400e3 + 3600e3) continue;
+      try {
+        const k = await getJSON(`https://fapi.binance.com/fapi/v1/klines?symbol=${x.sym}&interval=1h&startTime=${x.t}&limit=121`); if (!k || k.length < 100) continue;
+        const at = h => { const r = k[Math.min(k.length - 1, h - 1)]; return r ? (+r[4] / x.entry - 1) * 100 * x.dir : null; };
+        x.r1 = +at(24).toFixed(2); x.r3 = +at(72).toFixed(2); x.r5 = +at(120).toFixed(2);
+        x.inv = k.some(r => x.dir > 0 ? +r[3] < x.extreme : +r[2] > x.extreme); x.done = true; ch = true;
+      } catch (e) { /* spróbujemy przy następnym skanie */ }
+    }
+    if (ch) saveLP();
+  }
+  function renderLP() {
+    const el = $('jLP'); if (!el) return; const L = jlp().slice().sort((a, b) => b.t - a.t), D = L.filter(x => x.done);
+    const avg = (a, k) => a.length ? a.reduce((s, x) => s + x[k], 0) / a.length : null, f = v => v == null ? '–' : pc(v);
+    const st = (lab, a) => `<div class="jst"><span>${lab}</span><span>${a.length}</span><span>${a.length ? Math.round(a.filter(x => x.r5 > 0).length / a.length * 100) + '%' : '–'}</span><span>${f(avg(a, 'r1'))}</span><span>${f(avg(a, 'r3'))}</span><span>${f(avg(a, 'r5'))}</span><span>${a.length ? Math.round(a.filter(x => x.inv).length / a.length * 100) + '%' : '–'}</span></div>`;
+    el.innerHTML = `<div class="oc-h" style="margin-top:12px">Płynność D1 · najmocniejsze i najsłabsze z Ruchów dnia (informacja, cichy zapis)</div><div class="mu" style="font-size:11px;margin-bottom:6px">Zapis od 10.12.2026. Zdarzeń: ${L.length}, z wynikiem po 5 dniach: ${D.length}. Wnioski od ok. 30 zdarzeń z różnych dni. „Unieważnione” = cena wróciła za knot w ciągu 5 dni.</div>`
+      + `<div class="jst"><span class="h">PŁYNNOŚĆ D1</span><span class="h">zdarz.</span><span class="h">na plus 5D</span><span class="h">1D</span><span class="h">3D</span><span class="h">5D</span><span class="h">unieważn.</span></div>`
+      + st('Wszystkie', D) + st('Mocne ▲', D.filter(x => x.dir > 0)) + st('Słabe ▼', D.filter(x => x.dir < 0))
+      + L.slice(0, 12).map(x => { const live = !x.done && PXC[x.sym] > 0 ? (PXC[x.sym] / x.entry - 1) * 100 * x.dir : null;
+        return `<div class="jrow"><span><b class="${x.dir > 0 ? 'up' : 'dn'}">${x.sym.replace('USDT', '')} ${x.dir > 0 ? '▲ cofka w górę' : '▼ cofka w dół'}</b> <span class="mu">${new Date(x.t).toLocaleString('pl-PL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · #${x.pos} ${x.dir > 0 ? 'mocny' : 'słaby'} (${pc(x.chg)}) · poziom ${fmt(x.level)} · knot ${fmt(x.extreme)} · we ${fmt(x.entry)}</span></span><span class="mono">${x.done ? `5D ${pc(x.r5)}${x.inv ? ' · unieważn.' : ''}` : `w toku${live != null ? ' ' + pc(live) : ''}`}</span></div>`; }).join('');
+  }
+  function journalCsvLP() {
+    const head = ['data', 'coin', 'kierunek_cofki', 'miejsce_dnia', 'zmiana_dnia_%', 'swieca_D1', 'poziom', 'knot', 'zamkniecie_D1', 'wejscie', 'wynik_1D_%', 'wynik_3D_%', 'wynik_5D_%', 'uniewazniony'];
+    return [head.join(',')].concat(jlp().map(x => [new Date(x.t).toISOString(), x.sym, x.dir > 0 ? 'w_gore' : 'w_dol', x.pos, x.chg, new Date(x.day).toISOString().slice(0, 10), x.level, x.extreme, x.close, x.entry, x.r1 ?? '', x.r3 ?? '', x.r5 ?? '', x.inv == null ? '' : x.inv ? 'tak' : 'nie'].join(','))).join('\n');
+  }
   function logSignal(sym, cs) {
     const sig = Engine.makeSignal(sym, cs.res, cs.price, Date.now());
     if (!sig || Engine.isDuplicate(jl(), sig)) return;
@@ -3108,6 +3178,7 @@ if (typeof document !== 'undefined') (() => {
     $('j2').innerHTML = `<div class="oc-h" style="margin-top:12px">TRIGGER 2 · cichy test na żywo (bez pieniędzy)</div><div class="mu" style="font-size:11px;margin-bottom:6px">Zapis od 3.12.2026. Na historii: 3 okresy na plus, okres IV–VI 2025 wyraźnie na minus. Te sygnały pokażą, ile TRIGGER 2 jest wart na nowych danych. ${n2 < 30 ? `Zamkniętych: ${n2}. Wnioski od ok. 30, a uczciwie od ok. 100 z wielu różnych dni.` : ''}</div>`
       + `<div class="jst"><span class="h">TRIGGER 2</span><span class="h">zamk.</span><span class="h">wygr.</span><span class="h">suma</span><span class="h">śr.</span><span class="h">PF</span>${row('Wszystkie', l2)}${row('BTC 1D zgodny', l2.filter(x => x.btc === true))}${row('BTC 1D przeciw', l2.filter(x => x.btc === false))}${row('LONG', l2.filter(x => x.dir > 0))}${row('SHORT', l2.filter(x => x.dir < 0))}</div>`
       + ([...l2].reverse().slice(0, 30).map(x => `<div class="jrow"><span><b class="${x.dir > 0 ? 'up' : 'dn'}">${x.sym.replace('USDT', '')} ${x.dir > 0 ? '↑ LONG' : '↓ SHORT'}</b> <small>${fdate(x.t / 1000)} · ${esc(x.zone || '')}${x.btc === true ? ' · BTC zgodny' : x.btc === false ? ' · BTC przeciw' : ''}${x.sw && x.sw.length ? ' · sweep ' + x.sw.join('+') : ''}</small></span><span>${stTxt(x)}</span><small class="mu" style="grid-column:1/3">we ${fmt(x.entry)} · st ${fmt(x.stop)} · cel ${fmt(x.entry + x.dir * (x.rr || 2) * Math.abs(x.entry - x.stop))}</small></div>`).join('') || '<span class="mu">Jeszcze brak sygnałów TRIGGER 2. Zapisują się same przy każdym skanie.</span>');
+    renderLP();
     $('jList').innerHTML = [...list].reverse().map(x => `<div class="jrow"><span><b class="${x.dir > 0 ? 'up' : 'dn'}">${x.sym.replace('USDT', '')} ${x.dir > 0 ? '↑ LONG' : '↓ SHORT'}</b> <small>${fdate(x.t / 1000)} · ${x.score} pkt${x.ls ? ' (LS +' + x.ls + '%)' : ''} · ${esc(x.zone)}${x.rk ? ` · Ruchy dnia ${x.rk.pos}/${x.rk.n}${x.rk.inMap ? ' ✓' : ''}` : ''}${x.flow ? ' · ' + FLOWLAB[x.flow] : ''}${x.flow3 ? ' · 3 giełdy: ' + FLOWLAB[x.flow3] : ''}</small></span><span>${stTxt(x)}</span><small class="mu" style="grid-column:1/3">we ${fmt(x.entry)} · st ${fmt(x.stop)} · cel ${fmt(x.entry + x.dir * (x.rr || 2) * Math.abs(x.entry - x.stop))}</small></div>`).join('') || '<span class="mu">Brak sygnałów. Włącz „Auto-skan" albo uruchom „Skanuj trendy", a TRIGGER zapisze się tutaj.</span>';
   }
   const FLOWLAB = { lb: 'Nowe longi', sb: 'Nowe shorty', sc: 'Zamykanie shortów', lu: 'Zamykanie longów', flat: 'Bez wyraźnego ruchu' };
@@ -3670,6 +3741,12 @@ if (typeof document !== 'undefined') (() => {
     catch (e) { $('jCsv').textContent = 'Zaznaczono, skopiuj ręcznie'; }
     setTimeout(() => { $('jCsv').textContent = 'Kopiuj CSV'; }, 2500);
   };
+  $('jCsvLP').onclick = async () => {
+    const csv = journalCsvLP();
+    try { await navigator.clipboard.writeText(csv); $('jCsvLP').textContent = 'Skopiowano'; }
+    catch (e) { $('jCsvLP').textContent = 'Nie udało się skopiować'; }
+    setTimeout(() => { $('jCsvLP').textContent = 'Kopiuj CSV Płynność D1'; }, 2500);
+  };
   $('jCsv2').onclick = async () => {
     const csv = journalCsv2(), ta = $('jTa');
     ta.value = csv; ta.hidden = false; ta.focus(); ta.select();
@@ -3880,6 +3957,7 @@ if (typeof document !== 'undefined') (() => {
       if (!$('alSnd').checked) return;
       try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = 880; g.gain.value = 0.08; o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + 0.25); } catch (e) { /* brak dźwięku */ }
     }
+    window.navToast = toast; window.navBeep = beep;
     document.addEventListener('pointerdown', () => { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) { /* brak dźwięku */ } }, { once: true });
     // ustaw stan "po której stronie linii jesteśmy" wg ostatniej zamkniętej świecy: wcześniejsze świece nie dają alertu
     async function arm(ex, sym, d) {
