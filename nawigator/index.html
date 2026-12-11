@@ -759,7 +759,7 @@ html.light #obz .oz-cv{background:#050303}
       <div class="mu" style="margin-top:4px"><b>Wybicie+retest</b> (osobny przycisk): strategia z transmisji. Trend 4H, linia korekty na 1H, wejście na wybiciu albo po reteście, w wariancie A (stop pod dołkiem korekty, cel 2R), osobno dla wybicia i dla retestu, każdy porównany z losowymi wejściami. Pełne kryteria pojawiają się pod wynikiem. Do oceny puść 5 okien: teraz, 180, 360, 540 i 720 dni wstecz (30 coinów, 180 dni, poślizg 0,05).</div>
       <div class="mu" style="margin-top:4px"><b>Sweep+reclaim</b> (osobny przycisk): sweep poziomu z 1H (klaster lub pojedynczy pivot) i wejście rynkowe po zamknięciu 15M z powrotem nad poziomem. Stop pod knotem, cel 2R, wyjście po 12 h, odrzucane transakcje z kosztem powyżej 0,2R. Ustaw Koszt 0,10 i Poślizg 0,1 (razem 0,2% na rundę). Żeby było z czego wyciągać wnioski (minimum 150 transakcji), użyj 100 coinów i okresu 180 dni, a okna przesuwaj (teraz, 180, 360 dni wstecz). Wniosek wymaga spełnienia kryteriów we wszystkich oknach.</div>
       <div class="mrow">
-        <label class="mu">Coiny <select id="btN"><option>10</option><option selected>20</option><option>30</option><option>50</option><option>100</option></select></label>
+        <label class="mu">Coiny <select id="btN"><option>10</option><option selected>20</option><option>30</option><option>50</option><option>100</option><option>150</option><option>200</option><option>300</option></select></label>
         <label class="mu">Okres <select id="btD"><option value="30">30 dni</option><option value="60" selected>60 dni</option><option value="90">90 dni</option><option value="120">120 dni</option><option value="180">180 dni</option></select></label>
         <label class="mu">Koszt round-trip % <input id="btC" type="number" step="0.01" min="0" value="0.10" style="width:64px"></label>
         <label class="mu" title="Dodatkowy koszt wejścia limitem po cenie poziomu (poślizg), liczony razem z kosztem round-trip">Poślizg % <select id="btS"><option value="0" selected>0</option><option value="0.05">0,05</option><option value="0.1">0,1</option></select></label>
@@ -2591,6 +2591,10 @@ if (typeof document !== 'undefined') (() => {
     try {
       const [t, tf] = await Promise.all([Promise.race([getJSON('https://fapi.binance.com/fapi/v1/ticker/24hr'), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout 8 s')), 8000))]), tradfiSet()]);
       const isTf = sym => tf.has(sym) || TRADFI_RE.test(sym);
+      // pełna lista do testów na historii (do 300 par wg wolumenu); skaner i Dziennik zostają na 100
+      S.allCoins = t.filter(x => x.symbol.endsWith('USDT') && !x.symbol.includes('_') && !stable.test(x.symbol) && !isTf(x.symbol))
+        .map(x => ({ sym: x.symbol, chg: +x.priceChangePercent, vol: +x.quoteVolume, last: +x.lastPrice, tf: false }))
+        .sort((a, b) => b.vol - a.vol).slice(0, 300);
       S.coins = t.filter(x => x.symbol.endsWith('USDT') && !x.symbol.includes('_') && !stable.test(x.symbol))
         .filter(x => (U.tradfi || !isTf(x.symbol)) && +x.quoteVolume >= U.minVol * 1e6)
         .map(x => ({ sym: x.symbol, chg: +x.priceChangePercent, vol: +x.quoteVolume, last: +x.lastPrice, tf: isTf(x.symbol) }))
@@ -3439,7 +3443,7 @@ if (typeof document !== 'undefined') (() => {
     BT.running = true; BT.stop = false; BT.trades = []; BT.base = []; BT.skipped = []; BT.funnel = {}; BT.thesis = {}; BT.h1 = {};
     $('btGo').textContent = 'Stop'; $('btCsv').hidden = true; $('btRes').innerHTML = '';
     const nC = +$('btN').value, days = +$('btD').value, off = +$('btO').value, cost = +$('btC').value || 0, now = Date.now() - off * 86400e3, startMs = now - days * 86400e3, fetchEnd = off ? Math.min(Date.now(), now + 8 * 86400e3) : null, slip = +$('btS').value || 0;   // +8 dni: zamknięcie transakcji z końca okresu
-    const coins = S.coins.slice(0, nC), t0 = Date.now();
+    const coins = btCoins(nC), t0 = Date.now();
     const rend = () => renderBt(BT.trades, BT.base, { startMs, endMs: now });
     try {
       for (let i = 0; i < coins.length && !BT.stop; i++) {
@@ -3477,7 +3481,7 @@ if (typeof document !== 'undefined') (() => {
     if (BT.running) { BT.stop = true; return; }
     BT.running = true; BT.stop = false; $('btRK').textContent = 'Stop'; $('btRes').innerHTML = ''; $('btCsv').hidden = true;
     const nC = +$('btN').value, days = +$('btD').value, off = +$('btO').value, cost = (+$('btC').value || 0) + (+$('btS').value || 0), now = Date.now() - off * 86400e3, startMs = now - days * 86400e3, fetchEnd = Math.min(Date.now(), now + 30 * 3600e3);
-    const coins = S.coins.slice(0, nC), data = [], skipped = [], t0 = Date.now();
+    const coins = btCoins(nC), data = [], skipped = [], t0 = Date.now();
     try {
       for (let i = 0; i < coins.length && !BT.stop; i++) {
         const sym = coins[i].sym; $('btProg').textContent = `Pobieram świece 1H: ${i + 1}/${coins.length} ${sym.replace('USDT', '')}`;
@@ -3503,6 +3507,8 @@ if (typeof document !== 'undefined') (() => {
   // Porównanie: te same grupy (5 mocnych / 5 słabych) tego samego dnia bez zdarzenia. Różnica liczona dzień po dniu.
   // DZIAŁA tylko gdy po 3 dniach: (1) średni wynik zdarzeń po kosztach > 0, (2) różnica zdarzenie − porównanie > 0 z p < 0,05 (bootstrap po dniach),
   // (3) różnica > 0 w co najmniej 2 z 3 części okresu, (4) zdarzenia z co najmniej 30 różnych dni.
+  // coiny do testów: do 100 z listy skanera, powyżej z pełnej listy Binance wg wolumenu (skaner bez zmian)
+  const btCoins = nC => (nC <= S.coins.length || !S.allCoins ? S.coins : S.allCoins).slice(0, nC);
   function lpStudy(data, startMs, endMs, cost) {
     const DAY = 86400e3, ev = [], byDay = new Map();
     const idx = data.map(d => { const m = new Map(); d.c.forEach((k, i) => m.set(Math.round(k.time * 1000 / DAY), i)); return m; });
@@ -3556,7 +3562,7 @@ if (typeof document !== 'undefined') (() => {
   async function runLP() {
     if (BT.running) { BT.stop = true; return; }
     BT.running = true; BT.stop = false; BT.trades = []; $('btLP').textContent = 'Stop'; $('btRes').innerHTML = ''; $('btCsv').hidden = true;
-    const nC = +$('btN').value, cost = (+$('btC').value || 0) + (+$('btS').value || 0), endMs = Date.now(), startMs = endMs - 700 * 86400e3, coins = S.coins.slice(0, nC), data = [], skipped = [], t0 = Date.now();
+    const nC = +$('btN').value, cost = (+$('btC').value || 0) + (+$('btS').value || 0), endMs = Date.now(), startMs = endMs - 700 * 86400e3, coins = btCoins(nC), data = [], skipped = [], t0 = Date.now();
     try {
       for (let i = 0; i < coins.length && !BT.stop; i++) {
         const sym = coins[i].sym; $('btProg').textContent = `Pobieram świece D1: ${i + 1}/${coins.length} ${sym.replace('USDT', '')}`;
@@ -3634,7 +3640,7 @@ if (typeof document !== 'undefined') (() => {
   async function runMG() {
     if (BT.running) { BT.stop = true; return; }
     BT.running = true; BT.stop = false; BT.trades = []; BT.lp = null; $('btMG').textContent = 'Stop'; $('btRes').innerHTML = ''; $('btCsv').hidden = true;
-    const nC = +$('btN').value, endMs = Date.now(), startMs = endMs - 700 * 86400e3, coins = S.coins.slice(0, nC), data = [], skipped = [], t0 = Date.now();
+    const nC = +$('btN').value, endMs = Date.now(), startMs = endMs - 700 * 86400e3, coins = btCoins(nC), data = [], skipped = [], t0 = Date.now();
     try {
       for (let i = 0; i < coins.length && !BT.stop; i++) {
         const sym = coins[i].sym; $('btProg').textContent = `Pobieram świece 4H: ${i + 1}/${coins.length} ${sym.replace('USDT', '')}`;
@@ -3751,7 +3757,7 @@ if (typeof document !== 'undefined') (() => {
   async function runRT() {
     if (BT.running) { BT.stop = true; return; }
     BT.running = true; BT.stop = false; BT.trades = []; BT.lp = null; BT.mg = null; $('btRT').textContent = 'Stop'; $('btRes').innerHTML = ''; $('btCsv').hidden = true;
-    const nC = +$('btN').value, cost = (+$('btC').value || 0) + (+$('btS').value || 0), endMs = Date.now(), startMs = endMs - 700 * 86400e3, coins = S.coins.slice(0, nC), data = [], skipped = [], t0 = Date.now();
+    const nC = +$('btN').value, cost = (+$('btC').value || 0) + (+$('btS').value || 0), endMs = Date.now(), startMs = endMs - 700 * 86400e3, coins = btCoins(nC), data = [], skipped = [], t0 = Date.now();
     try {
       for (let i = 0; i < coins.length && !BT.stop; i++) {
         const sym = coins[i].sym; $('btProg').textContent = `Pobieram świece 1H: ${i + 1}/${coins.length} ${sym.replace('USDT', '')}`;
@@ -3794,6 +3800,7 @@ if (typeof document !== 'undefined') (() => {
       const startI = c.findIndex(k => k.time * 1000 >= startMs); if (startI < 0) continue;
       const tgtOf = (e, dir, entry, R) => { let t = null; for (const q of PX) { if (q.type !== (dir > 0 ? 'H' : 'L') || q.confirm > e || q.sw <= e) continue; if (dir > 0 ? q.price > entry : q.price < entry) if (t == null || (dir > 0 ? q.price < t : q.price > t)) t = q.price; }
         return t != null && Math.abs(t - entry) >= R ? { t, ext: true } : { t: entry + dir * 3 * R, ext: false }; };
+      const seen = new Set();
       for (const p of PX) {
         const j = p.sw; if (j >= n || p.confirm >= j || j - p.idx > 365) continue;
         if (c[j].time * 1000 < startMs || j + maxH + 25 >= n) continue;
@@ -3813,10 +3820,10 @@ if (typeof document !== 'undefined') (() => {
           for (let z = 0; z < 5; z++) { const k = startI + Math.floor(rnd() * Math.max(1, n - maxH - 2 - startI)), en = c[k].close, st = en - dir * sp * en; rr.push(exSim(c, k, dir, en, st, en + dir * m * sp * en, cost, maxH)); }
           const v = rr.filter(x => x != null);
           return { sym: d.sym, tf: key, kind, t: c[e].time * 1000, dir, level: L, ext, choch: C, entry, stop, tgt: T.t, tgtExt: T.ext, m, r: r0, rand: v.length ? v.reduce((a, b) => a + b, 0) / v.length : null }; };
-        const A = mk(k0, 'A'); if (A) trades.push(A);
+        const A = seen.has('A' + dir + '|' + k0) ? null : mk(k0, 'A'); if (A) { trades.push(A); seen.add('A' + dir + '|' + k0); }
         let e = -1; for (let k = k0 + 1; k <= k0 + 10 && k < n; k++) { if (dir > 0 ? (c[k].close < L || c[k].low < ext) : (c[k].close > L || c[k].high > ext)) break; if (dir > 0 ? (c[k].low <= C * 1.002 && c[k].close > C) : (c[k].high >= C * 0.998 && c[k].close < C)) { e = k; break; } }
         if (e < 0) { F['bez retestu']++; continue; }
-        const B = mk(e, 'B'); if (B) trades.push(B);
+        const B = seen.has('B' + dir + '|' + e) ? null : mk(e, 'B'); if (B) { trades.push(B); seen.add('B' + dir + '|' + e); }
       }
     }
     return { trades, F };
@@ -3850,7 +3857,7 @@ if (typeof document !== 'undefined') (() => {
   async function runEX() {
     if (BT.running) { BT.stop = true; return; }
     BT.running = true; BT.stop = false; BT.trades = []; BT.lp = null; BT.mg = null; BT.rt = null; $('btEX').textContent = 'Stop'; $('btRes').innerHTML = ''; $('btCsv').hidden = true;
-    const nC = +$('btN').value, cost = (+$('btC').value || 0) + (+$('btS').value || 0), endMs = Date.now(), startMs = endMs - 700 * 86400e3, coins = S.coins.slice(0, nC), data = [], skipped = [], t0 = Date.now();
+    const nC = +$('btN').value, cost = (+$('btC').value || 0) + (+$('btS').value || 0), endMs = Date.now(), startMs = endMs - 700 * 86400e3, coins = btCoins(nC), data = [], skipped = [], t0 = Date.now();
     try {
       for (let i = 0; i < coins.length && !BT.stop; i++) {
         const sym = coins[i].sym; $('btProg').textContent = `Pobieram świece D1 i 4H: ${i + 1}/${coins.length} ${sym.replace('USDT', '')}`;
@@ -3885,7 +3892,7 @@ if (typeof document !== 'undefined') (() => {
     if (BT.running) { BT.stop = true; return; }
     BT.running = true; BT.stop = false; BT.trades = []; BT.skipped = []; $('btBR').textContent = 'Stop'; $('btRes').innerHTML = ''; $('btCsv').hidden = true;
     const nC = +$('btN').value, days = +$('btD').value, off = +$('btO').value, cost = +$('btC').value || 0, slip = +$('btS').value || 0, now = Date.now() - off * 86400e3, startMs = now - days * 86400e3, fetchEnd = off ? Math.min(Date.now(), now + 8 * 86400e3) : null;
-    const coins = S.coins.slice(0, nC), t0 = Date.now(), F = {}, baseV = {};
+    const coins = btCoins(nC), t0 = Date.now(), F = {}, baseV = {};
     const rend = () => {
       const G = BR_SHOW.map(([k, lab]) => Engine.btCompare(BT.trades.filter(x => x.variant === k), baseV[k] || [], lab));
       renderG([...G, ...Engine.brGroups(BT.trades).slice(1)], brNoteHtml(startMs, now, cost, slip) + brCritHtml() + brFunnelHtml(F));
@@ -3919,7 +3926,7 @@ if (typeof document !== 'undefined') (() => {
     if (BT.running) { BT.stop = true; return; }
     BT.running = true; BT.stop = false; BT.trades = []; BT.skipped = []; $('btT2').textContent = 'Stop'; $('btRes').innerHTML = ''; $('btCsv').hidden = true;
     const nC = +$('btN').value, days = +$('btD').value, off = +$('btO').value, cost = +$('btC').value || 0, slip = +$('btS').value || 0, now = Date.now() - off * 86400e3, startMs = now - days * 86400e3, fetchEnd = off ? Math.min(Date.now(), now + 8 * 86400e3) : null;
-    const coins = S.coins.slice(0, nC), t0 = Date.now(), F = {}, base = [], baseB = []; let btc1d = [];
+    const coins = btCoins(nC), t0 = Date.now(), F = {}, base = [], baseB = []; let btc1d = [];
     const rend = () => renderG([Engine.btCompare(BT.trades.filter(x => x.ag4 && x.btc === true), baseB, 'TRIGGER 2 + filtr BTC (kalibracja)'), Engine.btCompare(BT.trades.filter(x => x.ag4), base, 'TRIGGER 2 (4 z 4)'), ...Engine.t2Groups(BT.trades)], t2NoteHtml(startMs, now, cost, slip) + brFunnelHtml(F));
     try { $('btProg').textContent = 'Pobieram trend dzienny BTC…'; btc1d = await klinesRange('BTCUSDT', '1d', startMs - 300 * 86400e3, fetchEnd); } catch (e) { btc1d = []; }
     try {
@@ -3962,7 +3969,7 @@ if (typeof document !== 'undefined') (() => {
     if (BT.running) { BT.stop = true; return; }
     BT.running = true; BT.stop = false; BT.trades = []; BT.skipped = []; $('btSR').textContent = 'Stop'; $('btRes').innerHTML = ''; $('btCsv').hidden = true;
     const nC = +$('btN').value, days = +$('btD').value, off = +$('btO').value, cost = +$('btC').value || 0, slip = +$('btS').value || 0, now = Date.now() - off * 86400e3, startMs = now - days * 86400e3, fetchEnd = off ? Math.min(Date.now(), now + 2 * 86400e3) : null;
-    const coins = S.coins.slice(0, nC), t0 = Date.now(), F = {}, baseV = {};
+    const coins = btCoins(nC), t0 = Date.now(), F = {}, baseV = {};
     const rend = () => {
       const sp = Engine.srSplit(BT.trades), G = Engine.SR_VARIANTS.map(([k, lab]) => Engine.btCompare(sp[k], baseV[k] || [], lab));
       renderG([...G, ...Engine.srGroups(BT.trades, { startMs, endMs: now })], srNoteHtml(startMs, now, cost, slip) + srVerdictHtml(sp, baseV) + brFunnelHtml(F));
@@ -3992,7 +3999,7 @@ if (typeof document !== 'undefined') (() => {
   // Trend-following 1D: parametry z góry, bez dostrajania. Pokazujemy dwa zestawy kanałów, żeby nie wybierać lepszego po fakcie.
   async function runTrendTest() {
     if (BT.running) return; BT.running = true; BT.stop = false; $('btTF').disabled = true; $('btRes').innerHTML = '';
-    const nC = +$('btN').value, cost = +$('btC').value || 0, coins = S.coins.slice(0, nC), t0 = Date.now(), startMs = Date.now() - 1500 * 86400e3, data = [];
+    const nC = +$('btN').value, cost = +$('btC').value || 0, coins = btCoins(nC), t0 = Date.now(), startMs = Date.now() - 1500 * 86400e3, data = [];
     try {
       for (let i = 0; i < coins.length; i++) {
         $('btProg').textContent = `Coin ${i + 1}/${coins.length}: ${coins[i].sym.replace('USDT', '')} · pobieram świece dzienne…`;
