@@ -1682,7 +1682,9 @@ const Engine = (() => {
     const wk = data['1w'] || [], bd = data.btc1d || []; let p1 = 0, p4 = 0, pD = 0, pW = 0, pB = 0, steps = 0;
     // o.live = teraz (ms): cichy zapis na żywo. Przeglądamy ostatnie 4 godz. świec 15M (żeby znać linie wybite wcześniej),
     // a sygnał zapisujemy tylko z wybicia na jednej z ostatnich zamkniętych świec (do 35 min). Reguły identyczne jak w teście.
-    for (let j = o.live ? Math.max(60, c15.length - 17) : 60; j < (o.live ? c15.length : c15.length - 2); j++) {
+    // o.liveBack: jak daleko wstecz zapisywać wybicia (domyślnie 35 min; od 11.12.2026 cichy zapis nadrabia 24 h, gdy Nawigator był zamknięty)
+    const lb = o.liveBack || 35 * 60e3;
+    for (let j = o.live ? Math.max(60, c15.length - 17 - Math.ceil(lb / 900e3)) : 60; j < (o.live ? c15.length : c15.length - 2); j++) {
       const t = c15[j].closeTime; if (t < o.startMs) continue; if (t > o.endMs) break;
       if (tick && (++steps % 600 === 0)) { const stop = await tick(j / c15.length); if (stop) break; }
       while (pD < d1.length && d1[pD].closeTime <= t) pD++; while (p4 < c4.length && c4[p4].closeTime <= t) p4++; while (p1 < c1.length && c1[p1].closeTime <= t) p1++; while (pW < wk.length && wk[pW].closeTime <= t) pW++; while (pB < bd.length && bd[pB].closeTime <= t) pB++;
@@ -1695,7 +1697,7 @@ const Engine = (() => {
       let st = lines[ln.key + '|' + d]; if (!st) { st = lines[ln.key + '|' + d] = { broken: false }; fc('1. linie korekty przy 1D=4H=1H (unikalne)'); }
       if (st.broken || !(x.close > lineAt(ln, ts) + o.bufAtr * ln.atr)) continue;
       st.broken = true; fc('2. wybicie: zamknięcie 15M za linią');
-      if (o.live && t < o.live - 35 * 60e3) continue;
+      if (o.live && t < o.live - lb) continue;
       const k0 = bs(c15, ln.t1), ent = c15[j].close, entV = V15[j].close;
       // strefa wejścia: aktywna OB/FVG zgodna z kierunkiem, dotknięta w czasie korekty, po właściwej stronie wejścia
       const zs = [...memo('z4', p4, () => zones(win(c4, p4), o.N).map(z => ({ ...z, tf: '4H' }))), ...memo('z1', p1, () => zones(win(c1, p1), o.N).map(z => ({ ...z, tf: '1H' })))].filter(z => !z.t1 && z.dir === d && (d > 0 ? z.bottom < ent : z.top > ent));
@@ -3058,10 +3060,10 @@ if (typeof document !== 'undefined') (() => {
       const tr = cs.tr; if (!tr || !tr['15m'] || !tr['1h'] || !tr['4h'] || !tr['1d']) return;
       if (sym === 'BTCUSDT') BTC1D = tr['1d'].c;
       const d = { sym, '15m': tr['15m'].c, '1h': tr['1h'].c, '4h': tr['4h'].c, '1d': tr['1d'].c, '1w': (tr['1w'] && tr['1w'].c) || [], btc1d: BTC1D };
-      const now = Date.now(), out = await Engine.backtestT2(d, { N: S.N, live: now, endMs: now });
+      const now = Date.now(), out = await Engine.backtestT2(d, { N: S.N, live: now, endMs: now, liveBack: 24 * 3600e3 });
       for (const x of out) {
         if (!x.ag4) continue;   // TRIGGER 2 = 4 z 4; sygnały 3 z 4 nie są zapisywane
-        const sig = { id: sym + '|' + x.t + '|' + x.dir, sym, dir: x.dir, t: x.t, entry: x.entry, stop: x.stop, rr: x.rr, zone: x.zone, btc: x.btc, w1: x.w1, sw: x.sw, hu: x.hu, turn: x.turn, liq: x.liq, status: 'open', r: null, mfe: 0, mae: 0, ex: U.ex };
+        const sig = { id: sym + '|' + x.t + '|' + x.dir, sym, dir: x.dir, t: x.t, entry: x.entry, stop: x.stop, rr: x.rr, zone: x.zone, btc: x.btc, w1: x.w1, sw: x.sw, hu: x.hu, turn: x.turn, liq: x.liq, status: 'open', r: null, mfe: 0, mae: 0, ex: U.ex, late: now - x.t > 35 * 60e3 };   // late = nadrobiony przy późniejszym skanie (te same reguły i cena wejścia)
         if (Engine.isDuplicate(jl2(), sig)) continue;
         jl2().push(sig); saveJ2();
       }
@@ -3191,8 +3193,8 @@ if (typeof document !== 'undefined') (() => {
   const FLOWLAB = { lb: 'Nowe longi', sb: 'Nowe shorty', sc: 'Zamykanie shortów', lu: 'Zamykanie longów', flat: 'Bez wyraźnego ruchu' };
   const csvEsc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
   function journalCsv2() {
-    const head = ['data', 'coin', 'kierunek', 'strefa', 'BTC_1D_zgodny', 'sweep', 'hurst_dolek_gorka', 'obrot_24h_mln', 'wejscie', 'stop', 'cel', 'status', 'R', 'MFE_R', 'MAE_R'];
-    return [head.join(',')].concat(jl2().map(x => [new Date(x.t).toISOString(), x.sym, x.dir > 0 ? 'LONG' : 'SHORT', x.zone, x.btc == null ? '' : x.btc ? 'tak' : 'nie', (x.sw || []).join('+') || 'brak', x.hu ? 'tak' : 'nie', x.turn ? (x.turn / 1e6).toFixed(1) : '', x.entry, x.stop, x.entry + x.dir * (x.rr || 2) * Math.abs(x.entry - x.stop), x.status, x.r == null ? '' : x.r.toFixed(2), (x.mfe || 0).toFixed(2), (x.mae || 0).toFixed(2)].map(csvEsc).join(','))).join('\n');
+    const head = ['data', 'coin', 'kierunek', 'strefa', 'BTC_1D_zgodny', 'sweep', 'hurst_dolek_gorka', 'obrot_24h_mln', 'wejscie', 'stop', 'cel', 'status', 'R', 'MFE_R', 'MAE_R', 'nadrobiony'];
+    return [head.join(',')].concat(jl2().map(x => [new Date(x.t).toISOString(), x.sym, x.dir > 0 ? 'LONG' : 'SHORT', x.zone, x.btc == null ? '' : x.btc ? 'tak' : 'nie', (x.sw || []).join('+') || 'brak', x.hu ? 'tak' : 'nie', x.turn ? (x.turn / 1e6).toFixed(1) : '', x.entry, x.stop, x.entry + x.dir * (x.rr || 2) * Math.abs(x.entry - x.stop), x.status, x.r == null ? '' : x.r.toFixed(2), (x.mfe || 0).toFixed(2), (x.mae || 0).toFixed(2), x.late ? 'tak' : 'nie'].map(csvEsc).join(','))).join('\n');
   }
   function journalCsv() {
     const head = ['data', 'coin', 'kierunek', 'wynik', 'wynik_baza', 'LS_%', 'strefa', 'wejscie', 'stop', 'cel', 'status', 'R', 'MFE_R', 'MAE_R', 'uzyto_1W', 'zmiana_dnia_%', 'miejsce_dnia', 'coinow', 'w_ruchach_dnia', 'cena_4g_%', 'OI_4g_%', 'przeplyw', 'OI_4g_3gieldy_%', 'przeplyw_3gieldy'];
