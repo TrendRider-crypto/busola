@@ -6,6 +6,10 @@
 <title>Busola Nawigator</title>
 <meta name="theme-color" content="#020202">
 <meta name="apple-mobile-web-app-title" content="Nawigator">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Cdefs%3E%3CradialGradient%20id='b'%20cx='50%25'%20cy='42%25'%20r='75%25'%3E%3Cstop%20offset='0'%20stop-color='%230b2f3b'/%3E%3Cstop%20offset='1'%20stop-color='%23020202'/%3E%3C/radialGradient%3E%3ClinearGradient%20id='n'%20x1='0'%20y1='1'%20x2='1'%20y2='0'%3E%3Cstop%20offset='0'%20stop-color='%2300c98a'/%3E%3Cstop%20offset='1'%20stop-color='%235dffd0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width='100'%20height='100'%20fill='url%28%23b%29'/%3E%3Ccircle%20cx='50'%20cy='50'%20r='38'%20fill='none'%20stroke='%23e8fff7'%20stroke-opacity='.18'%20stroke-width='1.4'/%3E%3Cline%20x1='50'%20y1='9'%20x2='50'%20y2='16'%20transform='rotate%280%2050%2050%29'%20stroke='%23e8fff7'%20stroke-opacity='0.8'%20stroke-width='1.6'%20stroke-linecap='round'/%3E%3Cline%20x1='50'%20y1='9'%20x2='50'%20y2='13'%20transform='rotate%2830%2050%2050%29'%20stroke='%23e8fff7'%20stroke-opacity='0.35'%20stroke-width='1'%20stroke-linecap='round'/%3E%3Cline%20x1='50'%20y1='9'%20x2='50'%20y2='13'%20transform='rotate%2860%2050%2050%29'%20stroke='%23e8fff7'%20stroke-opacity='0.35'%20stroke-width='1'%20stroke-linecap='round'/%3E%3Cline%20x1='50'%20y1='9'%20x2='50'%20y2='16'%20transform='rotate%2890%2050%2050%29'%20stroke='%23e8fff7'%20stroke-opacity='0.8'%20stroke-width='1.6'%20stroke-linecap='round'/%3E%3Cline%20x1='50'%20y1='9'%20x2='50'%20y2='13'%20transform='rotate%28120%2050%2050%29'%20stroke='%23e8fff7'%20stroke-opacity='0.35'%20stroke-width='1'%20stroke-linecap='round'/%3E%3Cline%20x1='50'%20y1='9'%20x2='50'%20y2='13'%20transform='rotate%28150%2050%2050%29'%20stroke='%23e8fff7'%20stroke-opacity='0.35'%20stroke-width='1'%20stroke-linecap='round'/%3E%3Cline%20x1='50'%20y1='9'%20x2='50'%20y2='16'%20transform='rotate%28180%2050%2050%29'%20stroke='%23e8fff7'%20stroke-opacity='0.8'%20stroke-width='1.6'%20stroke-linecap='round'/%3E%3Cline%20x1='50'%20y1='9'%20x2='50'%20y2='13'%20transform='rotate%28210%2050%2050%29'%20stroke='%23e8fff7'%20stroke-opacity='0.35'%20stroke-width='1'%20stroke-linecap='round'/%3E%3Cline%20x1='50'%20y1='9'%20x2='50'%20y2='13'%20transform='rotate%28240%2050%2050%29'%20stroke='%23e8fff7'%20stroke-opacity='0.35'%20stroke-width='1'%20stroke-linecap='round'/%3E%3Cline%20x1='50'%20y1='9'%20x2='50'%20y2='16'%20transform='rotate%28270%2050%2050%29'%20stroke='%23e8fff7'%20stroke-opacity='0.8'%20stroke-width='1.6'%20stroke-linecap='round'/%3E%3Cline%20x1='50'%20y1='9'%20x2='50'%20y2='13'%20transform='rotate%28300%2050%2050%29'%20stroke='%23e8fff7'%20stroke-opacity='0.35'%20stroke-width='1'%20stroke-linecap='round'/%3E%3Cline%20x1='50'%20y1='9'%20x2='50'%20y2='13'%20transform='rotate%28330%2050%2050%29'%20stroke='%23e8fff7'%20stroke-opacity='0.35'%20stroke-width='1'%20stroke-linecap='round'/%3E%3Cg%20transform='rotate%2840%2050%2050%29'%3E%3Cpath%20d='M50%2018%20L60%2050%20L40%2050%20Z'%20fill='url%28%23n%29'/%3E%3Cpath%20d='M50%2082%20L60%2050%20L40%2050%20Z'%20fill='%23e8fff7'%20fill-opacity='.32'/%3E%3C/g%3E%3Ccircle%20cx='50'%20cy='50'%20r='5.2'%20fill='%23020202'%20stroke='%2300f6ac'%20stroke-width='1.8'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
@@ -4920,5 +4924,9 @@ if (typeof document !== 'undefined') (() => {
 })();
 </script>
 
+<script>
+/* instalacja jako aplikacja (bez paska Chrome): service worker bez pamięci podręcznej */
+try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) { /* */ }
+</script>
 </body>
 </html>
