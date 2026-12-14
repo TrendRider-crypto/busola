@@ -652,13 +652,13 @@ html.glass.g-neon #obz .seg button.on{background:rgba(198,244,50,.14);color:#e6f
 #obz .mu{color:var(--mut);font-size:11.5px}
 #obz .oz-body{display:grid;grid-template-columns:minmax(0,1fr) 236px;gap:10px;min-height:0}
 #obz .oz-l{display:grid;grid-template-rows:minmax(0,1fr);min-height:0}
-#obz .oz-cv{position:relative;min-height:0;border-radius:12px;overflow:hidden;border:1px solid var(--gl,rgba(255,255,255,.12));background:#050303}
+#obz .oz-cv{position:relative;min-height:0;border-radius:12px;overflow:hidden;border:1px solid var(--gl,rgba(255,255,255,.12));background:#0b0e22}
 #obz canvas{display:block;width:100%;height:100%}
 #obz .oz-empty{position:absolute;left:8px;bottom:24px;padding:4px 9px;border-radius:8px;background:rgba(0,0,0,.65);color:#c9a99a;font-size:11px;pointer-events:none}
 #obz .oz-r{display:flex;flex-direction:column;gap:8px;min-height:0;overflow-y:auto;scrollbar-width:none}
 #obz .oz-p{padding:9px 11px;border-radius:14px;border:1px solid var(--gl,rgba(255,255,255,.12));background:linear-gradient(160deg,var(--pg1,rgba(255,255,255,.06)),var(--pg2,rgba(255,255,255,.03)))}
 #obz h4{font-size:12.5px;margin:0 0 5px;font-weight:600}
-#obz .oz-leg{height:8px;border-radius:4px;background:linear-gradient(90deg,#080404,#460606,#96120a,#d73c0c,#f59614,#fae13c,#ffffeb)}
+#obz .oz-leg{height:8px;border-radius:4px;background:linear-gradient(90deg,#0c0e28,#26286e,#1e5a96,#129a8c,#46c85a,#c8f03c,#fafc96)}
 #obz .oz-legv{display:flex;justify-content:space-between;font-size:10px;color:var(--mut);margin-top:2px}
 #obz .oz-s{font-size:10.5px;line-height:1.35;margin-top:4px}
 #obz .oz-w{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:12px}
@@ -667,7 +667,7 @@ html.glass.g-neon #obz .seg button.on{background:rgba(198,244,50,.14);color:#e6f
 #obz .oz-bar .bar i{display:block;height:100%}
 #obz .oz-src{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;font-size:11px}
 #obz .up{color:var(--up)}#obz .dn{color:var(--dn)}
-html.light #obz .oz-cv{background:#050303}
+html.light #obz .oz-cv{background:#0b0e22}
 
 #obz .oz-empty[hidden]{display:none}
 </style>
@@ -4834,7 +4834,7 @@ if (typeof document !== 'undefined') (() => {
     try { const iv = UI.rng === 'd' ? '15m' : '1h', n = UI.rng === 'd' ? 96 : 168; const r = await (await fetch(`https://fapi.binance.com/fapi/v1/klines?symbol=${sym}&interval=${iv}&limit=${n}`)).json(); UI.kl = r.map(k => ({ t: k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4] })); UI.klKey = key; UI.klAt = Date.now(); } catch (e) { /* bez świec */ }
     return UI.kl;
   }
-  const PAL = [[8, 4, 4], [70, 6, 6], [150, 18, 10], [215, 60, 12], [245, 150, 20], [250, 225, 60], [255, 255, 235]];
+  const PAL = [[12, 14, 40], [38, 40, 110], [30, 90, 150], [18, 150, 140], [70, 200, 90], [200, 240, 60], [250, 252, 150]];
   const heatCol = (v, ref) => { const lo = ref / 60, t = Math.min(1, Math.log10(1 + v / lo) / Math.log10(1 + ref / lo)), x = t * (PAL.length - 1), k = Math.min(PAL.length - 2, Math.floor(x)), q = x - k, a = PAL[k], b = PAL[k + 1]; return `rgb(${a.map((u, j) => Math.round(u + (b[j] - u) * q)).join(',')})`; };
   const setCanvas = cv => { const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1; cv.width = Math.max(1, r.width * d); cv.height = Math.max(1, r.height * d); const x = cv.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); return { x, W: r.width, H: r.height }; };
 
@@ -4845,7 +4845,7 @@ if (typeof document !== 'undefined') (() => {
     const first = f.cols[0], hrs = first ? (now - first.t) / 3600e3 : 0;
     $('ozInfo').textContent = first ? `zbierane od ${new Date(first.t).toLocaleString('pl-PL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · ${hrs < 1 ? Math.round(hrs * 60) + ' min' : Math.round(hrs) + ' g'}${window.S && S.demo ? ' · DEMO' : ''}` : 'zbieranie startuje…';
     const { x, W, H } = setCanvas($('ozHeat')), PW = W - 140, HH = H - 20;
-    x.fillStyle = '#050303'; x.fillRect(0, 0, W, H);
+    x.fillStyle = '#0b0e22'; x.fillRect(0, 0, W, H);
     $('ozEmpty').hidden = cols.length >= 2; $('ozEmpty').textContent = 'Zbieram arkusz zleceń. Pierwsze kolumny po 1–2 min; mapa rośnie, dopóki Nawigator jest otwarty.';
     // zakres cen
     const mids = cols.map(c => c.mid).concat(kl.filter(k => k.t >= t0).flatMap(k => [k.h, k.l]));
@@ -4865,7 +4865,7 @@ if (typeof document !== 'undefined') (() => {
     if (UI.line) { x.strokeStyle = '#5fb4ff'; x.lineWidth = 1.6; x.beginPath(); kv.forEach((k, i) => { const X = xT(k.t), Y = y(k.c); i ? x.lineTo(X, Y) : x.moveTo(X, Y); }); x.stroke(); }
     else { const kw = Math.max(1.5, PW / (span / (UI.rng === 'd' ? 900e3 : 3600e3)) * 0.62); kv.forEach(k => { const X = xT(k.t + (UI.rng === 'd' ? 450e3 : 1800e3)), up = k.c >= k.o; x.strokeStyle = 'rgba(0,0,0,.85)'; x.lineWidth = 2.4; x.beginPath(); x.moveTo(X, y(k.h)); x.lineTo(X, y(k.l)); x.stroke(); x.strokeStyle = up ? '#7dffb0' : '#ff8a8a'; x.lineWidth = 1; x.beginPath(); x.moveTo(X, y(k.h)); x.lineTo(X, y(k.l)); x.stroke(); x.fillStyle = up ? '#7dffb0' : '#ff8a8a'; const a = y(Math.max(k.o, k.c)), b = y(Math.min(k.o, k.c)); x.fillRect(X - kw / 2, a, kw, Math.max(1, b - a)); }); }
     // bąble: agresywne transakcje w miejscu czasu i ceny; zielone = kupno, czerwone = sprzedaż, wielkość = wartość
-    if (UI.bub) { const mn = UI.bub === 1 ? 1e5 : 1e6; cols.forEach(c => (c.big || []).forEach(([t, p, u, sd]) => { if (u < mn || p < lo || p > hi || t < t0) return; const X = xT(t), Y = y(p), rr = Math.min(17, 2.6 + Math.sqrt(u / 1e5) * 2), k = sd === 'b' ? '74,222,128' : '248,113,113'; x.beginPath(); x.arc(X, Y, rr * 1.7, 0, Math.PI * 2); x.fillStyle = `rgba(${k},.10)`; x.fill(); const g = x.createRadialGradient(X - rr * 0.3, Y - rr * 0.35, rr * 0.1, X, Y, rr); g.addColorStop(0, `rgba(${k},.95)`); g.addColorStop(0.55, `rgba(${k},.6)`); g.addColorStop(1, `rgba(${k},.18)`); x.beginPath(); x.arc(X, Y, rr, 0, Math.PI * 2); x.fillStyle = g; x.fill(); x.strokeStyle = `rgba(${k},.9)`; x.lineWidth = 1; x.stroke(); if (u >= 1e6) { x.beginPath(); x.arc(X - rr * 0.25, Y - rr * 0.3, Math.max(1, rr * 0.22), 0, Math.PI * 2); x.fillStyle = 'rgba(255,255,255,.85)'; x.fill(); } })); }
+    if (UI.bub) { const mn = UI.bub === 1 ? 1e5 : 1e6; cols.forEach(c => (c.big || []).forEach(([t, p, u, sd]) => { if (u < mn || p < lo || p > hi || t < t0) return; const X = xT(t), Y = y(p), rr = Math.min(17, 2.6 + Math.sqrt(u / 1e5) * 2), k = sd === 'b' ? '52,230,140' : '255,90,110'; x.beginPath(); x.arc(X, Y, rr * 1.7, 0, Math.PI * 2); x.fillStyle = `rgba(${k},.16)`; x.fill(); const g = x.createRadialGradient(X - rr * 0.3, Y - rr * 0.35, rr * 0.1, X, Y, rr); g.addColorStop(0, `rgba(${k},.95)`); g.addColorStop(0.55, `rgba(${k},.6)`); g.addColorStop(1, `rgba(${k},.18)`); x.beginPath(); x.arc(X, Y, rr, 0, Math.PI * 2); x.fillStyle = g; x.fill(); x.strokeStyle = `rgba(${k},.9)`; x.lineWidth = 1; x.stroke(); if (u >= 1e6) { x.beginPath(); x.arc(X - rr * 0.25, Y - rr * 0.3, Math.max(1, rr * 0.22), 0, Math.PI * 2); x.fillStyle = 'rgba(255,255,255,.85)'; x.fill(); } })); }
     // profil teraz
     const lc = cols[cols.length - 1]; let top = [];
     if (lc) {
