@@ -2138,6 +2138,8 @@ if (typeof document !== 'undefined') (() => {
       sched();
     };
     api.zoom = f => { const mid = view.from + view.count / 2; view.count *= f; view.from = mid - view.count / 2; clampView(); sched(); };
+    // ostatnia świeca na żywo (strumień giełdy): zmienia tylko świecę o tym samym czasie, nowe świece dociąga odświeżanie co 5 s
+    api.tick = k => { const n = data.length; if (!n) return; const d = data[n - 1]; if (d.time !== k.time) return; d.high = Math.max(d.high, k.high); d.low = Math.min(d.low, k.low); d.close = k.close; if (k.volume != null) d.volume = k.volume; sched(); };
     api.toEnd = () => { view.from = data.length - view.count + 6; view.yk = 1; view.ys = 0; clampView(); sched(); };
 
     const TFL = { '1w': '1W', '1d': '1D', '4h': '4H', '1h': '1H', '15m': '15M' };
@@ -4550,6 +4552,19 @@ if (typeof document !== 'undefined') (() => {
       if (++liveN % 12 === 0 && !S.scanning) renderSetup(S.sel);
     } finally { liveBusy = false; }
   }, 5000);
+
+  // świeca na żywo: strumień Binance <coin>@kline_<interwał>, kilka zmian na sekundę; tylko Binance, nie w demo, nie gdy karta ukryta
+  const LK = { ws: null, key: '', retry: 0 };
+  const lkClose = () => { if (LK.ws) { LK.ws.onclose = null; try { LK.ws.close(); } catch (e) { /* */ } } LK.ws = null; LK.key = ''; };
+  setInterval(() => {
+    const want = !S.demo && !document.hidden && U.ex === 'binance' && S.sel && S.tf ? S.sel + '|' + S.tf : '';
+    if (want === LK.key) return;
+    lkClose(); if (!want) return;
+    let ws; try { ws = new WebSocket(`wss://fstream.binance.com/ws/${S.sel.toLowerCase()}@kline_${S.tf}`); } catch (e) { return; }
+    LK.ws = ws; LK.key = want;
+    ws.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } const k = m && m.k; if (!k || LK.key !== want) return; LK.retry = 0; Chart.tick({ time: Math.floor(k.t / 1000), high: +k.h, low: +k.l, close: +k.c, volume: +k.v }); };
+    ws.onclose = () => { if (LK.ws !== ws) return; LK.ws = null; setTimeout(() => { if (LK.key === want) LK.key = ''; }, Math.min(30e3, 2e3 * Math.pow(2, LK.retry++))); };
+  }, 1000);
 
   (async () => { renderMacro(); await loadCoins(); renderList(); renderTop3(); renderJournal(); draw(); })();
 })();
