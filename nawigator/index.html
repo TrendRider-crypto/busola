@@ -486,11 +486,12 @@ body.fold #chartW #chart{border-left:0;border-radius:0 12px 12px 0}
 body.fold #vtools button,body.fold #vtools .ddb{width:38px;height:38px;border:0;background:transparent;color:var(--mut);font-size:11px;border-radius:9px}
 body.fold #vtools button:hover{color:var(--txt)}
 body.fold #vtools button.on,body.fold #vtools .ddb.act{background:rgba(79,179,154,.14);color:var(--up)}
-body.fold #zIn,body.fold #zOut,body.fold #btnTL,body.fold #btnHL,body.fold #vtools #btnFS{font-size:0!important}
-body.fold #zIn::before,body.fold #zOut::before,body.fold #btnTL::before,body.fold #btnHL::before,body.fold #vtools #btnFS::before{content:"";display:block;width:18px;height:18px;margin:auto;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+body.fold #zIn,body.fold #zOut,body.fold #btnTL,body.fold #btnHL,body.fold #btnVR,body.fold #vtools #btnFS{font-size:0!important}
+body.fold #zIn::before,body.fold #zOut::before,body.fold #btnTL::before,body.fold #btnHL::before,body.fold #btnVR::before,body.fold #vtools #btnFS::before{content:"";display:block;width:18px;height:18px;margin:auto;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
 body.fold #zIn{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M12 3v18M3 12h18'/%3E%3C/svg%3E")}
 body.fold #btnTL{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M4 20L20 4'/%3E%3C/svg%3E")}
 body.fold #btnHL{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M3 12h18'/%3E%3C/svg%3E")}
+body.fold #btnVR{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M4 3v18M20 3v18M4 7h6M4 11h11M4 15h8M4 19h4'/%3E%3C/svg%3E")}
 body.fold #zOut{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6'/%3E%3Cpath d='M20 20l-4-4M8 11h6'/%3E%3C/svg%3E")}
 body.fold #vtools #btnFS{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/%3E%3C/svg%3E")}
 body.fold #btnDelDr{font-size:9.5px!important}
@@ -732,7 +733,7 @@ html.light #obz .oz-cv{background:#0b0e22}
       </div></span></div>
     </div>
     <div id="cgrid">
-      <div id="vtools"><button id="zIn" title="Przybliż">+</button><button id="btnTL" title="Linia trendu: kliknij dwa punkty (przyciąga do szczytów i dołków świec). Esc anuluje.">╱ Trend</button><button id="btnHL" title="Linia pozioma: jedno kliknięcie. Esc anuluje.">― Poziom</button><button id="btnDelDr" hidden title="Usuwa wszystkie narysowane linie (trendu i poziome) tego coina. Pojedynczą linię usuniesz w Alerty → Usuń.">✕ Linie</button><span class="ddw" id="ddOB"><button class="ddb" id="btnOB">OB</button><div class="dd" hidden></div></span><span class="ddw" id="ddFVG"><button class="ddb" id="btnFVG">FVG</button><div class="dd" hidden></div></span><span class="ddw" id="ddLS"><button class="ddb" id="btnLS">LS</button><div class="dd" hidden></div></span><button id="btnVP" title="Profil wolumenu (POC, VAH/VAL)">VP</button><button id="zOut" title="Oddal">−</button><button id="btnFS" title="Wykres na cały ekran (klawisz F, wyjście Esc; strzałki ↑↓ zmieniają coin)">⛶ Pełny ekran</button><button id="zEnd" hidden title="Przewiń do ostatniej świecy">⇥</button></div>
+      <div id="vtools"><button id="zIn" title="Przybliż">+</button><button id="btnTL" title="Linia trendu: kliknij dwa punkty (przyciąga do szczytów i dołków świec). Esc anuluje.">╱ Trend</button><button id="btnHL" title="Linia pozioma: jedno kliknięcie. Esc anuluje.">― Poziom</button><button id="btnVR" title="Profil wolumenu dla stałego zakresu: kliknij początek i koniec zakresu. Esc anuluje.">▥ Profil</button><button id="btnDelDr" hidden title="Usuwa wszystkie narysowane linie (trendu i poziome) tego coina. Pojedynczą linię usuniesz w Alerty → Usuń.">✕ Linie</button><span class="ddw" id="ddOB"><button class="ddb" id="btnOB">OB</button><div class="dd" hidden></div></span><span class="ddw" id="ddFVG"><button class="ddb" id="btnFVG">FVG</button><div class="dd" hidden></div></span><span class="ddw" id="ddLS"><button class="ddb" id="btnLS">LS</button><div class="dd" hidden></div></span><button id="btnVP" title="Profil wolumenu (POC, VAH/VAL)">VP</button><button id="zOut" title="Oddal">−</button><button id="btnFS" title="Wykres na cały ekran (klawisz F, wyjście Esc; strzałki ↑↓ zmieniają coin)">⛶ Pełny ekran</button><button id="zEnd" hidden title="Przewiń do ostatniej świecy">⇥</button></div>
       
       <div id="chartW"><span id="price" class="mu"></span><div id="chart"></div></div>
       
@@ -2160,6 +2161,7 @@ if (typeof document !== 'undefined') (() => {
       if (!pend) { pend = { t, p }; sched(); return; }
       if (t === pend.t) return;
       const a = pend.t < t ? pend : { t, p }, b = pend.t < t ? { t, p } : pend;
+      if (tool === 'vp') { finishDraw({ type: 'vp', t1: a.t, t2: b.t }); return; }
       finishDraw({ type: 't', t1: a.t, p1: a.p, t2: b.t, p2: b.p });
     }
     const tlabel = t => {
@@ -2349,7 +2351,33 @@ if (typeof document !== 'undefined') (() => {
       const iEnd = (cw - bw / 2) / bw + view.from;
       ctx.font = 'bold 10px system-ui,sans-serif';
       const tag = (txt, y, col) => { const yy = Math.max(9, Math.min(ch - 9, y)), w = ctx.measureText(txt).width + 10; ctx.fillStyle = col; ctx.fillRect(cw - w - 4, yy - 8, w, 16); ctx.fillStyle = '#020202'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, cw - w / 2 - 4, yy); };
-      drawings.forEach(d => {
+      // profil wolumenu dla stałego zakresu: słupki od lewej krawędzi zakresu (kupno/sprzedaż wg koloru świecy), POC, obszar wartości 70%
+      drawings.filter(d => d.type === 'vp').forEach(d => {
+        const a = idxOfTime(d.t1); let b = idxOfTime(d.t2); if (b >= data.length || data[b].time > d.t2) b--; if (a > b || a >= data.length) return;
+        const xa = X(a) - bw / 2, xb = X(b) + bw / 2; if (xb < 0 || xa > cw) return;
+        let plo = Infinity, phi = -Infinity; for (let i = a; i <= b; i++) { plo = Math.min(plo, data[i].low); phi = Math.max(phi, data[i].high); }
+        const NB = 40, st = (phi - plo) / NB || 1, up = new Array(NB).fill(0), dn = new Array(NB).fill(0);
+        for (let i = a; i <= b; i++) { const c = data[i], v = c.volume || 0, k0 = Math.max(0, Math.min(NB - 1, Math.floor((c.low - plo) / st))), k1 = Math.max(0, Math.min(NB - 1, Math.floor((c.high - plo) / st))), sh = v / (k1 - k0 + 1), arr = c.close >= c.open ? up : dn; for (let k = k0; k <= k1; k++) arr[k] += sh; }
+        const tot = up.map((u, k) => u + dn[k]); let poc = 0; tot.forEach((v, k) => { if (v > tot[poc]) poc = k; });
+        const all = tot.reduce((x, y) => x + y, 0); let lo2 = poc, hi2 = poc, acc = tot[poc];
+        while (acc < all * 0.7 && (lo2 > 0 || hi2 < NB - 1)) { const dw = lo2 > 0 ? tot[lo2 - 1] : -1, uw = hi2 < NB - 1 ? tot[hi2 + 1] : -1; if (uw >= dw) acc += tot[++hi2]; else acc += tot[--lo2]; }
+        const mx = tot[poc] || 1, W0 = Math.max(40, (xb - xa) * 0.45);
+        ctx.save(); ctx.beginPath(); ctx.rect(0, 0, cw, ch); ctx.clip();
+        ctx.fillStyle = 'rgba(77,208,225,.05)'; ctx.fillRect(xa, Y(phi), xb - xa, Y(plo) - Y(phi));
+        for (let k = 0; k < NB; k++) {
+          const y0 = Y(plo + (k + 1) * st), hgt = Math.max(1, Y(plo + k * st) - y0 - 1), inVA = k >= lo2 && k <= hi2, wu = up[k] / mx * W0, wd = dn[k] / mx * W0;
+          ctx.fillStyle = inVA ? 'rgba(0,200,150,.55)' : 'rgba(0,200,150,.25)'; ctx.fillRect(xa, y0, wu, hgt);
+          ctx.fillStyle = inVA ? 'rgba(255,110,120,.55)' : 'rgba(255,110,120,.25)'; ctx.fillRect(xa + wu, y0, wd, hgt);
+        }
+        const yP = Y(plo + (poc + 0.5) * st), yH = Y(plo + (hi2 + 1) * st), yL = Y(plo + lo2 * st);
+        ctx.strokeStyle = '#ff4d5e'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(xa, yP); ctx.lineTo(xb, yP); ctx.stroke();
+        ctx.strokeStyle = 'rgba(77,208,225,.8)'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]); [yH, yL].forEach(y => { ctx.beginPath(); ctx.moveTo(xa, y); ctx.lineTo(xb, y); ctx.stroke(); }); ctx.setLineDash([]);
+        ctx.font = 'bold 10px system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+        ctx.fillStyle = '#ff4d5e'; ctx.fillText('POC ' + fmt(plo + (poc + 0.5) * st), xb + 4, yP + 5);
+        ctx.fillStyle = 'rgba(77,208,225,1)'; ctx.fillText('VAH ' + fmt(plo + (hi2 + 1) * st), xb + 4, yH + 5); ctx.fillText('VAL ' + fmt(plo + lo2 * st), xb + 4, yL + 5);
+        ctx.restore();
+      });
+      drawings.filter(d => d.type !== 'vp').forEach(d => {
         const done = !!d.fired, col = done ? '#a3a8a6' : d.type === 'h' ? '#4dd0e1' : '#ffb74d', mark = d.alert ? ' ◉' : done ? ' ✓' : '';
         ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.setLineDash(done ? [5, 4] : []);
         if (d.type === 'h') { const y = Y(d.p); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cw, y); ctx.stroke(); ctx.setLineDash([]); tag(fmt(d.p) + mark, y, col); }
@@ -2363,6 +2391,7 @@ if (typeof document !== 'undefined') (() => {
       if (tool) {   // podgląd rysowania
         ctx.strokeStyle = '#ffb74d'; ctx.fillStyle = '#ffb74d'; ctx.lineWidth = 1; ctx.setLineDash([4, 3]);
         if (tool === 't' && pend) { const xa = X(fxT(pend.t)), ya = Y(pend.p); ctx.beginPath(); ctx.arc(xa, ya, 3.5, 0, 6.3); ctx.fill(); if (mouse) { ctx.beginPath(); ctx.moveTo(xa, ya); ctx.lineTo(mouse.x, mouse.y); ctx.stroke(); } }
+        else if (tool === 'vp' && pend) { const xa = X(fxT(pend.t)), xm = mouse ? Math.min(cw, mouse.x) : xa; ctx.fillStyle = 'rgba(77,208,225,.12)'; ctx.fillRect(Math.min(xa, xm), 0, Math.abs(xm - xa), ch); ctx.strokeStyle = '#4dd0e1'; ctx.beginPath(); ctx.moveTo(xa, 0); ctx.lineTo(xa, ch); ctx.stroke(); }
         else if (tool === 'h' && mouse && mouse.y < ch) { ctx.beginPath(); ctx.moveTo(0, mouse.y); ctx.lineTo(cw, mouse.y); ctx.strokeStyle = '#4dd0e1'; ctx.stroke(); }
         ctx.setLineDash([]);
       }
@@ -4422,15 +4451,15 @@ if (typeof document !== 'undefined') (() => {
       clearTimeout(delArm); delArm = 0; delete store[k]; save(); sync(); render();
     };
     async function add(d) {
-      d.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); d.tf = S.tf; d.alert = true; d.fired = null; d.created = Date.now();
-      const ex = exName(), sym = S.sel; await arm(ex, sym, d);
+      d.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); d.tf = S.tf; d.alert = d.type !== 'vp'; d.fired = null; d.created = Date.now();
+      const ex = exName(), sym = S.sel; if (d.type !== 'vp') await arm(ex, sym, d);
       (store[keyOf(ex, sym)] = store[keyOf(ex, sym)] || []).push(d); save();
       if (ex === exName() && sym === S.sel) sync(); else updBtn();
-      toast(`${d.type === 'h' ? 'Linia pozioma' : 'Linia trendu'} dodana. Alert: zamknięcie ${TFN[d.tf]} po drugiej stronie linii.`, 4500);
+      toast(d.type === 'vp' ? 'Profil wolumenu dodany. Usuniesz go w Alerty → ✕ albo przyciskiem ✕ Linie.' : `${d.type === 'h' ? 'Linia pozioma' : 'Linia trendu'} dodana. Alert: zamknięcie ${TFN[d.tf]} po drugiej stronie linii.`, 4500);
       if (RCUR === 'al') render();
     }
     async function toggle(k, id) {
-      const d = (store[k] || []).find(x => x.id === id); if (!d) return;
+      const d = (store[k] || []).find(x => x.id === id); if (!d || d.type === 'vp') return;
       if (d.alert) d.alert = false; else { const [ex, sym] = split(k); d.fired = null; await arm(ex, sym, d); d.alert = true; }
       save(); sync(); render();
     }
@@ -4470,7 +4499,9 @@ if (typeof document !== 'undefined') (() => {
     function render() {
       const L = allLines().sort((a, b) => b.d.created - a.d.created), now = Date.now() / 1000;
       $('alList').innerHTML = L.length ? L.map(({ k, d }) => {
-        const [ex, sym] = split(k), v = Engine.lineAt(d, now), st = d.fired ? `<span class="${d.fired.dir > 0 ? 'up' : 'dn'}">zadziałał ${d.fired.dir > 0 ? '▲' : '▼'} ${esc(fdate(d.fired.time))}</span>` : d.alert ? '<span class="acc">alert aktywny</span>' : '<span class="mu">alert wyłączony</span>';
+        const [ex, sym] = split(k);
+        if (d.type === 'vp') return `<div class="alr" data-k="${esc(k)}" data-id="${esc(d.id)}"><span class="als" data-act="go">${esc(sym.replace('USDT', ''))}</span><span class="mu">profil wolumenu ${esc(fdate(d.t1))} – ${esc(fdate(d.t2))}${ex === 'demo' ? ' · demo' : ''}</span><span class="sp"></span><button data-act="rm" title="Usuń rysunek">✕</button></div>`;
+        const v = Engine.lineAt(d, now), st = d.fired ? `<span class="${d.fired.dir > 0 ? 'up' : 'dn'}">zadziałał ${d.fired.dir > 0 ? '▲' : '▼'} ${esc(fdate(d.fired.time))}</span>` : d.alert ? '<span class="acc">alert aktywny</span>' : '<span class="mu">alert wyłączony</span>';
         return `<div class="alr" data-k="${esc(k)}" data-id="${esc(d.id)}"><span class="als" data-act="go">${esc(sym.replace('USDT', ''))}</span><span class="mu">${TFN[d.tf]} · ${d.type === 'h' ? 'poziom' : 'trend'} ${v == null ? '–' : fmt(v)}${ex === 'demo' ? ' · demo' : ex !== exName() ? ' · ' + esc(ex) : ''}</span>${st}<span class="sp"></span><button data-act="tg">${d.alert ? 'Wyłącz' : 'Włącz'}</button><button data-act="rm" title="Usuń rysunek">✕</button></div>`;
       }).join('') : '<span class="mu">Brak rysunków. Użyj przycisków ╱ Trend albo ― Poziom nad wykresem.</span>';
       $('alLog').innerHTML = log.length ? log.slice(0, 20).map(x => `<div class="alg"><span class="${x.dir > 0 ? 'up' : 'dn'}">${x.dir > 0 ? '▲' : '▼'}</span> <b>${esc(x.sym.replace('USDT', ''))}</b> ${TFN[x.tf] || ''} · ${x.type === 'h' ? 'poziom' : 'trend'} ${fmt(x.level)} · zamknięcie ${fmt(x.close)} <span class="mu">${esc(fdate(x.time))}</span></div>`).join('') : '<span class="mu">Brak powiadomień.</span>';
@@ -4485,10 +4516,11 @@ if (typeof document !== 'undefined') (() => {
     $('alTest').onclick = () => fire({ sym: S.sel, ex: exName(), tf: S.tf }, { type: 'h' }, { dir: 1, close: 100, level: 99.5, time: Math.floor(Date.now() / 1000) });
     // przyciski rysowania
     let curTool = null;
-    const setT = t => { curTool = t; Chart.setTool(t); $('btnTL').classList.toggle('on', t === 't'); $('btnHL').classList.toggle('on', t === 'h'); };
+    const setT = t => { curTool = t; Chart.setTool(t); $('btnTL').classList.toggle('on', t === 't'); $('btnHL').classList.toggle('on', t === 'h'); $('btnVR').classList.toggle('on', t === 'vp'); };
     $('btnTL').onclick = () => { setT(curTool === 't' ? null : 't'); if (curTool) toast('Linia trendu: kliknij pierwszy punkt, potem drugi (Esc anuluje).', 3500); };
     $('btnHL').onclick = () => { setT(curTool === 'h' ? null : 'h'); if (curTool) toast('Linia pozioma: kliknij na wykresie w miejscu linii (Esc anuluje).', 3500); };
-    Chart.onTool = t => { curTool = t; $('btnTL').classList.toggle('on', t === 't'); $('btnHL').classList.toggle('on', t === 'h'); };
+    $('btnVR').onclick = () => { setT(curTool === 'vp' ? null : 'vp'); if (curTool) toast('Profil wolumenu: kliknij początek zakresu, potem koniec (Esc anuluje).', 3500); };
+    Chart.onTool = t => { curTool = t; $('btnTL').classList.toggle('on', t === 't'); $('btnHL').classList.toggle('on', t === 'h'); $('btnVR').classList.toggle('on', t === 'vp'); };
     Chart.onDraw = d => add(d);
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && curTool) setT(null); });
     setInterval(poll, 30000); setTimeout(poll, 4000);
