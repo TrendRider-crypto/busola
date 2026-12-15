@@ -721,6 +721,8 @@ html.light #obz .oz-cv{background:#0b0e22}
         <label class="ind"><input id="chkHU" type="checkbox"><span><b>Hurst</b><small>cykl: kanał 15 ± 2×ATR, oscylator w panelu pod wykresem</small></span></label>
         <label class="ind"><input id="chkST" type="checkbox"><span><b>SuperTrend</b><small>ATR 10, mnożnik 3: linia pod ceną = trend wzrostowy, nad ceną = spadkowy</small></span></label>
         <label class="ind"><input id="chkEMA" type="checkbox"><span><b>EMA 20/50/200</b><small>średnie kroczące na wykresie</small></span></label>
+        <label class="ind"><input id="chkBB" type="checkbox"><span><b>Bollinger Bands 20/2</b><small>górna banda czerwona, dolna zielona</small></span></label>
+        <label class="ind"><input id="chkVOL" type="checkbox" checked><span><b>Wolumen</b><small>słupki na dole wykresu, jak w TradingView</small></span></label>
         <label class="ind"><input id="chkMACD" type="checkbox"><span><b>MACD 12/26/9</b><small>panel pod wykresem: histogram, MACD, sygnał</small></span></label>
         <label class="ind"><input id="chkRSI" type="checkbox"><span><b>RSI 14</b><small>panel pod wykresem, poziomy 30 i 70</small></span></label>
         <div class="indn">Opis stanu wykresu, nie sygnały.</div>
@@ -2177,6 +2179,7 @@ if (typeof document !== 'undefined') (() => {
       for (let i = i0; i <= i1; i++) { lo = Math.min(lo, data[i].low); hi = Math.max(hi, data[i].high); }
       if (!isFinite(lo)) return;
       const pad = (hi - lo) * 0.1 || hi * 0.01; lo -= pad; hi += pad;
+      if (ann.vol) lo -= (hi - lo) * 0.16;   // miejsce na słupki wolumenu pod świecami
       if (view.yk !== 1 || view.ys) { const md = (lo + hi) / 2 + view.ys * (hi - lo), hf = (hi - lo) / 2 * view.yk; lo = md - hf; hi = md + hf; }
       yRng = hi - lo; yCh = ch;
       const X = i => (i - view.from) * bw + bw / 2, Y = p => ch - (p - lo) / (hi - lo) * ch;
@@ -2254,6 +2257,19 @@ if (typeof document !== 'undefined') (() => {
         ctx.beginPath(); ctx.moveTo(X(e.from), Y(e.price)); ctx.lineTo(X(e.idx), Y(e.price)); ctx.stroke();
       });
       ctx.setLineDash([]); ctx.globalAlpha = 1;
+      // wolumen: słupki na dole wykresu (do 18% wysokości), kolor jak świeca
+      if (ann.vol) {
+        let vm = 0; for (let i = i0; i <= i1; i++) vm = Math.max(vm, data[i].volume || 0);
+        if (vm > 0) { const vh = ch * 0.18, vb = Math.max(1, bw * 0.7); for (let i = i0; i <= i1; i++) { const c = data[i], h = (c.volume || 0) / vm * vh; ctx.fillStyle = c.close >= c.open ? 'rgba(0,246,172,.28)' : 'rgba(255,122,122,.28)'; ctx.fillRect(X(i) - vb / 2, ch - h, vb, h); } }
+      }
+      // Bollinger Bands: wypełnienie, górna czerwona, dolna zielona, środek przerywany
+      if (ann.bb) {
+        const B = ann.bb; ctx.save(); ctx.lineJoin = 'round';
+        ctx.beginPath(); let st = -1; for (let i = i0; i <= i1; i++) { if (B.u[i] == null) continue; if (st < 0) { ctx.moveTo(X(i), Y(B.u[i])); st = i; } else ctx.lineTo(X(i), Y(B.u[i])); }
+        if (st >= 0) { for (let i = i1; i >= st; i--) if (B.l[i] != null) ctx.lineTo(X(i), Y(B.l[i])); ctx.closePath(); ctx.fillStyle = 'rgba(120,160,255,.06)'; ctx.fill(); }
+        const bl = (arr, col, w, dash) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash || []); ctx.beginPath(); let on = false; for (let i = i0; i <= i1; i++) { const v = arr[i]; if (v == null) { on = false; continue; } if (on) ctx.lineTo(X(i), Y(v)); else { ctx.moveTo(X(i), Y(v)); on = true; } } ctx.stroke(); };
+        bl(B.m, 'rgba(242,183,102,.7)', 1, [4, 3]); bl(B.u, '#ff5c6c', 1.4); bl(B.l, '#00e08a', 1.4); ctx.setLineDash([]); ctx.restore();
+      }
       // świece
       const body = Math.max(1, bw * 0.7);
       for (let i = i0; i <= i1; i++) {
@@ -2297,7 +2313,7 @@ if (typeof document !== 'undefined') (() => {
         ctx.fillText(`${s.kind || 'LS'}${s.touches ? '×' + s.touches : ''} ${TFL[s.tf] || ''}`, x, yd + out * 8);
       });
       // markery BOS / CHoCH
-      if (ann.ema || ann.st) {
+      if (ann.ema || ann.st || ann.bb) {
         ctx.save(); ctx.lineJoin = 'round';
         const seg = (arr, col, w) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); let on = false; for (let i = i0; i <= i1; i++) { const v = arr[i]; if (v == null) { on = false; continue; } if (on) ctx.lineTo(X(i), Y(v)); else { ctx.moveTo(X(i), Y(v)); on = true; } } ctx.stroke(); };
         if (ann.ema) { seg(ann.ema.e200, '#a3a8a6', 1.2); seg(ann.ema.e50, '#00bfff', 1.2); seg(ann.ema.e20, '#ffb74d', 1.2); }
@@ -2312,7 +2328,7 @@ if (typeof document !== 'undefined') (() => {
         ctx.restore();
         ctx.font = '9px system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; let lx = 8;
         const lg = (t, col) => { ctx.fillStyle = col; ctx.fillRect(lx, ch - 15, 7, 7); ctx.fillStyle = '#a3a8a6'; ctx.fillText(t, lx + 10, ch - 16); lx += 16 + ctx.measureText(t).width + 8; };
-        if (ann.st) lg('SuperTrend 10·3', '#00f6ac'); if (ann.ema) { lg('EMA 20', '#ffb74d'); lg('EMA 50', '#00bfff'); lg('EMA 200', '#a3a8a6'); }
+        if (ann.bb) { lg('BB górna', '#ff5c6c'); lg('BB dolna', '#00e08a'); } if (ann.st) lg('SuperTrend 10·3', '#00f6ac'); if (ann.ema) { lg('EMA 20', '#ffb74d'); lg('EMA 50', '#00bfff'); lg('EMA 200', '#a3a8a6'); }
       }
       ctx.font = 'bold 10px system-ui,sans-serif'; ctx.textAlign = 'center';
       ann.events.forEach(e => {
@@ -2542,6 +2558,8 @@ if (typeof document !== 'undefined') (() => {
   }
   // ---------- wskaźniki z cen (poza silnikiem): SuperTrend, EMA, MACD, RSI. Opis, nie sygnał ----------
   function indEMA(a, n) { const o = new Array(a.length).fill(null), k = 2 / (n + 1); let sum = 0, cnt = 0, p = null; for (let i = 0; i < a.length; i++) { const x = a[i]; if (x == null) continue; if (p == null) { sum += x; if (++cnt === n) { p = sum / n; o[i] = p; } } else { p = x * k + p * (1 - k); o[i] = p; } } return o; }
+  // Bollinger Bands 20, 2 odchylenia standardowe (jak w TradingView: średnia prosta, odchylenie z populacji)
+  function indBB(c, n = 20, k = 2) { const cl = c.map(x => x.close), m = [], u = [], l = []; for (let i = 0; i < cl.length; i++) { if (i < n - 1) { m.push(null); u.push(null); l.push(null); continue; } let s = 0; for (let j = i - n + 1; j <= i; j++) s += cl[j]; const a = s / n; let v = 0; for (let j = i - n + 1; j <= i; j++) v += (cl[j] - a) ** 2; const sd = Math.sqrt(v / n); m.push(a); u.push(a + k * sd); l.push(a - k * sd); } return { m, u, l }; }
   function indEMAs(c) { const cl = c.map(x => x.close); return { e20: indEMA(cl, 20), e50: indEMA(cl, 50), e200: indEMA(cl, 200) }; }
   function indMACD(c) { const cl = c.map(x => x.close), a = indEMA(cl, 12), b = indEMA(cl, 26), m = cl.map((_, i) => a[i] != null && b[i] != null ? a[i] - b[i] : null), sg = indEMA(m, 9); return { m, s: sg, h: m.map((v, i) => v != null && sg[i] != null ? v - sg[i] : null) }; }
   function indRSI(c, n = 14) {
@@ -2743,7 +2761,7 @@ if (typeof document !== 'undefined') (() => {
       let flip = null;
       try { const c1d = S.tf === '1d' ? closed : closedOnly(await klines(sym, '1d')); if (sym !== S.sel) return; const f = window.flip1d && window.flip1d(c1d, all[all.length - 1].close); if (f && f.level) flip = f; } catch (e) { flip = null; }
       const vp = Engine.volumeProfile(closed, 150, 48);
-      Chart.set(all, { flip, events: a.events.slice(-14), pivots: a.pivots.slice(-40), showPiv: false, zones: zs, sweeps: sws, liq, vp, showZones: true, showVP: $('chkVP').checked, hurst: $('chkHU').checked ? Engine.hurst(all) : null, st: $('chkST').checked ? indST(all) : null, ema: $('chkEMA').checked ? indEMAs(all) : null, macd: $('chkMACD').checked ? indMACD(all) : null, rsi: $('chkRSI').checked ? indRSI(all) : null, tf: S.tf }, keep);
+      Chart.set(all, { flip, events: a.events.slice(-14), pivots: a.pivots.slice(-40), showPiv: false, zones: zs, sweeps: sws, liq, vp, showZones: true, showVP: $('chkVP').checked, hurst: $('chkHU').checked ? Engine.hurst(all) : null, st: $('chkST').checked ? indST(all) : null, ema: $('chkEMA').checked ? indEMAs(all) : null, macd: $('chkMACD').checked ? indMACD(all) : null, rsi: $('chkRSI').checked ? indRSI(all) : null, bb: $('chkBB').checked ? indBB(all) : null, vol: $('chkVOL').checked, tf: S.tf }, keep);
       DRW.sync();
       S.vkey = vkey;
       S.lastPrice = fmt(all[all.length - 1].close);
@@ -4107,10 +4125,10 @@ if (typeof document !== 'undefined') (() => {
   $('selVol').onchange = () => { U.minVol = +$('selVol').value; SS_('minVolM', String(U.minVol)); reloadUniverse(); };
   $('search').oninput = renderList; $('sortSel').onchange = renderList;
   $('nIn').onchange = () => { S.N = Math.max(1, Math.min(10, +$('nIn').value || 3)); $('btnSET').textContent = '⚙ N=' + S.N; S.trends = {}; S.scores = {}; renderList(); renderTop3(); draw(); };
-  $('chkVP').onchange = draw; const IND = ['chkHU', 'chkST', 'chkEMA', 'chkMACD', 'chkRSI'];
+  $('chkVP').onchange = draw; const IND = ['chkHU', 'chkST', 'chkEMA', 'chkBB', 'chkVOL', 'chkMACD', 'chkRSI'];
   const indApply = save => { { const n = IND.filter(k => $(k).checked).length; $('btnIND').textContent = n ? `Wskaźniki (${n})` : 'Wskaźniki'; $('btnIND').classList.toggle('act', n > 0); } $('cgrid').style.setProperty('--np', ['chkHU', 'chkMACD', 'chkRSI'].filter(k => $(k).checked).length); if (save) try { localStorage.setItem('nav_ind_v1', JSON.stringify(Object.fromEntries(IND.slice(1).map(k => [k, $(k).checked])))); } catch (e) { /* tylko w pamięci */ } };
   IND.forEach(k => { $(k).onchange = () => { indApply(true); draw(); setTimeout(() => window.dispatchEvent(new Event('resize')), 30); }; });
-  try { const o = JSON.parse(localStorage.getItem('nav_ind_v1') || 'null'); if (o) IND.slice(1).forEach(k => { $(k).checked = !!o[k]; }); } catch (e) { /* domyślnie wyłączone */ }
+  try { const o = JSON.parse(localStorage.getItem('nav_ind_v1') || 'null'); if (o) IND.slice(1).forEach(k => { if (k in o) $(k).checked = !!o[k]; }); } catch (e) { /* domyślnie wyłączone */ }
   indApply(false);
 
   // ---------- przyciski OB / FVG z wysuwanym wyborem interwałów ----------
