@@ -2109,7 +2109,7 @@ if (typeof document !== 'undefined') (() => {
     });
     const PR = 62, PB = 22;
     let data = [], ann = { events: [], pivots: [], showPiv: true, tf: '4h' };
-    let view = { from: 0, count: 120 }, W = 0, H = 0, dpr = 1, hover = -1, raf = 0;
+    let view = { from: 0, count: 120, yk: 1, ys: 0 }, yRng = 1, yCh = 1, axTap = 0, W = 0, H = 0, dpr = 1, hover = -1, raf = 0;
     const api = { onHover: null, onCross: null };
     api.setCross = t => { if (t == null || !data.length) hover = -1; else { let lo = 0, hi = data.length - 1, r = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (data[m].time <= t) { r = m; lo = m + 1; } else hi = m - 1; } hover = r >= 0 && t < data[r].time + (STEP[ann.tf] || 3600) ? r : -1; } sched(); };
 
@@ -2134,11 +2134,11 @@ if (typeof document !== 'undefined') (() => {
       const old = data.length, atEnd = view.from + view.count >= old - 2;
       data = d; ann = a;
       if (keep && old) { if (atEnd) view.from += d.length - old; clampView(); }
-      else { view.count = Math.min(120, d.length); view.from = d.length - view.count + 6; clampView(); }
+      else { view.count = Math.min(120, d.length); view.from = d.length - view.count + 6; view.yk = 1; view.ys = 0; clampView(); }
       sched();
     };
     api.zoom = f => { const mid = view.from + view.count / 2; view.count *= f; view.from = mid - view.count / 2; clampView(); sched(); };
-    api.toEnd = () => { view.from = data.length - view.count + 6; clampView(); sched(); };
+    api.toEnd = () => { view.from = data.length - view.count + 6; view.yk = 1; view.ys = 0; clampView(); sched(); };
 
     const TFL = { '1w': '1W', '1d': '1D', '4h': '4H', '1h': '1H', '15m': '15M' };
     const idxOfTime = t => { let lo = 0, hi = data.length; while (lo < hi) { const m = (lo + hi) >> 1; if (data[m].time < t) lo = m + 1; else hi = m; } return lo; };
@@ -2175,6 +2175,8 @@ if (typeof document !== 'undefined') (() => {
       for (let i = i0; i <= i1; i++) { lo = Math.min(lo, data[i].low); hi = Math.max(hi, data[i].high); }
       if (!isFinite(lo)) return;
       const pad = (hi - lo) * 0.1 || hi * 0.01; lo -= pad; hi += pad;
+      if (view.yk !== 1 || view.ys) { const md = (lo + hi) / 2 + view.ys * (hi - lo), hf = (hi - lo) / 2 * view.yk; lo = md - hf; hi = md + hf; }
+      yRng = hi - lo; yCh = ch;
       const X = i => (i - view.from) * bw + bw / 2, Y = p => ch - (p - lo) / (hi - lo) * ch;
 
       // siatka + oś ceny
@@ -2441,7 +2443,9 @@ if (typeof document !== 'undefined') (() => {
     cv.addEventListener('pointerdown', e => {
       if (tool) { downAt = { x: e.offsetX, y: e.offsetY, id: e.pointerId }; return; }
       cv.setPointerCapture(e.pointerId);
-      pts.set(e.pointerId, { x: e.offsetX, y: e.offsetY, sx: e.offsetX, sfrom: view.from });
+      const onAx = e.offsetX > W - PR && !pts.size;
+      if (onAx) { const now = Date.now(); if (now - axTap < 320) { view.yk = 1; view.ys = 0; axTap = 0; sched(); } else axTap = now; }
+      pts.set(e.pointerId, { x: e.offsetX, y: e.offsetY, sx: e.offsetX, sy: e.offsetY, sfrom: view.from, ax: onAx, syk: view.yk, sys: view.ys });
       if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), count: view.count, mid: view.from + view.count / 2 }; }
     });
     cv.addEventListener('pointermove', e => {
@@ -2451,8 +2455,11 @@ if (typeof document !== 'undefined') (() => {
       if (pts.size === 2 && pinch) {
         const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
         view.count = pinch.count * pinch.d / d; view.from = pinch.mid - view.count / 2; clampView();
+      } else if (p && pts.size === 1 && p.ax) {
+        view.yk = Math.max(0.05, Math.min(20, p.syk * Math.exp((e.offsetY - p.sy) * 0.006)));   // w dół: spłaszcz, w górę: rozciągnij
       } else if (p && pts.size === 1) {
         view.from = p.sfrom - (e.offsetX - p.sx) / barW(); clampView();
+        if (view.yk !== 1 || view.ys) view.ys = p.sys + (e.offsetY - p.sy) / yCh * view.yk;   // ręczna skala: przesuwanie także w pionie
       }
       hover = Math.round(view.from + (e.offsetX - barW() / 2) / barW());
       if (hover < 0 || hover >= data.length) hover = -1;
@@ -2460,7 +2467,7 @@ if (typeof document !== 'undefined') (() => {
       if (api.onCross) api.onCross(hover >= 0 ? data[hover].time : null);
       sched();
     });
-    const up = e => { if (downAt && downAt.id === e.pointerId) { const mv = Math.hypot(e.offsetX - downAt.x, e.offsetY - downAt.y); downAt = null; if (mv < 8) clickTool(e.offsetX, e.offsetY); return; } pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (pts.size === 1) { const p = [...pts.values()][0]; p.sx = p.x; p.sfrom = view.from; } };
+    const up = e => { if (downAt && downAt.id === e.pointerId) { const mv = Math.hypot(e.offsetX - downAt.x, e.offsetY - downAt.y); downAt = null; if (mv < 8) clickTool(e.offsetX, e.offsetY); return; } pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (pts.size === 1) { const p = [...pts.values()][0]; p.sx = p.x; p.sy = p.y; p.sfrom = view.from; p.syk = view.yk; p.sys = view.ys; } };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     cv.addEventListener('pointerleave', () => { mouse = null; if (!pts.size) { hover = -1; if (api.onHover) api.onHover(null); if (api.onCross) api.onCross(null); sched(); } });
     cv.addEventListener('wheel', e => {
