@@ -2742,7 +2742,7 @@ if (typeof document !== 'undefined') (() => {
         if (!kinds.length) continue;
         const ct = t === S.tf ? closed : closedOnly(await klines(sym, t));
         if (sym !== S.sel) return;
-        zs.push(...pickZones(Engine.zones(ct, S.N), t, all[all.length - 1].close, kinds));
+        zs.push(...pickZones(Engine.zones(ct, S.N).filter(z => !fvgFilled(z, ct)), t, all[all.length - 1].close, kinds));
       }
       // Liquidity Sweep: z włączonych interwałów, tylko równych lub wyższych niż interwał wykresu
       const sws = [], liq = [];
@@ -2872,6 +2872,8 @@ if (typeof document !== 'undefined') (() => {
     window.addEventListener('resize', () => { const c = un.clientHeight; if (c) apply(c); }); }
   // wspólny kursor: ruch nad jednym wykresem ustawia pionową linię czasu na pozostałych
   // do rysowania: aktywne (niezmitygowane) strefy najbliższe cenie, po 3 na rodzaj (OB / FVG) z każdego interwału
+  // tylko rysowanie: FVG wypełnione knotem (cena przeszła przez całą lukę) nie są pokazywane. Silnik i TRIGGER 2 bez zmian.
+  function fvgFilled(z, c) { if (z.kind !== 'FVG') return false; for (let k = z.formed + 1; k < c.length; k++) if (z.dir === 1 ? c[k].low <= z.bottom : c[k].high >= z.top) return true; return false; }
   function pickZones(zs, tf, price, kinds) {
     const gap = z => price > z.top ? price - z.top : price < z.bottom ? z.bottom - price : 0;
     const out = [];
