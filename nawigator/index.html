@@ -668,6 +668,7 @@ body.fold[data-vt="lq"] #chartCard{display:flex;flex-direction:column;height:100
 #lqz .lq-g{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;font-size:12px}
 #lqz .lq-src{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;font-size:11px}
 #lqz .lq-s{font-size:10.5px;line-height:1.35;margin-top:4px}
+#lqz .fd-h{font-size:11px;color:var(--mut);margin:6px 0 2px}#lqz .fd-g{display:grid;grid-template-columns:1fr auto auto;gap:1px 8px;font-size:12px;font-variant-numeric:tabular-nums}#lqz .fd-g .n{text-align:right}#lqz .fd-sel{margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.08);font-size:12px}
 body.fold[data-vt="z"] #obz{display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;flex:1;min-height:0}
 body.fold[data-vt="z"] #cgrid,body.fold[data-vt="z"] #under,body.fold[data-vt="z"] #bar .b2,body.fold[data-vt="z"] #info{display:none!important}
 body.fold[data-vt="z"] #rcol{display:none}
@@ -5105,7 +5106,7 @@ if (typeof document !== 'undefined') (() => {
   host.innerHTML = `<div class="lq-top"><span class="mu">od</span><div class="seg" id="lqMin"><button data-m="5000">5 tys.</button><button data-m="10000" class="on">10 tys.</button><button data-m="100000">100 tys.</button><button data-m="1000000">1 mln $</button></div>
     <div class="seg" id="lqSc"><button data-s="all" class="on">Wszystkie coiny</button><button data-s="sel">Wybrany coin</button></div><span class="mu" id="lqInfo"></span></div>
     <div class="lq-body"><div class="lq-p lq-list"><table><thead><tr><th>Czas</th><th>Coin</th><th>Zlikwidowany</th><th class="n">Wartość</th><th class="n">Cena</th><th>Giełda</th></tr></thead><tbody id="lqRows"></tbody></table><div class="mu" id="lqEmpty" style="padding:8px 6px" hidden></div></div>
-    <div class="lq-r"><section class="lq-p"><h4>Suma likwidacji</h4><div id="lqSum"></div></section>
+    <div class="lq-r"><section class="lq-p"><h4>Funding: ranking</h4><div class="seg" id="fdSc" style="margin-bottom:6px"><button data-s="top" class="on">Top 200 wg wolumenu</button><button data-s="all">Wszystkie</button></div><div id="fdBox"></div></section><section class="lq-p"><h4>Suma likwidacji</h4><div id="lqSum"></div></section>
     <section class="lq-p"><h4>Najwięcej likwidacji (24 h)</h4><div id="lqTop" class="lq-g"></div></section>
     <section class="lq-p"><h4>Największe (24 h)</h4><div id="lqBig" class="lq-g"></div></section>
     <section class="lq-p"><h4>Źródła</h4><div id="lqSrc" class="lq-src"></div><div class="mu lq-s">Binance wysyła najwyżej jedną likwidację na coin na sekundę, więc przy kaskadach część ginie. Bybit: wybrany coin, BTC, ETH i ulubione. Informacja, nie sygnał.</div></section></div></div>`;
@@ -5143,7 +5144,36 @@ if (typeof document !== 'undefined') (() => {
     if (k !== markKey) { markKey = k; C.setLiqs(arr); }
   }
   setInterval(() => { const open = document.body.dataset.vt === 'lq'; if (open && (fresh || !UI.open)) render(!UI.open); UI.open = open; fresh = 0; marks(); }, 1000);
-  window.LQ = { L, push, render, ST };   // do testów
+  // ---------- FUNDING: ranking (Binance premiumIndex, co 60 s); dodatni = longi płacą shortom ----------
+  const FD = { rows: null, at: 0, iv: {}, sc: 'top', err: '' };
+  seg('fdSc', 's', v => { FD.sc = v; renderFD(); });
+  async function loadFD() {
+    if (window.S && S.demo) { let sd = 3; const r = () => (sd = sd * 16807 % 2147483647) / 2147483647; FD.rows = (S.coins || []).map(c => ({ sym: c.sym, f: (r() - 0.45) * (r() < 0.15 ? 0.004 : 0.0004), nt: Date.now() + 3 * 3600e3 })); FD.at = Date.now(); FD.err = ''; return; }
+    try {
+      if (!FD.ivAt) { try { const fi = await (await fetch('https://fapi.binance.com/fapi/v1/fundingInfo')).json(); (Array.isArray(fi) ? fi : []).forEach(x => { FD.iv[x.symbol] = +x.fundingIntervalHours || 8; }); } catch (e) { /* domyślnie 8 h */ } FD.ivAt = Date.now(); }
+      const r = await (await fetch('https://fapi.binance.com/fapi/v1/premiumIndex')).json();
+      FD.rows = (Array.isArray(r) ? r : []).filter(x => /USDT$/.test(x.symbol) && x.lastFundingRate !== '').map(x => ({ sym: x.symbol, f: +x.lastFundingRate, nt: +x.nextFundingTime })); FD.at = Date.now(); FD.err = '';
+    } catch (e) { FD.err = 'Nie udało się pobrać fundingu z Binance.'; }
+  }
+  const pct = f => (f >= 0 ? '+' : '') + (f * 100).toFixed(4).replace('.', ',') + '%';
+  const yr = (f, h) => (f * (24 / h) * 365 * 100).toFixed(0) + '% rocznie';
+  function renderFD() {
+    const box = $('fdBox'); if (!box) return;
+    if (!FD.rows) { box.innerHTML = `<span class="mu">${FD.err || 'Pobieram…'}</span>`; return; }
+    const top = new Set(((window.S && (S.allCoins && S.allCoins.length ? S.allCoins : S.coins)) || []).slice(0, 200).map(c => c.sym));
+    const R = FD.rows.filter(x => FD.sc === 'all' || !top.size || top.has(x.sym)), ih = s => FD.iv[s] || 8;
+    const row = x => `<span>${coin(x.sym)}${ih(x.sym) !== 8 ? ` <small class="mu">${ih(x.sym)} h</small>` : ''}</span><span class="n ${x.f >= 0 ? 'dn' : 'up'}">${pct(x.f)}</span><span class="n mu" title="${yr(x.f, ih(x.sym))}">${(x.f * (24 / ih(x.sym)) * 365 * 100).toFixed(0)}%/r</span>`;
+    const hi = R.slice().sort((a, b) => b.f - a.f).slice(0, 6), lo = R.slice().sort((a, b) => a.f - b.f).slice(0, 6);
+    const sel = window.S && S.sel, me = FD.rows.find(x => x.sym === sel), nt = FD.rows.length ? Math.min(...FD.rows.map(x => x.nt).filter(Boolean)) : 0, mins = nt ? Math.max(0, Math.round((nt - Date.now()) / 60e3)) : null;
+    const avg = R.length ? R.reduce((s, x) => s + x.f, 0) / R.length : 0;
+    box.innerHTML = `<div class="fd-h">Najwyższy (longi płacą, tłoczno w longach)</div><div class="fd-g">${hi.map(row).join('')}</div>
+      <div class="fd-h">Najniższy (shorty płacą, tłoczno w shortach)</div><div class="fd-g">${lo.map(row).join('')}</div>
+      <div class="fd-sel">${me ? `<b>${coin(sel)}</b>: <span class="${me.f >= 0 ? 'dn' : 'up'}">${pct(me.f)}</span> <span class="mu">· ${yr(me.f, ih(sel))}</span><br>` : ''}<span class="mu">Średnia (${R.length} coinów): ${pct(avg)}${mins != null ? ` · następne naliczenie za ${mins >= 60 ? Math.floor(mins / 60) + ' h ' : ''}${mins % 60} min` : ''}</span></div>
+      <div class="mu lq-s">Stawka za okres (zwykle 8 h, inne zaznaczone). Skrajny funding pokazuje, która strona jest przepełniona. Informacja, nie sygnał.</div>`;
+  }
+  let fdT = 0;
+  setInterval(async () => { if (document.body.dataset.vt !== 'lq') return; if (Date.now() - fdT > 60e3) { fdT = Date.now(); await loadFD(); } renderFD(); }, 1000);
+  window.LQ = { L, push, render, ST, FD, loadFD, renderFD };   // do testów
 })();
 </script>
 
