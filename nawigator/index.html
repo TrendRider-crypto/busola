@@ -640,6 +640,34 @@ html.glass.g-neon body.fold #sbar .fo1{margin-bottom:2px}
 
 /* ---- Mapa zleceń (zakładka w Nawigatorze Fold) ---- */
 #obz{display:none}
+#lqz{display:none}
+body.fold[data-vt="lq"] #lqz{display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;flex:1;min-height:0}
+body.fold[data-vt="lq"] #cgrid,body.fold[data-vt="lq"] #under,body.fold[data-vt="lq"] #bar .b2,body.fold[data-vt="lq"] #info,body.fold[data-vt="lq"] #rcol{display:none!important}
+body.fold[data-vt="lq"] #main{grid-column:2/4}
+body.fold[data-vt="lq"] #chartCard{display:flex;flex-direction:column;height:100%}
+#lqz .lq-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#lqz .seg{display:inline-flex;gap:2px;padding:2px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--gl,rgba(255,255,255,.12))}
+#lqz .seg button{height:28px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--mut);font:inherit;font-size:12px;white-space:nowrap}
+#lqz .seg button.on{background:rgba(255,255,255,.1);color:var(--txt);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+#lqz .mu{color:var(--mut);font-size:11.5px}
+#lqz .lq-body{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:10px;min-height:0}
+#lqz .lq-p{padding:9px 11px;border-radius:14px;border:1px solid var(--gl,rgba(255,255,255,.12));background:linear-gradient(160deg,var(--pg1,rgba(255,255,255,.06)),var(--pg2,rgba(255,255,255,.03)))}
+#lqz .lq-list{overflow-y:auto;min-height:0;scrollbar-width:thin}
+#lqz .lq-r{display:flex;flex-direction:column;gap:8px;min-height:0;overflow-y:auto;scrollbar-width:none}
+#lqz h4{font-size:12.5px;margin:0 0 5px;font-weight:600}
+#lqz table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+#lqz th{text-align:left;font-weight:500;color:var(--mut);font-size:11px;padding:3px 6px;position:sticky;top:0;background:var(--pg1,#111)}
+#lqz td{padding:3px 6px;border-top:1px solid rgba(255,255,255,.05);white-space:nowrap}
+#lqz td.n,#lqz th.n{text-align:right}#lqz tr.big td{font-weight:600}
+#lqz tr.new td{animation:lqfl 1.2s ease-out}@keyframes lqfl{from{background:rgba(255,255,255,.14)}to{background:transparent}}
+#lqz .up{color:var(--up)}#lqz .dn{color:var(--dn)}
+#lqz .lq-bar{display:grid;grid-template-columns:52px 1fr;gap:6px;align-items:center;font-size:12px;margin:4px 0}
+#lqz .lq-bar .bar{height:8px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden;display:flex}
+#lqz .lq-bar .bar i{display:block;height:100%}
+#lqz .lq-v{display:flex;justify-content:space-between;font-size:11px;margin-top:-2px}
+#lqz .lq-g{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;font-size:12px}
+#lqz .lq-src{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;font-size:11px}
+#lqz .lq-s{font-size:10.5px;line-height:1.35;margin-top:4px}
 body.fold[data-vt="z"] #obz{display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;flex:1;min-height:0}
 body.fold[data-vt="z"] #cgrid,body.fold[data-vt="z"] #under,body.fold[data-vt="z"] #bar .b2,body.fold[data-vt="z"] #info{display:none!important}
 body.fold[data-vt="z"] #rcol{display:none}
@@ -724,6 +752,7 @@ html.light #obz .oz-cv{background:#0b0e22}
         <label class="ind"><input id="chkEMA" type="checkbox"><span><b>EMA 20/50/200</b><small>średnie kroczące na wykresie</small></span></label>
         <label class="ind"><input id="chkBB" type="checkbox"><span><b>Bollinger Bands 20/2</b><small>górna banda czerwona, dolna zielona</small></span></label>
         <label class="ind"><input id="chkVOL" type="checkbox" checked><span><b>Wolumen</b><small>słupki na dole wykresu, jak w TradingView</small></span></label>
+        <label class="ind"><input id="chkLQ" type="checkbox" checked><span><b>Likwidacje na wykresie</b><small>kółka od 10 tys. $: czerwone longi, zielone shorty</small></span></label>
         <label class="ind"><input id="chkMACD" type="checkbox"><span><b>MACD 12/26/9</b><small>panel pod wykresem: histogram, MACD, sygnał</small></span></label>
         <label class="ind"><input id="chkRSI" type="checkbox"><span><b>RSI 14</b><small>panel pod wykresem, poziomy 30 i 70</small></span></label>
         <div class="indn">Opis stanu wykresu, nie sygnały.</div>
@@ -2126,7 +2155,8 @@ if (typeof document !== 'undefined') (() => {
       cv.width = Math.max(1, W * dpr); cv.height = Math.max(1, H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px';
       sched();
     }
-    let levels = [];
+    let levels = [], liqs = [];
+    api.setLiqs = a => { liqs = a || []; sched(); };
     api.setLevels = l => { levels = l || []; sched(); };
     // rysunki użytkownika: linie trendu (półproste) i poziome; punkty trzymamy jako (czas, cena), więc widać je na każdym interwale
     let drawings = [], tool = null, pend = null, mouse = null, geom = null, downAt = null;
@@ -2388,6 +2418,8 @@ if (typeof document !== 'undefined') (() => {
           tag(fmt(pE) + mark, Y(pE), col);
         }
       });
+      // likwidacje (moduł Likwidacje): kółka w miejscu czasu i ceny; czerwone = zlikwidowany long, zielone = short
+      if (liqs.length) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, cw, ch); ctx.clip(); liqs.forEach(q => { const f = fxT(q.t / 1000); if (f < view.from - 1 || f > view.from + view.count + 1) return; const x = X(f), y = Y(q.p), r = Math.min(14, 2.5 + Math.sqrt(q.u / 5e4) * 1.6), k = q.s === 'L' ? '255,77,94' : '0,224,138'; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.3); ctx.fillStyle = `rgba(${k},.35)`; ctx.fill(); ctx.strokeStyle = `rgba(${k},.95)`; ctx.lineWidth = 1.2; ctx.stroke(); if (q.u >= 1e6) { ctx.font = 'bold 9px system-ui,sans-serif'; ctx.fillStyle = `rgb(${k})`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText((q.u / 1e6).toFixed(1).replace('.', ',') + ' mln', x, y - r - 1); } }); ctx.restore(); }
       if (tool) {   // podgląd rysowania
         ctx.strokeStyle = '#ffb74d'; ctx.fillStyle = '#ffb74d'; ctx.lineWidth = 1; ctx.setLineDash([4, 3]);
         if (tool === 't' && pend) { const xa = X(fxT(pend.t)), ya = Y(pend.p); ctx.beginPath(); ctx.arc(xa, ya, 3.5, 0, 6.3); ctx.fill(); if (mouse) { ctx.beginPath(); ctx.moveTo(xa, ya); ctx.lineTo(mouse.x, mouse.y); ctx.stroke(); } }
@@ -2527,7 +2559,7 @@ if (typeof document !== 'undefined') (() => {
     new ResizeObserver(resize).observe(wrap); window.addEventListener('resize', resize); resize();
     return api;
   };
-  const Chart = makeChart($('chart'));
+  const Chart = makeChart($('chart')); window.NavChart = Chart;
 
   // ---------- dane ----------
   function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -4156,7 +4188,7 @@ if (typeof document !== 'undefined') (() => {
   $('selVol').onchange = () => { U.minVol = +$('selVol').value; SS_('minVolM', String(U.minVol)); reloadUniverse(); };
   $('search').oninput = renderList; $('sortSel').onchange = renderList;
   $('nIn').onchange = () => { S.N = Math.max(1, Math.min(10, +$('nIn').value || 3)); $('btnSET').textContent = '⚙ N=' + S.N; S.trends = {}; S.scores = {}; renderList(); renderTop3(); draw(); };
-  $('chkVP').onchange = draw; const IND = ['chkHU', 'chkST', 'chkEMA', 'chkBB', 'chkVOL', 'chkMACD', 'chkRSI'];
+  $('chkVP').onchange = draw; const IND = ['chkHU', 'chkST', 'chkEMA', 'chkBB', 'chkVOL', 'chkLQ', 'chkMACD', 'chkRSI'];
   const indApply = save => { { const n = IND.filter(k => $(k).checked).length; $('btnIND').textContent = n ? `Wskaźniki (${n})` : 'Wskaźniki'; $('btnIND').classList.toggle('act', n > 0); } $('cgrid').style.setProperty('--np', ['chkHU', 'chkMACD', 'chkRSI'].filter(k => $(k).checked).length); if (save) try { localStorage.setItem('nav_ind_v1', JSON.stringify(Object.fromEntries(IND.slice(1).map(k => [k, $(k).checked])))); } catch (e) { /* tylko w pamięci */ } };
   IND.forEach(k => { $(k).onchange = () => { indApply(true); draw(); setTimeout(() => window.dispatchEvent(new Event('resize')), 30); }; });
   try { const o = JSON.parse(localStorage.getItem('nav_ind_v1') || 'null'); if (o) IND.slice(1).forEach(k => { if (k in o) $(k).checked = !!o[k]; }); } catch (e) { /* domyślnie wyłączone */ }
@@ -4990,6 +5022,128 @@ if (typeof document !== 'undefined') (() => {
   setInterval(tick, 2000); setTimeout(tick, 1500);
   window.addEventListener('resize', () => { if (UI.open) render(); });
   window.OBZ = { FEEDS, UI, render, sample, WH };   // do testów
+})();
+</script>
+
+<script>
+/* =====================================================================================
+   LIKWIDACJE NA ŻYWO (15.12.2026). Tylko informacja na ekranie: nie zmienia oceny, statusów, TRIGGERA ani Dziennika.
+   Publiczne strumienie (bez kluczy): Binance !forceOrder@arr (cały rynek; giełda wysyła najwyżej 1 likwidację na coin na sekundę),
+   OKX liquidation-orders (SWAP, cały rynek), Bybit allLiquidation (wybrany coin, BTC, ETH i ulubione z listy, do 40 coinów).
+   Zapis w pamięci przeglądarki: 24 h, likwidacje od 5 tys. $. Zbierane, gdy Nawigator jest otwarty.
+   ===================================================================================== */
+(function () {
+  if (!document.body.classList.contains('fold')) return;
+  const $ = id => document.getElementById(id);
+  const KEEP = 24 * 3600e3, MIN_SAVE = 5e3, KEY = 'nav_liq_v1';
+  const fmtUsd = v => v >= 1e6 ? (v / 1e6).toFixed(2).replace('.', ',') + ' mln $' : v >= 1e3 ? Math.round(v / 1e3) + ' tys. $' : Math.round(v) + ' $';
+  const fmtPx = p => p >= 1000 ? Math.round(p).toLocaleString('pl-PL') : p >= 1 ? p.toFixed(3).replace('.', ',') : p.toPrecision(4).replace('.', ',');
+  const tm = t => new Date(t).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const coin = s => s.replace(/USDT$/, '');
+  // q: { t: ms, sym: 'BTCUSDT', s: 'L' (zlikwidowany long) | 'S' (short), u: $, p: cena, ex: 'Binance' | 'Bybit' | 'OKX' }
+  let L = []; try { L = JSON.parse(localStorage.getItem(KEY) || '[]').filter(q => q.t > Date.now() - KEEP); } catch (e) { L = []; }
+  const ST = { Binance: 'łączę…', Bybit: 'łączę…', OKX: 'łączę…' }, startAt = Date.now();
+  let dirty = false, fresh = 0;
+  const UI = { min: 1e4, scope: 'all', open: false };
+  function push(q) {
+    if (!(q.u > 0) || !(q.p > 0) || !q.sym) return;
+    if (q.u >= MIN_SAVE) { L.push(q); dirty = true; }
+    fresh++;
+  }
+  setInterval(() => {
+    const cut = Date.now() - KEEP; while (L.length && L[0].t < cut) L.shift();
+    if (L.length > 20000) L.splice(0, L.length - 20000);
+    if (dirty) { dirty = false; L.sort((a, b) => a.t - b.t); try { localStorage.setItem(KEY, JSON.stringify(L)); } catch (e) { /* pełna pamięć: zostaje w RAM */ } }
+  }, 10e3);
+
+  // ---------- połączenia ----------
+  function ws(name, url, onOpen, onMsg, ping) {
+    let retry = 0, timer = null;
+    const go = () => {
+      if (window.S && S.demo) { ST[name] = 'wyłączone w demo'; return setTimeout(go, 5e3); }
+      let w; try { w = new WebSocket(url); } catch (e) { ST[name] = 'błąd połączenia'; return setTimeout(go, 15e3); }
+      w.onopen = () => { retry = 0; ST[name] = 'na żywo'; onOpen && onOpen(w); if (ping) timer = setInterval(() => { try { w.send(ping); } catch (e) { /* */ } }, 20e3); };
+      w.onmessage = ev => { if (typeof ev.data !== 'string' || ev.data === 'pong') return; let m; try { m = JSON.parse(ev.data); } catch (e) { return; } try { onMsg(m, w); } catch (e) { /* pomijamy błędny komunikat */ } };
+      w.onclose = () => { clearInterval(timer); ST[name] = 'rozłączono, ponawiam…'; setTimeout(go, Math.min(60e3, 2e3 * Math.pow(2, retry++))); };
+      w.onerror = () => { try { w.close(); } catch (e) { /* */ } };
+      ws[name] = w;
+    };
+    go();
+  }
+  // Binance: o.S = strona zlecenia likwidacyjnego (SELL = zamykany long)
+  ws('Binance', 'wss://fstream.binance.com/ws/!forceOrder@arr', null, m => {
+    const o = m.o || (m.data && m.data.o); if (!o) return;
+    const p = +o.ap || +o.p, z = +o.z || +o.q; push({ t: +o.T || Date.now(), sym: o.s, s: o.S === 'SELL' ? 'L' : 'S', u: p * z, p, ex: 'Binance' });
+  });
+  // OKX: cały rynek SWAP; ilość w kontraktach -> wartość kontraktu z listy instrumentów
+  const ctv = {};
+  (async () => { try { const r = await (await fetch('https://www.okx.com/api/v5/public/instruments?instType=SWAP')).json(); (r.data || []).forEach(x => { ctv[x.instId] = +x.ctVal; }); } catch (e) { /* bez wartości kontraktów OKX nie liczymy */ } })();
+  ws('OKX', 'wss://ws.okx.com:8443/ws/v5/public', w => w.send(JSON.stringify({ op: 'subscribe', args: [{ channel: 'liquidation-orders', instType: 'SWAP' }] })), m => {
+    if (!m.data || !m.arg || m.arg.channel !== 'liquidation-orders') return;
+    m.data.forEach(x => { if (!/-USDT-SWAP$/.test(x.instId)) return; const cv = ctv[x.instId]; if (!(cv > 0)) return; const sym = x.instId.replace('-USDT-SWAP', '') + 'USDT';
+      (x.details || []).forEach(d => { const p = +d.bkPx, u = +d.sz * cv * p; push({ t: +d.ts || Date.now(), sym, s: d.side === 'sell' ? 'L' : 'S', u, p, ex: 'OKX' }); }); });
+  }, 'ping');
+  // Bybit: subskrypcja per coin (S = Buy: zlikwidowany long)
+  let bySubs = new Set();
+  const byWant = () => { const s = new Set(['BTCUSDT', 'ETHUSDT']); if (window.S && S.sel) s.add(S.sel); try { const o = JSON.parse(localStorage.getItem('struct_notif_v1') || 'null'), fav = o && Array.isArray(o.coins) ? o.coins : []; fav.slice(0, 36).forEach(x => s.add(String(x))); } catch (e) { /* */ } return [...s].filter(x => /USDT$/.test(x)).slice(0, 40); };
+  const bySync = w => { const want = byWant(), add = want.filter(x => !bySubs.has(x)); for (let i = 0; i < add.length; i += 10) w.send(JSON.stringify({ op: 'subscribe', args: add.slice(i, i + 10).map(x => 'allLiquidation.' + x) })); add.forEach(x => bySubs.add(x)); };
+  ws('Bybit', 'wss://stream.bybit.com/v5/public/linear', w => { bySubs = new Set(); bySync(w); }, m => {
+    if (!m.topic || !m.topic.startsWith('allLiquidation')) return;
+    (Array.isArray(m.data) ? m.data : [m.data]).forEach(d => { const p = +d.p, u = +d.v * p; push({ t: +d.T || m.ts || Date.now(), sym: d.s, s: d.S === 'Buy' ? 'L' : 'S', u, p, ex: 'Bybit' }); });
+  }, JSON.stringify({ op: 'ping' }));
+  setInterval(() => { const w = ws.Bybit; if (w && w.readyState === 1) try { bySync(w); } catch (e) { /* */ } }, 5e3);
+
+  // ---------- DEMO: przykładowe likwidacje (tryb demo i testy) ----------
+  function demo() {
+    let sd = 5; const r = () => (sd = sd * 16807 % 2147483647) / 2147483647, now = Date.now(), syms = ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'XRPUSDT', 'DOGEUSDT', 'HYPEUSDT'], px = { BTCUSDT: 98000, ETHUSDT: 3400, SOLUSDT: 190, XRPUSDT: 2.2, DOGEUSDT: 0.33, HYPEUSDT: 31 }, out = [];
+    for (let i = 0; i < 600; i++) { const sym = syms[Math.floor(r() * r() * syms.length)], t = now - r() * KEEP, s = r() < 0.58 ? 'L' : 'S'; out.push({ t, sym, s, u: 5e3 * Math.exp(r() * r() * 7), p: px[sym] * (1 + (r() - 0.5) * 0.05), ex: ['Binance', 'Bybit', 'OKX'][Math.floor(r() * 3)] }); }
+    return out.sort((a, b) => a.t - b.t);
+  }
+
+  // ---------- INTERFEJS ----------
+  const host = document.createElement('div'); host.id = 'lqz';
+  host.innerHTML = `<div class="lq-top"><span class="mu">od</span><div class="seg" id="lqMin"><button data-m="5000">5 tys.</button><button data-m="10000" class="on">10 tys.</button><button data-m="100000">100 tys.</button><button data-m="1000000">1 mln $</button></div>
+    <div class="seg" id="lqSc"><button data-s="all" class="on">Wszystkie coiny</button><button data-s="sel">Wybrany coin</button></div><span class="mu" id="lqInfo"></span></div>
+    <div class="lq-body"><div class="lq-p lq-list"><table><thead><tr><th>Czas</th><th>Coin</th><th>Zlikwidowany</th><th class="n">Wartość</th><th class="n">Cena</th><th>Giełda</th></tr></thead><tbody id="lqRows"></tbody></table><div class="mu" id="lqEmpty" style="padding:8px 6px" hidden></div></div>
+    <div class="lq-r"><section class="lq-p"><h4>Suma likwidacji</h4><div id="lqSum"></div></section>
+    <section class="lq-p"><h4>Najwięcej likwidacji (24 h)</h4><div id="lqTop" class="lq-g"></div></section>
+    <section class="lq-p"><h4>Największe (24 h)</h4><div id="lqBig" class="lq-g"></div></section>
+    <section class="lq-p"><h4>Źródła</h4><div id="lqSrc" class="lq-src"></div><div class="mu lq-s">Binance wysyła najwyżej jedną likwidację na coin na sekundę, więc przy kaskadach część ginie. Bybit: wybrany coin, BTC, ETH i ulubione. Informacja, nie sygnał.</div></section></div></div>`;
+  const cc = $('chartCard'); if (!cc) return; cc.appendChild(host);
+  const tb = document.createElement('button'); tb.dataset.v = 'lq'; tb.textContent = 'Likwidacje'; $('vtabs').appendChild(tb);
+  const seg = (id, key, fn) => { $(id).onclick = e => { const b = e.target.closest('button'); if (!b) return; [...$(id).children].forEach(x => x.classList.toggle('on', x === b)); fn(b.dataset[key]); render(true); }; };
+  seg('lqMin', 'm', v => UI.min = +v); seg('lqSc', 's', v => UI.scope = v);
+  const src = () => window.S && S.demo ? (src.d || (src.d = demo())) : L;
+  let lastTop = 0;
+  function render(full) {
+    const D = src(), now = Date.now(), sel = window.S && S.sel;
+    const F = D.filter(q => q.u >= UI.min && (UI.scope === 'all' || q.sym === sel));
+    $('lqInfo').textContent = (window.S && S.demo ? 'DEMO · ' : '') + `zbierane od ${new Date(Math.min(startAt, D.length ? D[0].t : startAt)).toLocaleString('pl-PL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}`;
+    const rows = F.slice(-150).reverse();
+    $('lqRows').innerHTML = rows.map(q => `<tr class="${q.u >= 1e6 ? 'big ' : ''}${q.t > lastTop && !full ? 'new' : ''}"><td>${tm(q.t)}</td><td>${coin(q.sym)}</td><td class="${q.s === 'L' ? 'dn' : 'up'}">${q.s === 'L' ? 'Long' : 'Short'}</td><td class="n">${fmtUsd(q.u)}</td><td class="n">${fmtPx(q.p)}</td><td class="mu">${q.ex}</td></tr>`).join('');
+    lastTop = rows.length ? rows[0].t : lastTop;
+    $('lqEmpty').hidden = rows.length > 0; $('lqEmpty').textContent = 'Czekam na likwidacje powyżej progu. W spokojnym rynku mogą być minuty przerwy.';
+    // sumy 1 h / 4 h / 24 h
+    const pool = D.filter(q => UI.scope === 'all' || q.sym === sel);
+    $('lqSum').innerHTML = [['1 h', 3600e3], ['4 h', 4 * 3600e3], ['24 h', KEEP]].map(([n, w]) => {
+      let l = 0, s = 0; pool.forEach(q => { if (q.t >= now - w) { if (q.s === 'L') l += q.u; else s += q.u; } }); const t = l + s || 1;
+      return `<div class="lq-bar"><span class="mu">${n}</span><div class="bar"><i style="width:${l / t * 100}%;background:var(--dn)"></i><i style="width:${s / t * 100}%;background:var(--up)"></i></div></div><div class="lq-v"><span class="dn">Longi ${fmtUsd(l)}</span><span class="up">Shorty ${fmtUsd(s)}</span></div>`;
+    }).join('') + `<div class="mu lq-s">Liczone od otwarcia Nawigatora (zapis do 24 h, od ${fmtUsd(MIN_SAVE)}).</div>`;
+    const by = {}; D.forEach(q => { const o = by[q.sym] || (by[q.sym] = { l: 0, s: 0 }); o[q.s === 'L' ? 'l' : 's'] += q.u; });
+    $('lqTop').innerHTML = Object.entries(by).sort((a, b) => (b[1].l + b[1].s) - (a[1].l + a[1].s)).slice(0, 8).map(([k, o]) => `<span>${coin(k)}</span><span class="mu">${o.l >= o.s ? '<span class="dn">głównie longi</span>' : '<span class="up">głównie shorty</span>'}</span><b>${fmtUsd(o.l + o.s)}</b>`).join('') || '<span class="mu">Jeszcze brak danych.</span>';
+    $('lqBig').innerHTML = pool.slice().sort((a, b) => b.u - a.u).slice(0, 5).map(q => `<span>${coin(q.sym)}</span><span class="${q.s === 'L' ? 'dn' : 'up'}">${q.s === 'L' ? 'Long' : 'Short'} · ${new Date(q.t).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })}</span><b>${fmtUsd(q.u)}</b>`).join('') || '<span class="mu">Jeszcze brak danych.</span>';
+    $('lqSrc').innerHTML = Object.keys(ST).map(n => `<span>${n}</span><span class="${ST[n] === 'na żywo' ? 'up' : 'mu'}">${window.S && S.demo ? 'DEMO' : ST[n]}</span>`).join('');
+  }
+  // znaczniki na głównym wykresie: wybrany coin, od 10 tys. $ (przełącznik w menu Wskaźniki)
+  let markKey = '';
+  function marks() {
+    const C = window.NavChart, chk = $('chkLQ'); if (!C || !C.setLiqs) return;
+    const sel = window.S && S.sel, on = !chk || chk.checked, D = src();
+    const arr = on ? D.filter(q => q.sym === sel && q.u >= 1e4) : [], k = sel + '|' + on + '|' + arr.length + '|' + (arr.length ? arr[arr.length - 1].t : 0);
+    if (k !== markKey) { markKey = k; C.setLiqs(arr); }
+  }
+  setInterval(() => { const open = document.body.dataset.vt === 'lq'; if (open && (fresh || !UI.open)) render(!UI.open); UI.open = open; fresh = 0; marks(); }, 1000);
+  window.LQ = { L, push, render, ST };   // do testów
 })();
 </script>
 
