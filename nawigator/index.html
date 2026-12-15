@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Cdefs%3E%3CradialGradient%20id='b'%20cx='50%25'%20cy='42%25'%20r='75%25'%3E%3Cstop%20offset='0'%20stop-color='%230b2f3b'/%3E%3Cstop%20offset='1'%20stop-color='%23020202'/%3E%3C/radialGradient%3E%3ClinearGradient%20id='n'%20x1='0'%20y1='1'%20x2='1'%20y2='0'%3E%3Cstop%20offset='0'%20stop-color='%2300c98a'/%3E%3Cstop%20offset='1'%20stop-color='%235dffd0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width='100'%20height='100'%20fill='url%28%23b%29'/%3E%3Ccircle%20cx='50'%20cy='50'%20r='38'%20fill='none'%20stroke='%23e8fff7'%20stroke-opacity='.18'%20stroke-width='1.4'/%3E%3Cline%20x1='50'%20y1='9'%20x2='50'%20y2='16'%20transform='rotate%280%2050%2050%29'%20stroke='%23e8fff7'%20stroke-opacity='0.8'%20stroke-width='1.6'%20stroke-linecap='round'/%3E%3Cline%20x1='50'%20y1='9'%20x2='50'%20y2='13'%20transform='rotate%2830%2050%2050%29'%20stroke='%23e8fff7'%20stroke-opacity='0.35'%20stroke-width='1'%20stroke-linecap='round'/%3E%3Cline%20x1='50'%20y1='9'%20x2='50'%20y2='13'%20transform='rotate%2860%2050%2050%29'%20stroke='%23e8fff7'%20stroke-opacity='0.35'%20stroke-width='1'%20stroke-linecap='round'/%3E%3Cline%20x1='50'%20y1='9'%20x2='50'%20y2='16'%20transform='rotate%2890%2050%2050%29'%20stroke='%23e8fff7'%20stroke-opacity='0.8'%20stroke-width='1.6'%20stroke-linecap='round'/%3E%3Cline%20x1='50'%20y1='9'%20x2='50'%20y2='13'%20transform='rotate%28120%2050%2050%29'%20stroke='%23e8fff7'%20stroke-opacity='0.35'%20stroke-width='1'%20stroke-linecap='round'/%3E%3Cline%20x1='50'%20y1='9'%20x2='50'%20y2='13'%20transform='rotate%28150%2050%2050%29'%20stroke='%23e8fff7'%20stroke-opacity='0.35'%20stroke-width='1'%20stroke-linecap='round'/%3E%3Cline%20x1='50'%20y1='9'%20x2='50'%20y2='16'%20transform='rotate%28180%2050%2050%29'%20stroke='%23e8fff7'%20stroke-opacity='0.8'%20stroke-width='1.6'%20stroke-linecap='round'/%3E%3Cline%20x1='50'%20y1='9'%20x2='50'%20y2='13'%20transform='rotate%28210%2050%2050%29'%20stroke='%23e8fff7'%20stroke-opacity='0.35'%20stroke-width='1'%20stroke-linecap='round'/%3E%3Cline%20x1='50'%20y1='9'%20x2='50'%20y2='13'%20transform='rotate%28240%2050%2050%29'%20stroke='%23e8fff7'%20stroke-opacity='0.35'%20stroke-width='1'%20stroke-linecap='round'/%3E%3Cline%20x1='50'%20y1='9'%20x2='50'%20y2='16'%20transform='rotate%28270%2050%2050%29'%20stroke='%23e8fff7'%20stroke-opacity='0.8'%20stroke-width='1.6'%20stroke-linecap='round'/%3E%3Cline%20x1='50'%20y1='9'%20x2='50'%20y2='13'%20transform='rotate%28300%2050%2050%29'%20stroke='%23e8fff7'%20stroke-opacity='0.35'%20stroke-width='1'%20stroke-linecap='round'/%3E%3Cline%20x1='50'%20y1='9'%20x2='50'%20y2='13'%20transform='rotate%28330%2050%2050%29'%20stroke='%23e8fff7'%20stroke-opacity='0.35'%20stroke-width='1'%20stroke-linecap='round'/%3E%3Cg%20transform='rotate%2840%2050%2050%29'%3E%3Cpath%20d='M50%2018%20L60%2050%20L40%2050%20Z'%20fill='url%28%23n%29'/%3E%3Cpath%20d='M50%2082%20L60%2050%20L40%2050%20Z'%20fill='%23e8fff7'%20fill-opacity='.32'/%3E%3C/g%3E%3Ccircle%20cx='50'%20cy='50'%20r='5.2'%20fill='%23020202'%20stroke='%2300f6ac'%20stroke-width='1.8'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Oswald:wght@400;500;600&display=swap">
 <script>
 // motyw ustawiany zanim strona się narysuje; ten sam klucz co w aplikacji Busola (wspólny wybór)
 (function () {
@@ -21,7 +21,9 @@
     if (t !== 'light' && t !== 'dark') t = (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
     document.documentElement.className = t;
     // motyw Szkło tylko w Nawigatorze (osobny klucz, aplikacja Busola na telefon zostaje przy ciemnym/jasnym)
-    if (t === 'dark' && localStorage.getItem('nawigator_skin') === 'glass') document.documentElement.className = 'dark glass g-neon';
+    var sk = localStorage.getItem('nawigator_skin');
+    if (t === 'dark' && sk === 'glass') document.documentElement.className = 'dark glass g-neon';
+    if (t === 'dark' && sk === 'vintage') document.documentElement.className = 'dark vintage';
     var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'light' ? '#f2f5f4' : '#020202';
   } catch (e) { document.documentElement.className = 'dark'; }
 })();
@@ -582,6 +584,45 @@ body.fold #vtools > *{flex:0 1 38px!important;min-height:24px!important}
 body.fold #vtools > .vsep{flex:0 0 1px;min-height:1px;margin:2px 6px}
 body.fold #vtools > .ddw > .ddb,body.fold #vtools > .ddw > button{height:100%;min-height:24px}
 body.fold #vtools > button{height:auto!important;max-height:38px}body.fold #vtools > .ddw{display:flex!important}body.fold #vtools > .ddw > .ddb{height:auto!important;flex:1}
+
+/* ===== Motyw Vintage (15.12.2026): radio lampowe: obudowa z drewna, kremowa tkanina głośnika, ciemna skala z czerwoną wskazówką ===== */
+html.vintage{--bg:#3a1c0e;--panel:#1c120c;--panel2:#26180f;--line:#4a3020;--txt:#efe2c6;--mut:#c3ab86;--up:#a9c98f;--dn:#e2785c;--warn:#e0b36a;--acc:#e0b36a;--accS:rgba(224,179,106,.15);--ink:#1c120c;--trk:#33221a;--upS:rgba(169,201,143,.14);--dnS:rgba(226,120,92,.14);--warnS:rgba(224,179,106,.14);--inp:#22160f;--navOn:#3a2416;--navLn:#7a5230;--hov:#2b1c12;--selbg:rgba(224,179,106,.12);--trk2:#3f2a1e;--vbad:#33190f;--vok:#202a18;--lsS:#2e2230;
+  --pg1:#24170f;--pg2:#1c120c;--hi:rgba(255,235,200,.06);--gl:rgba(224,179,106,.25);--gold:#e0b36a;--rdy:#9fb7d6;--chip:#26180f;--shd:0 10px 26px rgba(0,0,0,.5);
+  --wood:repeating-linear-gradient(91deg,rgba(0,0,0,.10) 0 2px,transparent 2px 7px,rgba(0,0,0,.05) 7px 8px,transparent 8px 15px),repeating-linear-gradient(89.3deg,rgba(255,190,140,.06) 0 1px,transparent 1px 23px),linear-gradient(180deg,#8a4523,#6b3319 55%,#4f2410);
+  --fabric:repeating-linear-gradient(0deg,rgba(92,58,28,.20) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,rgba(92,58,28,.20) 0 1px,transparent 1px 4px),radial-gradient(120% 90% at 25% 15%,rgba(255,250,235,.35),transparent 65%),linear-gradient(180deg,#e2d2b1,#cbb58f)}
+html.vintage body.fold{background:repeating-linear-gradient(90.6deg,rgba(0,0,0,.14) 0 3px,transparent 3px 11px,rgba(255,180,120,.04) 11px 12px,transparent 12px 21px),radial-gradient(1200px 700px at 50% -20%,rgba(255,170,110,.14),transparent 60%),linear-gradient(180deg,#4a2312,#2e140a)!important;background-attachment:fixed!important}
+/* tkanina głośnika: kafle po bokach, ciemny brązowy tekst */
+html.vintage body.fold #sbar,html.vintage body.fold #ivCard,html.vintage body.fold #stCard,html.vintage body.fold #rside .card,html.vintage body.fold #rcol .card,html.vintage body.fold #list .row,html.vintage body.fold #setPop,html.vintage body.fold #srchBox,html.vintage body.fold #clk2,html.vintage body.fold #btnTheme,html.vintage body.fold #srcChip{
+  --txt:#2b1a0f;--mut:#6e5237;--up:#3f6b2e;--dn:#a8381f;--warn:#8a5a12;--acc:#7a3b1d;--line:rgba(80,50,25,.28);--panel2:rgba(255,250,235,.35);--inp:rgba(255,250,235,.55);--hov:rgba(255,250,235,.4);--chip:rgba(255,250,235,.45);--trk:rgba(80,50,25,.18);--trk2:rgba(80,50,25,.25);--upS:rgba(63,107,46,.14);--dnS:rgba(168,56,31,.12);--selbg:rgba(122,59,29,.12);--gl:rgba(80,50,25,.3);
+  background:var(--fabric)!important;color:var(--txt);border:1px solid #6b3319!important;
+  box-shadow:inset 0 0 0 3px rgba(107,51,25,.55),inset 0 2px 8px rgba(60,30,10,.35),0 8px 20px rgba(0,0,0,.45)!important}
+html.vintage body.fold #list .row.sel{box-shadow:inset 0 0 0 3px #e0b36a,0 8px 20px rgba(0,0,0,.5)!important}
+/* drewniana obudowa: menu boczne, górny pasek, skaner */
+html.vintage body.fold #side,html.vintage body.fold #top,html.vintage body.fold .card:not(#chartCard):not(#sbar):not(#ivCard):not(#stCard){background:var(--wood)!important;border:1px solid #2e140a!important;box-shadow:inset 0 1px 0 rgba(255,200,150,.18),inset 0 -2px 0 rgba(0,0,0,.3),0 10px 24px rgba(0,0,0,.5)!important}
+/* wykres na tkaninie, w drewnianej ramie */
+html.vintage body.fold #chartCard{--txt:#2b1a0f;--mut:#6e5237;--up:#3f6b2e;--dn:#a8381f;--warn:#8a5a12;--acc:#7a3b1d;--line:rgba(80,50,25,.28);--panel2:rgba(255,250,235,.35);--inp:rgba(255,250,235,.55);--hov:rgba(255,250,235,.4);--chip:rgba(255,250,235,.45);--trk:rgba(80,50,25,.18);--gl:rgba(80,50,25,.3);
+  background:var(--fabric)!important;color:var(--txt);border:6px solid transparent!important;border-radius:18px!important;background-clip:padding-box!important;
+  box-shadow:0 0 0 6px #6b3319,0 0 0 7px #2e140a,inset 0 2px 10px rgba(60,30,10,.35),0 16px 36px rgba(0,0,0,.55)!important}
+html.vintage body.fold #chart{background:transparent!important}
+html.vintage body.fold #vtools{background:var(--wood)!important;border:1px solid #2e140a!important;box-shadow:inset 0 1px 0 rgba(255,200,150,.18)!important}
+html.vintage body.fold #vtools button,html.vintage body.fold #vtools .ddb{color:#f0dcb8!important}
+html.vintage body.fold #vtools button.on,html.vintage body.fold #vtools .ddb.act{background:radial-gradient(circle at 38% 30%,#fff8e6,#e9dcc0 45%,#b9a27c 100%)!important;color:#3a1c0e!important}
+html.vintage body.fold #vtabs button.on,html.vintage body.fold #vtabs .on{color:#7a3b1d!important}
+html.vintage body.fold #pxTop b{color:#2b1a0f!important}
+html.vintage body.fold h1,html.vintage body.fold h2,html.vintage body.fold h3,html.vintage body.fold h4,html.vintage body.fold .brand b,html.vintage body.fold .brand .t1,html.vintage body.fold #title,html.vintage body.fold #vtabs button,html.vintage body.fold #nav button{font-family:Oswald,'Arial Narrow',Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;font-weight:500}
+html.vintage body.fold .brand b,html.vintage body.fold .brand .t1{color:#f3e4c4!important}
+html.vintage body.fold .brand .logo{color:#e0b36a}
+html.vintage body.fold #nav button{color:#f0dcb8!important}
+/* kremowe gałki */
+html.vintage body.fold #nav button.on{background:radial-gradient(circle at 38% 30%,#fff8e6,#e9dcc0 45%,#b9a27c 100%)!important;color:#3a1c0e!important;box-shadow:inset 0 -3px 6px rgba(90,60,30,.35),0 4px 10px rgba(0,0,0,.55)!important;border-radius:14px}
+html.vintage body.fold #btnScan,html.vintage body.fold #btnWhy,html.vintage body.fold #btnJGo{background:linear-gradient(180deg,#fbf3e0,#e3d4b4)!important;color:#3a1c0e!important;border:1px solid #8a6a42!important;box-shadow:inset 0 -3px 0 rgba(120,90,50,.35),0 4px 10px rgba(0,0,0,.45)!important}
+html.vintage body.fold #vtabs button.on,html.vintage body.fold #vtabs .on{background:transparent!important;color:#7a3b1d!important;box-shadow:inset 0 -2px 0 #d9473a!important;border-radius:0!important}
+html.vintage body.fold #sbar .fbig{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:#3a1c0e!important;background:radial-gradient(circle at 38% 30%,#fff8e6,#e9dcc0 45%,#b9a27c 100%);box-shadow:inset 0 -3px 6px rgba(90,60,30,.35),0 0 0 3px rgba(107,51,25,.7),0 4px 10px rgba(0,0,0,.45);font-family:Oswald,'Arial Narrow',Inter,sans-serif}
+html.vintage body.fold #sbar .fbig small{display:none}
+html.vintage body.fold #pxTop b{font-family:Oswald,'Arial Narrow',Inter,sans-serif;letter-spacing:.03em;color:#e0b36a}
+html.vintage #obz .seg button.on,html.vintage #lqz .seg button.on{background:rgba(224,179,106,.16);color:#f3dca9;box-shadow:inset 0 0 0 1px rgba(224,179,106,.5)}
+html.vintage #lqz th{background:#1c120c}
+html.vintage body.fold a{color:#e0b36a}
 
 /* ===== Motyw Szkło (4.12.2026): trzeci motyw Nawigatora = ciemny + szkło + neon; przełącznik ☀ → ✦ → ☾ ===== */
 html.glass body.fold{--pg1:rgba(255,255,255,.075);--pg2:rgba(255,255,255,.035);--gl:rgba(255,255,255,.13);--hi:rgba(255,255,255,.18);--shd:0 18px 40px rgba(0,0,0,.35);--cvbg:rgba(10,12,18,.28);background-attachment:fixed!important}
@@ -2130,15 +2171,20 @@ if (typeof document !== 'undefined') (() => {
     const cv = document.createElement('canvas'), ctx = cv.getContext('2d');
     wrap.appendChild(cv);
     // motyw jasny: kolory zapisane w kodzie rysowania tłumaczymy w locie (ctx.fillStyle / strokeStyle)
-    const IS_LIGHT = () => document.documentElement.classList.contains('light');
+    const IS_LIGHT = () => document.documentElement.classList.contains('light') || document.documentElement.classList.contains('vintage');
     const LMAP = { '#0e1110': '#e8edeb', '#a3a8a6': '#5a5f5d', '#232826': '#cfd6d3', '#00f6ac': '#00946a', '#ff7a7a': '#d64538', '#f2b766': '#b86b00',
       '#4dd0e1': '#0097a7', '#ffb74d': '#e08600', '#00bfff': '#0084c8', '#3a403e': '#9aa3a0', '#0a0d0c': '#f2f5f4',
       'rgba(245,197,66,0.85)': 'rgba(176,100,0,0.95)', 'rgba(245,197,66,0.38)': 'rgba(214,150,0,0.38)', 'rgba(125,138,153,0.55)': 'rgba(90,95,93,0.6)' };
     // motyw ciemny (wygląd Fold): grafitowe tło i stonowana zieleń/czerwień
     const DMAP = { '#070909': '#161b23', '#0e1110': '#222833', '#232826': '#2a313c', '#a3a8a6': '#8e97a7', '#00f6ac': '#4fb39a', '#ff7a7a': '#e0646c', '#f2b766': '#e2b061', '#0a0d0c': '#161b23', '#3a403e': '#3b4351' };
+    // motyw vintage: ciepła czerń, beż, mosiądz, szałwiowa zieleń i terakota
+    // motyw vintage (radio): jasna tkanina pod wykresem, czarno-białe świece; reszta kolorów jak w jasnym motywie, w ciepłych odcieniach
+    const VMAP = { '#ffffff': 'rgba(246,238,220,.55)', '#0e1110': '#dccdae', '#232826': 'rgba(90,60,30,.16)', '#a3a8a6': '#5c432b', '#00f6ac': '#3f6b2e', '#ff7a7a': '#a8381f', '#f2b766': '#9a6412', '#0a0d0c': 'rgba(225,212,184,.55)', '#3a403e': '#a89272', '#4dd0e1': '#2f6f8a', '#ffb74d': '#b06a10', '#00bfff': '#2f5f8a',
+      'rgba(63,167,255,0.17)': 'rgba(90,60,30,0.14)', 'rgba(125,138,153,0.11)': 'rgba(90,60,30,0.06)', 'rgba(245,197,66,0.38)': 'rgba(168,56,31,0.35)', 'rgba(0,246,172,.28)': 'rgba(43,26,15,.16)', 'rgba(255,122,122,.28)': 'rgba(43,26,15,.30)' };
+    const IS_VIN = () => document.documentElement.classList.contains('vintage');
     ['fillStyle', 'strokeStyle'].forEach(k => {
       const d = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, k);
-      Object.defineProperty(ctx, k, { configurable: true, get() { return d.get.call(this); }, set(v) { d.set.call(this, typeof v === 'string' ? (IS_LIGHT() ? (LMAP[v] || v) : (DMAP[v] || v)) : v); } });
+      Object.defineProperty(ctx, k, { configurable: true, get() { return d.get.call(this); }, set(v) { d.set.call(this, typeof v === 'string' ? (IS_VIN() ? (VMAP[v] || LMAP[v] || v) : IS_LIGHT() ? (LMAP[v] || v) : (DMAP[v] || v)) : v); } });
     });
     const PR = 62, PB = 22;
     let data = [], ann = { events: [], pivots: [], showPiv: true, tf: '4h' };
@@ -2202,7 +2248,7 @@ if (typeof document !== 'undefined') (() => {
 
     function draw() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.fillStyle = IS_LIGHT() ? '#ffffff' : '#070909'; ctx.fillRect(0, 0, W, H);
+      ctx.clearRect(0, 0, W, H); ctx.fillStyle = IS_LIGHT() ? '#ffffff' : '#070909'; ctx.fillRect(0, 0, W, H);
       if (!data.length || W < 50) return;
       const PNL = ['hurst', 'macd', 'rsi'].filter(k => ann[k]), np = PNL.length, pp = np ? Math.max(70, Math.min(140, Math.round((H - 250) / np - 8))) : 0;
       const cw = W - PR, bot = H - PB, ph = np ? np * (pp + 8) - 8 : 0, ch = bot - (ph ? ph + 8 : 0), bw = cw / view.count;
@@ -2305,12 +2351,14 @@ if (typeof document !== 'undefined') (() => {
       }
       // świece
       const body = Math.max(1, bw * 0.7);
+      const BW = IS_VIN();   // vintage: świece czarno-białe (wzrost biały z czarną obwódką, spadek czarny)
       for (let i = i0; i <= i1; i++) {
         const c = data[i], x = X(i), up = c.close >= c.open;
-        ctx.strokeStyle = ctx.fillStyle = up ? '#00f6ac' : '#ff7a7a';
+        ctx.strokeStyle = ctx.fillStyle = BW ? '#1e140d' : up ? '#00f6ac' : '#ff7a7a';
         ctx.beginPath(); ctx.moveTo(x, Y(c.high)); ctx.lineTo(x, Y(c.low)); ctx.stroke();
-        const yo = Y(c.open), yc = Y(c.close);
-        ctx.fillRect(x - body / 2, Math.min(yo, yc), body, Math.max(1, Math.abs(yo - yc)));
+        const yo = Y(c.open), yc = Y(c.close), bt = Math.min(yo, yc), bh = Math.max(1, Math.abs(yo - yc));
+        if (BW && up) { ctx.fillStyle = '#fbf6ea'; ctx.fillRect(x - body / 2, bt, body, bh); ctx.lineWidth = 1; ctx.strokeRect(x - body / 2 + 0.5, bt + 0.5, Math.max(0, body - 1), Math.max(0, bh - 1)); }
+        else ctx.fillRect(x - body / 2, bt, body, bh);
       }
       // pivoty HH/HL/LH/LL
       if (ann.showPiv) {
@@ -4303,17 +4351,17 @@ if (typeof document !== 'undefined') (() => {
     S.scores = {}; renderList(); renderTop3(); renderSetup(S.sel);
   };
   // trzy motywy po kolei: ciemny → jasny → szkło → ciemny. Szkło = ciemny + klasy glass g-neon, zapisane pod osobnym kluczem.
-  const curTheme = () => document.documentElement.classList.contains('glass') ? 'glass' : document.documentElement.classList.contains('light') ? 'light' : 'dark';
-  const themeIcon = t => ({ dark: '☀', light: '✦', glass: '☾' })[t];
+  const curTheme = () => document.documentElement.classList.contains('vintage') ? 'vintage' : document.documentElement.classList.contains('glass') ? 'glass' : document.documentElement.classList.contains('light') ? 'light' : 'dark';
+  const themeIcon = t => ({ dark: '☀', light: '✦', glass: '◎', vintage: '☾' })[t];
   const setTheme = (t, save) => {
-    document.documentElement.className = t === 'glass' ? 'dark glass g-neon' : t;
-    if (save) { try { localStorage.setItem('busola_theme', t === 'light' ? 'light' : 'dark'); localStorage.setItem('nawigator_skin', t === 'glass' ? 'glass' : ''); } catch (er) { /* tylko w pamięci strony */ } }
+    document.documentElement.className = t === 'glass' ? 'dark glass g-neon' : t === 'vintage' ? 'dark vintage' : t;
+    if (save) { try { localStorage.setItem('busola_theme', t === 'light' ? 'light' : 'dark'); localStorage.setItem('nawigator_skin', t === 'glass' || t === 'vintage' ? t : ''); } catch (er) { /* tylko w pamięci strony */ } }
     const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'light' ? '#f2f5f4' : '#020202';
-    $('btnTheme').textContent = themeIcon(t); $('btnTheme').title = 'Motyw: ' + ({ dark: 'ciemny', light: 'jasny', glass: 'szkło' })[t] + ' (stuknij, aby zmienić)'; draw();
+    $('btnTheme').textContent = themeIcon(t); $('btnTheme').title = 'Motyw: ' + ({ dark: 'ciemny', light: 'jasny', glass: 'szkło', vintage: 'vintage' })[t] + ' (stuknij, aby zmienić)'; draw();
   };
   window.S = S;   // stan Nawigatora dla modułu Mapa zleceń (tylko odczyt)
   $('btnTheme').textContent = themeIcon(curTheme());
-  $('btnTheme').onclick = () => setTheme(({ dark: 'light', light: 'glass', glass: 'dark' })[curTheme()], true);
+  $('btnTheme').onclick = () => setTheme(({ dark: 'light', light: 'glass', glass: 'vintage', vintage: 'dark' })[curTheme()], true);
   $('btnDemo').onclick = async () => {
     S.scanning = false; S.cache = {}; S.trends = {}; S.scores = {}; S.sobs = {};
     if (!S.demo) useDemoCoins(); else await loadCoins();
