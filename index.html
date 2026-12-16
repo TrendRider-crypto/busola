@@ -1828,11 +1828,13 @@ function rowHtml(d) {
     </button>${open ? `<div class="panel">${detailInner(d)}</div>` : ''}</div>`;
 }
 function condHtml(ok, text) { return `<div class="cond"><span class="ck ${ok === true ? 'ok' : ok === false ? 'no' : 'na'}">${svgI(ok === true ? ICO.check : ok === false ? ICO.x : ICO.dash, 12, 3)}</span><span>${text}</span></div>`; }
-const zoneRow = x => `<div class="zone"><span class="zdot ${x.dir < 0 ? 'sup' : 'dem'}"></span><div class="zmain"><div class="ztype">${x.kind} ${x.tf} <small>${x.dir < 0 ? 'podaż' : 'popyt'}</small>${x.tested ? '<span class="tested">testowana</span>' : ''}</div><div class="zrange">${fmtPrice(x.bottom)} – ${fmtPrice(x.top)}</div>${x.touches ? `<div class="zmeta">${x.touches} ${plTouch(x.touches)} · ostatnie ${agoTxt(x.lastTouch, Date.now())}</div>` : ''}</div><div class="zdist ${x.dir < 0 ? 'down' : 'up'}">${x.dist === 0 ? 'w strefie' : fmtPct(x.dist)}</div></div>`;
+// strefa przebita ceną na żywo, ale bez zamknięcia świecy za nią: zostaje, oznaczona "przebita" (wygaśnie dopiero po zamknięciu)
+const zPierced = (x, px) => px > 0 && (x.dir < 0 ? px > x.top : px < x.bottom);
+const zoneRow = (x, px) => `<div class="zone"><span class="zdot ${x.dir < 0 ? 'sup' : 'dem'}"></span><div class="zmain"><div class="ztype">${x.kind} ${x.tf} <small>${x.dir < 0 ? 'podaż' : 'popyt'}</small>${zPierced(x, px) ? `<span class="tested">przebita, czeka na zamknięcie ${x.tf}</span>` : x.tested ? '<span class="tested">testowana</span>' : ''}</div><div class="zrange">${fmtPrice(x.bottom)} – ${fmtPrice(x.top)}</div>${x.touches ? `<div class="zmeta">${x.touches} ${plTouch(x.touches)} · ostatnie ${agoTxt(x.lastTouch, Date.now())}</div>` : ''}</div><div class="zdist ${x.dir < 0 ? 'down' : 'up'}">${x.dist === 0 ? 'w strefie' : fmtPct(x.dist)}</div></div>`;
 function zonesHtml(d) {
   const z = d.zn; if (!z) return '';
   const none = '<div class="zone zempty">brak niewypełnionych stref</div>';
-  let h = `<div class="lab">Strefy · OB i FVG na 1H i 4H</div><div class="zones"><div class="zside">Nad ceną</div>${z.above.length ? z.above.slice().reverse().map(zoneRow).join('') : none}<div class="znow"><span>Cena</span><span>${fmtPrice(d.last)}</span></div>${z.inside.map(zoneRow).join('')}<div class="zside">Pod ceną</div>${z.below.length ? z.below.map(zoneRow).join('') : none}</div>`;
+  let h = `<div class="lab">Strefy · OB i FVG na 1H i 4H</div><div class="zones"><div class="zside">Nad ceną</div>${z.above.length ? z.above.slice().reverse().map(x => zoneRow(x, d.last)).join('') : none}<div class="znow"><span>Cena</span><span>${fmtPrice(d.last)}</span></div>${z.inside.map(x => zoneRow(x, d.last)).join('')}<div class="zside">Pod ceną</div>${z.below.length ? z.below.map(x => zoneRow(x, d.last)).join('') : none}</div>`;
   for (const r of (d.rx || [])) {
     const role = r.zoneDir > 0 ? 'popytu' : 'podaży', way = r.evDir > 0 ? 'w górę' : 'w dół';
     h += `<div class="react ${r.ok ? 'ok' : 'warn'}"><span class="ic">${r.ok ? '✓' : '!'}</span><div><b>Odbicie od OB ${r.tf} ${role}, ${r.kind} ${way} na ${r.ctf}</b><span class="t">${r.ok ? 'Potwierdza kierunek ' + dirTxt(d) + '.' : 'Trend może się zmieniać. ' + dirTxt(d) + ' jest mniej pewny.'}</span></div></div>`;
@@ -1874,14 +1876,14 @@ function lqHtml(d) {
   for (const w of d.sw1d || []) { const g = G.find(x => x.side === w.side && x.ago === w.ago && x.kind === w.kind); g ? g.items.push(w) : G.push({ side: w.side, ago: w.ago, kind: w.kind, forming: w.forming, items: [w] }); }
   let swh = '';
   for (const g of G.slice(0, 4)) {
-    const low = g.side === 'L', it = g.items.slice().sort((x, y) => (low ? y.level - x.level : x.level - y.level)), top = it[0], n = it.length, sw = g.kind === 'sweep';
+    const low = g.side === 'L', it = g.items.slice().sort((x, y) => (low ? x.level - y.level : y.level - x.level)), top = it[0], n = it.length, sw = g.kind === 'sweep';
     const when = g.ago === 0 ? (g.forming ? 'dziś (świeca 1D trwa)' : 'na ostatniej zamkniętej świecy') : g.ago === 1 ? 'wczoraj' : g.ago + ' dni temu';
     const lv = low ? 'dołek' : 'szczyt';
-    const title = (sw ? 'Sweep 1D' : 'Przebicie 1D') + ': ' + (n === 1 ? lv + ' ' + fmtPrice(top.level) : 'zdjęto ' + n + ' ' + (low ? 'dołki' : 'szczyty') + ', skrajny ' + fmtPrice(top.level));
+    const title = (sw ? 'Sweep 1D' : g.forming ? 'Przebicie 1D (świeca trwa)' : 'Przebicie 1D') + ': ' + (n === 1 ? lv + ' ' + fmtPrice(top.level) : 'zdjęto ' + n + ' ' + (low ? 'dołki' : 'szczyty') + ', skrajny ' + fmtPrice(top.level));
     const lvls = n === 1 ? 'Poziom z ' + dm(top.since) + ' (' + (low ? 'stopy longów' : 'stopy shortów') + ')' : 'Poziomy: ' + it.map(x => fmtPrice(x.level) + ' (' + dm(x.since) + ')').join(', ') + ' (' + (low ? 'stopy longów' : 'stopy shortów') + ')';
     const sinceMore = Math.abs(top.sinceX / top.wickX - 1) > 0.001 ? ' Od tego czasu ' + (low ? 'najniżej ' : 'najwyżej ') + fmtPrice(top.sinceX) + '.' : '';
     const wick = (sw ? 'Knot świecy sięgnął ' : 'Świeca sięgnęła ') + fmtPrice(top.wickX) + ' (' + fmtPct(top.wick).replace('+', '') + ' ' + (low ? 'pod' : 'nad') + ' poziomem ' + fmtPrice(top.level) + ').' + sinceMore;
-    const tail = sw ? (g.forming ? ' Cena jest z powrotem ' + (low ? 'nad' : 'pod') + ' poziomem; zamknięcie dnia (00:00 UTC) potwierdzi albo nie.' : ' Świeca zamknęła się z powrotem ' + (low ? 'nad' : 'pod') + ' poziomem.') : ' Zamknięcie za poziomem: to przebicie, nie sweep z powrotem.';
+    const tail = sw ? (g.forming ? ' Cena jest z powrotem ' + (low ? 'nad' : 'pod') + ' poziomem; zamknięcie dnia (00:00 UTC) potwierdzi albo nie.' : ' Świeca zamknęła się z powrotem ' + (low ? 'nad' : 'pod') + ' poziomem.') : (g.forming ? ' Cena jest teraz ' + (low ? 'pod' : 'nad') + ' poziomem. Jeśli świeca zamknie się za nim (00:00 UTC), będzie to przebicie, a nie sweep z powrotem.' : ' Świeca zamknęła się za poziomem: to przebicie, nie sweep z powrotem.');
     swh += `<div class="react ${sw ? 'pb' : ''}"><span class="ic">${sw ? '⚡' : '↯'}</span><div><b>${title}</b><span class="t">${lvls} zdjęt${n === 1 ? 'y' : 'e'} ${when}. ${wick}${tail}</span></div></div>`;
   }
   if (swh) swh = '<div class="lab">Zbieranie płynności 1D · ostatnie 3 świece</div>' + swh + '<div class="note">Opis, nie sygnał. Nasze testy sweep i reclaim na 1H, 4H i 1D (21.11.2026) nie wykazały przewagi nad losowym wejściem: na 1D wynik był lepszy od losowego w obu wariantach, ale przedział 99% obejmował zero.</div>';
@@ -2076,7 +2078,7 @@ function mapZoneList(d, price) {
   const z = d.zn; if (!z) return '<div class="mp-t">Brak danych o strefach dla tego coina.</div>';
   const all = z.above.concat(z.inside, z.below).map(q => ({ ...q, dd: price > 0 ? (q.bottom > price ? (q.bottom / price - 1) * 100 : q.top < price ? (q.top / price - 1) * 100 : 0) : q.dist })).sort((a, b) => b.top - a.top);
   if (!all.length) return '<div class="mp-t">Brak niewypełnionych stref OB i FVG na 1H i 4H.</div>';
-  return all.map(q => `<div class="nv-z"><span class="nv-zd ${q.dir > 0 ? 'u' : 'd'}${q.kind === 'FVG' ? ' f' : ''}"></span><b>${q.kind} ${q.tf}</b><small>${q.dir > 0 ? 'popyt' : 'podaż'}${q.tested ? ' · test.' : ''}</small><span class="nvm nv-zr">${fmtPrice(q.bottom)}–${fmtPrice(q.top)}</span><span class="nvm nv-zp ${q.dd > 0 ? 'up' : q.dd < 0 ? 'down' : ''}">${q.dd === 0 ? 'w strefie' : fmtPct(q.dd)}</span></div>`).join('');
+  return all.map(q => `<div class="nv-z"><span class="nv-zd ${q.dir > 0 ? 'u' : 'd'}${q.kind === 'FVG' ? ' f' : ''}"></span><b>${q.kind} ${q.tf}</b><small>${q.dir > 0 ? 'popyt' : 'podaż'}${zPierced(q, price) ? ' · przebita, czeka na zamknięcie' : q.tested ? ' · test.' : ''}</small><span class="nvm nv-zr">${fmtPrice(q.bottom)}–${fmtPrice(q.top)}</span><span class="nvm nv-zp ${q.dd > 0 ? 'up' : q.dd < 0 ? 'down' : ''}">${q.dd === 0 ? 'w strefie' : fmtPct(q.dd)}</span></div>`).join('');
 }
 function mapFundNear(x) {
   const px = S.mapLast[x.sym] || (x.d && x.d.last), f = mapFundOf(x.sym), nz = mapNearZones(x.d, px);
