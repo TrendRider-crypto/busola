@@ -2349,14 +2349,16 @@ if (typeof document !== 'undefined') (() => {
           const x0 = X(idxOfTime(z.t0)), x1 = z.t1 ? X(idxOfTime(z.t1)) : cw;
           if (x1 < 0 || x0 > cw) return;
           const yT = Y(z.top), yB = Y(z.bottom), h = Math.max(1, yB - yT), col = z.dir === 1 ? '38,194,129' : '239,83,80';
-          ctx.fillStyle = `rgba(${col},${z.kind === 'OB' ? 0.17 : 0.09})`; ctx.fillRect(x0, yT, x1 - x0, h);
-          ctx.strokeStyle = `rgba(${col},0.5)`; ctx.lineWidth = 1; ctx.setLineDash(z.kind === 'OB' ? [] : [3, 3]);
-          ctx.strokeRect(x0 + 0.5, yT + 0.5, x1 - x0, h); ctx.setLineDash([]);
-          // etykieta na środku widocznej części strefy (poziomo i pionowo)
+          // wygląd stref (18.12): zaokrąglona ramka; OB wypełniony, FVG kreskowany ukośnie; etykieta przy prawej krawędzi
+          const rw = x1 - x0, rr = Math.min(6, h / 2, rw / 2), rpath = () => { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x0 + 0.5, yT + 0.5, rw, h, rr); else ctx.rect(x0 + 0.5, yT + 0.5, rw, h); };
+          if (z.kind === 'OB') { ctx.fillStyle = `rgba(${col},0.16)`; rpath(); ctx.fill(); }
+          else { ctx.save(); rpath(); ctx.clip(); ctx.fillStyle = `rgba(${col},0.04)`; ctx.fillRect(x0, yT, rw, h); ctx.strokeStyle = `rgba(${col},0.42)`; ctx.lineWidth = 1; ctx.beginPath(); const st0 = Math.floor(x0 / 9) * 9; for (let xx = st0 - h; xx < x1 + h; xx += 9) { ctx.moveTo(xx, yB); ctx.lineTo(xx + h, yT); } ctx.stroke(); ctx.restore(); }
+          ctx.strokeStyle = `rgba(${col},0.55)`; ctx.lineWidth = 1; ctx.setLineDash([]); rpath(); ctx.stroke();
           const vx0 = Math.max(x0, 0), vx1 = Math.min(x1, cw), vy0 = Math.max(yT, 0), vy1 = Math.min(yB, ch);
-          if (vx1 - vx0 < 24 || vy1 < 0 || vy0 > ch) return;
-          ctx.font = 'bold 10px system-ui,sans-serif'; ctx.fillStyle = `rgba(${col},1)`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText(`${z.kind} ${TFL[z.tf] || ''}`, (vx0 + vx1) / 2, (vy0 + vy1) / 2);
+          if (vx1 - vx0 < 40 || vy1 < 0 || vy0 > ch) return;
+          const lab = `${z.kind} ${TFL[z.tf] || ''}` + (z.kind === 'OB' ? (z.dir === 1 ? ' popyt' : ' podaż') : '');
+          ctx.font = '600 11px system-ui,sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+          ctx.fillStyle = `rgba(${col},1)`; ctx.fillText(lab, vx1 - 10, (vy0 + vy1) / 2);
         });
       }
       // linie zdarzeń (poziom złamany)
