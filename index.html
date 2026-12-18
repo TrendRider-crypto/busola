@@ -658,7 +658,7 @@ html:not(.skin-fold):not(.skin-nav).dark .mtile.sent { --fg: #eef2ff; --muted: #
 html:not(.skin-fold):not(.skin-nav).light .mtile.sent { --fg: #0f1a3a; --muted: #5b6787; --gold: #2747c7; }
 html:not(.skin-fold):not(.skin-nav) .tcard.sel { box-shadow: 0 0 0 2px #8fb4ff, var(--hero-glow); }
 /* nawigacja: pastylka ze szkła, aktywny przycisk jako biała / granatowa kropka */
-html:not(.skin-fold):not(.skin-nav) .nav { border: 1px solid var(--glass-line); box-shadow: 0 14px 30px -12px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.14); }
+html:not(.skin-fold):not(.skin-nav) .nav { border-radius: 999px; border: 1px solid var(--glass-line); box-shadow: 0 14px 30px -12px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.14); }
 html:not(.skin-fold):not(.skin-nav) .dar { display: none; }
 html:not(.skin-fold):not(.skin-nav) .t1 .dir { color: #ffffff; } html:not(.skin-fold):not(.skin-nav) .t1 .dar { display: inline; margin-right: 4px; font-size: 11px; }
 html:not(.skin-fold):not(.skin-nav) .t1 .dir.up .dar { color: #86efac; } html:not(.skin-fold):not(.skin-nav) .t1 .dir.down .dar { color: #fda4af; }
@@ -666,9 +666,6 @@ html:not(.skin-fold):not(.skin-nav) .t1, html:not(.skin-fold):not(.skin-nav) .mt
 .nbl { display: none; }
 html:not(.skin-fold):not(.skin-nav) .mood.one { grid-template-columns: 1fr; }
 html:not(.skin-fold):not(.skin-nav) .app { padding-bottom: calc(130px + env(safe-area-inset-bottom, 0px)); }
-html:not(.skin-fold):not(.skin-nav) .nav { width: min(calc(100% - 32px), 380px); height: 60px; padding: 0 6px; border-radius: 22px; }
-html:not(.skin-fold):not(.skin-nav) .nb { flex: 1; width: auto; height: 50px; border-radius: 16px; flex-direction: column; gap: 3px; }
-html:not(.skin-fold):not(.skin-nav) .nbl { display: block; font-size: 10px; font-weight: 600; letter-spacing: .01em; line-height: 1; }
 html:not(.skin-fold):not(.skin-nav) .nb.on { background: var(--nb-on); color: var(--nb-on-fg); box-shadow: 0 0 16px rgba(96,165,250,.55); }
 /* przyciski: pastylki */
 html:not(.skin-fold):not(.skin-nav) #btnScan { box-shadow: 0 0 18px rgba(59,130,246,.45); }
