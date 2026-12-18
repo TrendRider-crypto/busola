@@ -670,6 +670,15 @@ html:not(.skin-fold):not(.skin-nav) .nb.on { background: var(--nb-on); color: va
 /* przyciski: pastylki */
 html:not(.skin-fold):not(.skin-nav) #btnScan { box-shadow: 0 0 18px rgba(59,130,246,.45); }
 html:not(.skin-fold):not(.skin-nav) .segb.on, html:not(.skin-fold):not(.skin-nav) .jsb.on { box-shadow: 0 6px 16px -6px rgba(59,130,246,.6); }
+
+/* 18.12: biała środkowa karta TOP 3 (ciemny), wyróżniony Pullback, karty zbierania płynności */
+html:not(.skin-fold):not(.skin-nav).dark .t2 { --t2-bg:#ffffff; --t2-fg:#0b1636; --t2-muted:#5b6787; --t2-up:#0f9d6b; --t2-dn:#d64545; --t2-s2:rgba(11,22,54,.06); }
+html:not(.skin-fold):not(.skin-nav).dark .t2 .p-trig, html:not(.skin-fold):not(.skin-nav).dark .t2 .chip.trg { background:#2563eb; color:#ffffff; }
+html:not(.skin-fold):not(.skin-nav).dark .react.pbk { background:#ffffff; } html:not(.skin-fold):not(.skin-nav).dark .react.pbk b { color:#0b1636; } html:not(.skin-fold):not(.skin-nav).dark .react.pbk .t { color:#4b5677; } html:not(.skin-fold):not(.skin-nav).dark .react.pbk .ic { background:#2563eb; color:#fff; }
+html:not(.skin-fold):not(.skin-nav).light .react.pbk { background:#1e2a6b; } html:not(.skin-fold):not(.skin-nav).light .react.pbk b { color:#fff; } html:not(.skin-fold):not(.skin-nav).light .react.pbk .t { color:#c3cbe6; } html:not(.skin-fold):not(.skin-nav).light .react.pbk .ic { background:#fff; color:#1e2a6b; }
+html:not(.skin-fold):not(.skin-nav) .lqg .react { padding:12px 14px; border-radius:18px; }
+html:not(.skin-fold):not(.skin-nav).dark .lqg .react { background:#dfe3ec; } html:not(.skin-fold):not(.skin-nav).dark .lqg .react b, html:not(.skin-fold):not(.skin-nav).dark .lqg .react .ic { color:#0b1636; } html:not(.skin-fold):not(.skin-nav).dark .lqg .react .t { color:#4b5677; } html:not(.skin-fold):not(.skin-nav).dark .lqg .react.pb .ic { background:#0b1636; color:#fff; }
+html:not(.skin-fold):not(.skin-nav).light .lqg .react { background:linear-gradient(145deg,#3d6bf0,#2546b8); } html:not(.skin-fold):not(.skin-nav).light .lqg .react b, html:not(.skin-fold):not(.skin-nav).light .lqg .react .ic { color:#fff; } html:not(.skin-fold):not(.skin-nav).light .lqg .react .t { color:#dbe4ff; } html:not(.skin-fold):not(.skin-nav).light .lqg .react.pb .ic { background:#fff; color:#2546b8; }
 </style>
 </head>
 <body>
@@ -1708,6 +1717,8 @@ async function loadCoins() {
 
 // ---------- obliczenia na coinie ----------
 function seriesOf(c, n) { const s = c.slice(-n).map(x => x.close); return s; }
+// linia na kartach: droga ceny w każdej świecy 1H (otwarcie, knot, drugi knot, zamknięcie), żeby była poszarpana jak prawdziwy wykres; tylko wygląd
+function sparkPath(c, n) { const o = []; for (const x of c.slice(-n)) { const up = x.close >= x.open; o.push(x.open, up ? x.low : x.high, up ? x.high : x.low, x.close); } return o; }
 function chartData(d) {
   // wykres 24h: z 15M (96 świec) gdy są, inaczej z 1H (24 świece); markery na najniższym i najwyższym zamknięciu serii
   const c = d.c15 && d.c15.length >= 96 ? d.c15.slice(-96) : d.c1h ? d.c1h.slice(-24) : null;
@@ -1731,7 +1742,7 @@ function finalize(d) {
 
 async function stage1(c, now) {
   const [kd, k4, k1] = await Promise.all([klines(c.sym, '1d', 400), klines(c.sym, '4h', 300), klines(c.sym, '1h', 300)]);
-  const d = { sym: c.sym, last: c.last, chg24: c.chg, vol: c.vol, hi24: c.hi, lo24: c.lo, cd: kd, c1h: k1, c4h: k4, rx: [], t: { d1: trendOf(closedOnly(kd, now)), h4: trendOf(closedOnly(k4, now)), h1: trendOf(closedOnly(k1, now)), m15: 0 }, spark: seriesOf(k1, 24).concat([c.last]) };
+  const d = { sym: c.sym, last: c.last, chg24: c.chg, vol: c.vol, hi24: c.hi, lo24: c.lo, cd: kd, c1h: k1, c4h: k4, rx: [], t: { d1: trendOf(closedOnly(kd, now)), h4: trendOf(closedOnly(k4, now)), h1: trendOf(closedOnly(k1, now)), m15: 0 }, spark: sparkPath(k1, 24).concat([c.last]) };
   d.pending = d.t.d1 !== 0 && d.t.d1 === d.t.h4 && d.t.d1 === d.t.h1;
   applyChanges(d, now); d.status = 'NO TRADE'; d.dir = 0; d.aligned = false; d.conds = [];
   try { d.zn = zonesOf(k1, k4, c.last, now); } catch (e) { d.zn = null; }
@@ -1940,7 +1951,7 @@ function lqHtml(d) {
     const tail = sw ? (g.forming ? ' Cena jest z powrotem ' + (low ? 'nad' : 'pod') + ' poziomem; zamknięcie dnia (00:00 UTC) potwierdzi albo nie.' : ' Świeca zamknęła się z powrotem ' + (low ? 'nad' : 'pod') + ' poziomem.') : (g.forming ? ' Cena jest teraz ' + (low ? 'pod' : 'nad') + ' poziomem. Jeśli świeca zamknie się za nim (00:00 UTC), będzie to przebicie, a nie sweep z powrotem.' : ' Świeca zamknęła się za poziomem: to przebicie, nie sweep z powrotem.');
     swh += `<div class="react ${sw ? 'pb' : ''}"><span class="ic">${sw ? '⚡' : '↯'}</span><div><b>${title}</b><span class="t">${lvls} zdjęt${n === 1 ? 'y' : 'e'} ${when}. ${wick}${tail}</span></div></div>`;
   }
-  if (swh) swh = '<div class="lab">Zbieranie płynności 1D · ostatnie 3 świece</div>' + swh + '<div class="note">Opis, nie sygnał. Nasze testy sweep i reclaim na 1H, 4H i 1D (21.11.2026) nie wykazały przewagi nad losowym wejściem: na 1D wynik był lepszy od losowego w obu wariantach, ale przedział 99% obejmował zero.</div>';
+  if (swh) swh = '<div class="lab">Zbieranie płynności 1D · ostatnie 3 świece</div><div class="lqg">' + swh + '</div><div class="note">Opis, nie sygnał. Nasze testy sweep i reclaim na 1H, 4H i 1D (21.11.2026) nie wykazały przewagi nad losowym wejściem: na 1D wynik był lepszy od losowego w obu wariantach, ale przedział 99% obejmował zero.</div>';
   let h = swh + '<div class="lab">Płynność · szacunek ze struktury</div><div class="zones">', msgs = '';
   for (const tf of ['1D', '1H', '4H']) {
     const x = L[tf]; if (!x) continue;
@@ -1984,7 +1995,7 @@ function detailInner(d) {
   const pb = pullbackOf(d);
   if (pb) {
     const zt = pb.zone ? ` Cena stoi w strefie ${pb.zone.kind} ${pb.zone.tf} ${pb.zone.dir > 0 ? 'popytu' : 'podaży'}, czyli cofnięcie dotarło do strefy.` : '';
-    h += `<div class="react pb"><span class="ic">↩</span><div><b>Pullback ${pb.tf}: cofnięcie w trendzie ${dirTxt(d)}</b><span class="t">Kierunek ze struktury zostaje, a ostatnio cena idzie przeciw niemu.${zt} Status zostaje ${d.status}.</span></div></div>`;
+    h += `<div class="react pb pbk"><span class="ic">↩</span><div><b>Pullback ${pb.tf}: cofnięcie w trendzie ${dirTxt(d)}</b><span class="t">Kierunek ze struktury zostaje, a ostatnio cena idzie przeciw niemu.${zt} Status zostaje ${d.status}.</span></div></div>`;
   }
   h += zonesHtml(d);
   h += lqHtml(d);
