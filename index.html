@@ -1197,8 +1197,8 @@ function jrBoot(vals, days, B = 1000, seed = 7, alpha = 0.025) {
   means.sort((a, b) => a - b); return [means[Math.floor(alpha * B)], means[Math.floor((1 - alpha) * B) - 1]];
 }
 const JR_GROUPS = [
-  { k: 'trigger', lab: 'TRIGGER', f: e => e.status === 'TRIGGER' },
-  { k: 'wait', lab: 'WAIT (zgodne 4/4)', sub: 'grupa porównawcza', f: e => e.status === 'WAIT' },
+  { k: 'trigger', lab: 'ZGODNE + OI', f: e => e.status === 'TRIGGER' },
+  { k: 'wait', lab: 'ZGODNE (4/4 bez OI)', sub: 'grupa porównawcza', f: e => e.status === 'WAIT' },
   { k: 'ob', lab: 'OB ✓', f: e => e.ob === 'ok' },
   { k: 'choch', lab: 'CHoCH ⚠', f: e => e.ob === 'warn' },
   { k: 'pb', lab: 'Pullback', f: e => !!e.pb },
@@ -1855,7 +1855,9 @@ function sparkSvg(v, w, h, cl, sw) {
   const lo = Math.min(...v), hi = Math.max(...v), sp = (hi - lo) || 1, p = 3;
   return `<svg class="${cl}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="${v.map((x, i) => (i / (v.length - 1) * w).toFixed(1) + ',' + (h - p - (x - lo) / sp * (h - 2 * p)).toFixed(1)).join(' ')}"/></svg>`;
 }
-const pillHtml = (d, small) => d.pending ? `<span class="pill ${small ? 's ' : ''}p-no">…</span>` : `<span class="pill ${small ? 's ' : ''}${d.status === 'TRIGGER' ? 'p-trig' : d.status === 'WAIT' ? 'p-wait' : 'p-no'}">${d.status}</span>`;
+// nazwy na ekranie (19.12.2026): wewnętrzne statusy TRIGGER/WAIT/NO TRADE bez zmian, żeby Dziennik i eksport zostały spójne
+const STL = { 'TRIGGER': 'ZGODNE + OI', 'WAIT': 'ZGODNE', 'NO TRADE': 'ROZBIEŻNE' }, stl = s => STL[s] || s;
+const pillHtml = (d, small) => d.pending ? `<span class="pill ${small ? 's ' : ''}p-no">…</span>` : `<span class="pill ${small ? 's ' : ''}${d.status === 'TRIGGER' ? 'p-trig' : d.status === 'WAIT' ? 'p-wait' : 'p-no'}">${stl(d.status)}</span>`;
 const dirTxt = d => d.dir > 0 ? 'LONG' : d.dir < 0 ? 'SHORT' : '';
 const sw1dFresh = d => (d.sw1d || []).filter(w => w.kind === 'sweep' && w.ago <= 2);
 const swChip = d => { const w = sw1dFresh(d); return w.length ? `<span class="chip pb">Sweep 1D ${w.some(x => x.side === 'L') && w.some(x => x.side === 'H') ? 'dołka i szczytu' : (w[0].side === 'L' ? 'dołka' : 'szczytu')}</span>` : ''; };
@@ -1982,9 +1984,9 @@ function detailInner(d) {
   else if (d.status === 'NO TRADE') {
     const names = ['1D', '4H', '1H', '15M'], vals = [d.t.d1, d.t.h4, d.t.h1, d.t.m15];
     const lacks = d.c15 ? '' : ' (15M jeszcze nie sprawdzano, bo już trzy wyższe interwały się nie zgadzają)';
-    h += `<div class="lab">Dlaczego NO TRADE</div>` + condHtml(false, `Kierunki się nie zgadzają: ${names.map((n, i) => `${n} ${arrow(vals[i])}`).join(' · ')}${(vals[0] !== vals[1] || vals[0] !== vals[2]) ? lacks : ''}`);
+    h += `<div class="lab">Dlaczego ROZBIEŻNE</div>` + condHtml(false, `Kierunki się nie zgadzają: ${names.map((n, i) => `${n} ${arrow(vals[i])}`).join(' · ')}${(vals[0] !== vals[1] || vals[0] !== vals[2]) ? lacks : ''}`);
   } else {
-    h += `<div class="lab">${d.status === 'TRIGGER' ? 'Spełnione warunki' : 'Dlaczego WAIT, a nie TRIGGER'}</div>` + condHtml(true, `Cztery interwały zgodne: ${dirTxt(d)}`);
+    h += `<div class="lab">${d.status === 'TRIGGER' ? 'Spełnione warunki' : 'Dlaczego ZGODNE, a nie ZGODNE + OI'}</div>` + condHtml(true, `Cztery interwały zgodne: ${dirTxt(d)}`);
     for (const c of d.conds) {
       if (c.na) h += condHtml(null, `Brak danych OI ${c.label}${d.oiFail ? ' (giełda nie odpowiedziała)' : ''}`);
       else if (c.ok) h += condHtml(true, `OI ${c.label} rośnie razem z ceną (OI ${fmtPct(c.oi)}, cena ${fmtPct(c.p)})`);
@@ -1995,7 +1997,7 @@ function detailInner(d) {
   const pb = pullbackOf(d);
   if (pb) {
     const zt = pb.zone ? ` Cena stoi w strefie ${pb.zone.kind} ${pb.zone.tf} ${pb.zone.dir > 0 ? 'popytu' : 'podaży'}, czyli cofnięcie dotarło do strefy.` : '';
-    h += `<div class="react pb pbk"><span class="ic">↩</span><div><b>Pullback ${pb.tf}: cofnięcie w trendzie ${dirTxt(d)}</b><span class="t">Kierunek ze struktury zostaje, a ostatnio cena idzie przeciw niemu.${zt} Status zostaje ${d.status}.</span></div></div>`;
+    h += `<div class="react pb pbk"><span class="ic">↩</span><div><b>Pullback ${pb.tf}: cofnięcie w trendzie ${dirTxt(d)}</b><span class="t">Kierunek ze struktury zostaje, a ostatnio cena idzie przeciw niemu.${zt} Status zostaje ${stl(d.status)}.</span></div></div>`;
   }
   h += zonesHtml(d);
   h += lqHtml(d);
@@ -2018,13 +2020,13 @@ function journalHtml() {
   let h = `<header class="hdr"><div class="brand"><button class="ibtn" id="btnBack" aria-label="Wróć">${svgI(ICO.back, 20, 2.2)}</button><span>Dziennik</span></div><div class="hbtns"><button class="ibtn" id="btnCsv" aria-label="Eksport do CSV"${all.length ? '' : ' disabled'}>${svgI(ICO.dl, 20, 1.8)}</button></div></header>`;
   h += `<div class="meta"><span id="metaTxt">Zapisano ${all.length} ${all.length === 1 ? 'sygnał' : 'sygnałów'} · ${days} ${days === 1 ? 'dzień' : 'dni'} · rozliczone ${settled}</span></div>`;
   if (S.jrNoStore) h += `<div class="banner"><span>Ta przeglądarka nie pozwala zapisywać danych. Dziennik zniknie po zamknięciu karty. Eksportuj CSV albo otwórz Busolę w zwykłej karcie.</span></div>`;
-  if (!all.length) return h + bkHtml() + labBtn() + `<div class="empty">Dziennik jest pusty. Wpis powstaje przy każdym skanie, gdy któryś coin ma zgodne cztery interwały (TRIGGER albo WAIT). Wyniki pojawią się po 1, 4 i 24 godzinach od zapisu.</div>`;
+  if (!all.length) return h + bkHtml() + labBtn() + `<div class="empty">Dziennik jest pusty. Wpis powstaje przy każdym skanie, gdy któryś coin ma zgodne cztery interwały (ZGODNE + OI albo ZGODNE). Wyniki pojawią się po 1, 4 i 24 godzinach od zapisu.</div>`;
   h += `<div class="jcard"><div class="jlab">Werdykt</div>`;
   if (v.state === 'wait') {
     const bar = (lab, a, b) => `<div class="jpg"><div class="jrow"><span>${lab}</span><b>${a} / ${b}</b></div><div class="jbar"><i style="width:${Math.min(100, Math.round(a / b * 100))}%"></i></div></div>`;
-    h += `<div class="jbig">Za mało danych</div><div class="jsub">Wnioski pokażę dopiero po ${JR_NMIN} sygnałach TRIGGER z co najmniej ${JR_DMIN} różnych dni, rozliczonych po 4 godzinach. Wcześniej średnie wyglądają przekonująco przypadkiem.</div>${bar('Sygnały TRIGGER', v.n, JR_NMIN)}${bar('Dni', v.days, JR_DMIN)}`;
+    h += `<div class="jbig">Za mało danych</div><div class="jsub">Wnioski pokażę dopiero po ${JR_NMIN} sygnałach ZGODNE + OI z co najmniej ${JR_DMIN} różnych dni, rozliczonych po 4 godzinach. Wcześniej średnie wyglądają przekonująco przypadkiem.</div>${bar('Sygnały TRIGGER', v.n, JR_NMIN)}${bar('Dni', v.days, JR_DMIN)}`;
   } else {
-    h += `<div class="jbig">${v.state === 'ok' ? 'Spełnia kryteria' : 'Nie spełnia kryteriów'}</div><div class="jsub">Grupa TRIGGER po 4 godzinach, ${v.n} sygnałów z ${v.days} dni.</div>${v.crit.map(c => `<div class="jcrit"><span class="jic ${c.ok ? 'ok' : 'no'}">${c.ok ? '✓' : '✕'}</span><span>${c.txt} <b>(${jrF(c.v)}%)</b></span></div>`).join('')}<div class="jsub">${v.state === 'ok' ? 'To jedna próbka. Sprawdź jeszcze na nowych danych, zanim uznasz to za przewagę.' : 'Na tej próbce przewagi nie widać.'}</div>`;
+    h += `<div class="jbig">${v.state === 'ok' ? 'Spełnia kryteria' : 'Nie spełnia kryteriów'}</div><div class="jsub">Grupa ZGODNE + OI po 4 godzinach, ${v.n} sygnałów z ${v.days} dni.</div>${v.crit.map(c => `<div class="jcrit"><span class="jic ${c.ok ? 'ok' : 'no'}">${c.ok ? '✓' : '✕'}</span><span>${c.txt} <b>(${jrF(c.v)}%)</b></span></div>`).join('')}<div class="jsub">${v.state === 'ok' ? 'To jedna próbka. Sprawdź jeszcze na nowych danych, zanim uznasz to za przewagę.' : 'Na tej próbce przewagi nie widać.'}</div>`;
   }
   h += `</div><div class="jseg" role="group" aria-label="Okres wyniku">${Object.keys(JR_H).map(k => `<button class="jsb${hk === k ? ' on' : ''}" data-jh="${k}">${hl[k]}</button>`).join('')}</div>`;
   h += `<div class="jh2">Średni wynik po kosztach (${JR_COST.toFixed(1).replace('.', ',')}%)</div><div class="jtbl"><div class="jth"><span>Grupa</span><span class="r">n</span><span class="r">Wynik</span><span class="r">Przedział</span></div>`;
@@ -2040,7 +2042,7 @@ function journalHtml() {
   for (const e of all.slice().sort((a, b) => b.t - a.t).slice(0, 30)) {
     const r = e.res[hk], due = e.t + JR_H[hk] * 3600e3, left = Math.max(1, Math.ceil((due - now) / 36e5));
     const res = r != null ? `<div class="jres ${r - JR_COST > 0 ? 'up' : 'dn'}">${jrF(r - JR_COST, 1)}%<small>po ${hl[hk]}</small></div>` : `<div class="jres mu">czeka<small>${due > now ? `ok. ${left} godz.` : 'brak danych'}</small></div>`;
-    h += `<div class="jit">${monoHtml(e.sym)}<div class="jm"><div class="js">${esc(base(e.sym))} <span class="${cls(e.dir)}">${e.dir > 0 ? 'LONG' : 'SHORT'}</span><span class="chip ${e.status === 'TRIGGER' ? 'trg' : 'pb'}">${e.status}</span>${e.ob ? `<span class="chip ${e.ob === 'ok' ? 'ok' : 'warn'}">${e.ob === 'ok' ? 'OB ✓' : 'CHoCH ⚠'}</span>` : ''}${e.pb ? `<span class="chip pb">Pullback ${e.pb}</span>` : ''}</div><div class="jd">${jrWhen(e.t)} · ${fmtPrice(e.price)}</div></div>${res}</div>`;
+    h += `<div class="jit">${monoHtml(e.sym)}<div class="jm"><div class="js">${esc(base(e.sym))} <span class="${cls(e.dir)}">${e.dir > 0 ? 'LONG' : 'SHORT'}</span><span class="chip ${e.status === 'TRIGGER' ? 'trg' : 'pb'}">${stl(e.status)}</span>${e.ob ? `<span class="chip ${e.ob === 'ok' ? 'ok' : 'warn'}">${e.ob === 'ok' ? 'OB ✓' : 'CHoCH ⚠'}</span>` : ''}${e.pb ? `<span class="chip pb">Pullback ${e.pb}</span>` : ''}</div><div class="jd">${jrWhen(e.t)} · ${fmtPrice(e.price)}</div></div>${res}</div>`;
   }
   h += `</div><div class="jnote">Wynik liczony od ceny w chwili zapisu, w kierunku sygnału, minus ${JR_COST.toFixed(1).replace('.', ',')}% kosztów. Przedział to bootstrap po dniach. Sygnały zapisują się tylko przy otwartej aplikacji, więc próbka zależy od tego, kiedy zaglądasz. Dane są w tej przeglądarce na tym urządzeniu. To nie jest rada inwestycyjna.</div>`;
   return h;
@@ -2101,7 +2103,7 @@ const MAP_EXP = { lb: 'Cena rośnie i OI rośnie: ruch wspierają nowe pozycje l
 function mapDetail(x) {
   if (!x) return '';
   const d = x.d, up = x.chg >= 0, lab = x.label, canOpen = window.parent && window.parent !== window;
-  const st = d && !d.pending ? (d.status === 'NO TRADE' ? 'Skaner Busoli: kierunki interwałów niezgodne (NO TRADE)' : `Skaner Busoli: ${d.status} ${dirTxt(d)}`) : '';
+  const st = d && !d.pending ? (d.status === 'NO TRADE' ? 'Skaner Busoli: kierunki interwałów niezgodne (ROZBIEŻNE)' : `Skaner Busoli: ${stl(d.status)} ${dirTxt(d)}`) : '';
   return `<div class="mp-card mpd"><div class="mpd-h"><div><div class="mpd-tk">${esc(base(x.sym))}<small>/USDT</small></div><div class="mpd-sec">${esc(mapSector(x.sym))}</div></div><div class="mpd-chg ${up ? 'up' : 'down'}">${arrow(x.chg)} ${fmtPct(Math.abs(x.chg)).replace('+', '')}</div></div>`
     + (lab ? `<div class="mpd-lab"><span class="mp-tag ${lab}">${MAP_LAB[lab]}</span></div><div class="mp-t">${MAP_EXP[lab]}</div>` : '<div class="mp-t">Brak danych OI dla tego coina.</div>')
     + `<div class="mpd-kv"><div><small>Cena</small><b>${fmtPrice(S.mapLast[x.sym] || d.last)}</b></div><div><small>Cena 4 godz.</small><b class="${cls(x.p4)}">${fmtPct(x.p4)}</b></div><div><small>OI 4 godz.</small><b class="${cls(x.oi4)}">${x.oi4 == null ? '–' : fmtPct(x.oi4)}</b></div></div>`
@@ -2158,7 +2160,7 @@ function mapFundNear(x) {
 function mapDetailNav(x) {
   if (!x) return '<div class="nv-pad"><div class="mp-t">Wybierz coina z listy.</div></div>';
   const d = x.d, up = x.chg >= 0, lab = x.label, canOpen = window.parent && window.parent !== window;
-  const st = d && !d.pending ? (d.status === 'NO TRADE' ? 'Skaner Busoli: kierunki interwałów niezgodne (NO TRADE)' : `Skaner Busoli: ${d.status} ${dirTxt(d)}`) : '';
+  const st = d && !d.pending ? (d.status === 'NO TRADE' ? 'Skaner Busoli: kierunki interwałów niezgodne (ROZBIEŻNE)' : `Skaner Busoli: ${stl(d.status)} ${dirTxt(d)}`) : '';
   const bd = (n, v) => `<span class="${v > 0 ? 'u' : v < 0 ? 'd' : ''}">${n} ${v > 0 ? '↑' : v < 0 ? '↓' : '–'}</span>`;
   return `<div class="nv-pad"><div class="nv-dh"><div><div class="mpd-tk">${esc(base(x.sym))}<small> USDT · ${esc(mapSector(x.sym))}</small></div></div>${lab ? `<span class="mp-tag ${lab}">${MAP_LAB[lab]}</span>` : ''}</div>`
     + `<div class="mpd-chg nvm ${up ? 'up' : 'down'}">${arrow(x.chg)} ${fmtPct(Math.abs(x.chg)).replace('+', '')}</div>`
@@ -2431,7 +2433,7 @@ function render() {
     } else h += `<div class="empty">${S.scanning ? 'Sprawdzam kandydatów…' : 'Żaden coin nie ma teraz zgodnych kierunków na 1D, 4H, 1H i 15M' + (S.filter !== 'all' ? ' w tym kierunku.' : '.')}</div>`;
     h += `<div class="sect"><h2>Pozostałe coiny</h2><span>${rest.length}</span></div>`;
     h += rest.length ? `<div class="list">${rest.map(rowHtml).join('')}</div>` : '<div class="empty">Brak coinów do pokazania przy tym filtrze.</div>';
-    h += `<p class="fine">TRIGGER = 1D, 4H, 1H i 15M w tym samym kierunku oraz OI (w kontraktach) rośnie o więcej niż ${OI_MIN}% razem z ceną (LONG) albo przy spadającej cenie (SHORT) na 1H i 4H. WAIT = kierunki zgodne, OI jeszcze nie potwierdza. To filtr, nie prognoza ani sygnał z udowodnioną przewagą. Strefy OB i FVG (1H i 4H, niewypełnione, z knotami, ważne do zamknięcia świecy za strefą) oraz znacznik reakcji (OB ✓ / CHoCH ⚠) to tylko informacja: nie zmieniają statusu i też nie mają udowodnionej przewagi. Sentyment to średni trend struktury (1D, 4H, 1H) wszystkich skanowanych coinów, a Strach i Chciwość to indeks z alternative.me; oba tylko opisują rynek. Płynność to szacunek ze struktury (niezdjęte szczyty i dołki), nie realne zlecenia. Znacznik Pullback oznacza cofnięcie w trendzie (kierunek zgodny, a ostatnia godzina lub 4 godziny idą przeciw) i też jest tylko informacją. Mapa (ikona kafelków u góry) pokazuje ścieżki cen od północy UTC, sektory oraz etykiety cena × OI dla 100 coinów; to tylko opis. Dziennik (ikona wykresu u góry) zapisuje w tej przeglądarce sygnały ze zgodnymi czterema interwałami i rozlicza je po 1, 4 i 24 godzinach; wnioski pokazuje dopiero po spełnieniu progów ustalonych z góry. Kierunek trendu liczony ze struktury szczytów i dołków (pivot ${N_PIV}) na zamkniętych świecach.</p>`;
+    h += `<p class="fine">ZGODNE + OI = 1D, 4H, 1H i 15M w tym samym kierunku oraz OI (w kontraktach) rośnie o więcej niż ${OI_MIN}% razem z ceną (LONG) albo przy spadającej cenie (SHORT) na 1H i 4H. ZGODNE = kierunki zgodne, OI jeszcze nie potwierdza. ROZBIEŻNE = kierunki się nie zgadzają. Nazwy opisują stan rynku, nie są poleceniem kupna ani sprzedaży. To filtr, nie prognoza ani sygnał z udowodnioną przewagą. Strefy OB i FVG (1H i 4H, niewypełnione, z knotami, ważne do zamknięcia świecy za strefą) oraz znacznik reakcji (OB ✓ / CHoCH ⚠) to tylko informacja: nie zmieniają statusu i też nie mają udowodnionej przewagi. Sentyment to średni trend struktury (1D, 4H, 1H) wszystkich skanowanych coinów, a Strach i Chciwość to indeks z alternative.me; oba tylko opisują rynek. Płynność to szacunek ze struktury (niezdjęte szczyty i dołki), nie realne zlecenia. Znacznik Pullback oznacza cofnięcie w trendzie (kierunek zgodny, a ostatnia godzina lub 4 godziny idą przeciw) i też jest tylko informacją. Mapa (ikona kafelków u góry) pokazuje ścieżki cen od północy UTC, sektory oraz etykiety cena × OI dla 100 coinów; to tylko opis. Dziennik (ikona wykresu u góry) zapisuje w tej przeglądarce sygnały ze zgodnymi czterema interwałami i rozlicza je po 1, 4 i 24 godzinach; wnioski pokazuje dopiero po spełnieniu progów ustalonych z góry. Kierunek trendu liczony ze struktury szczytów i dołków (pivot ${N_PIV}) na zamkniętych świecach.</p>`;
   }
   $app.innerHTML = h + navHtml('home');
   const c2 = $app.querySelector('.car'); if (c2) c2.scrollLeft = sl; window.scrollTo(0, sy);
