@@ -1717,8 +1717,8 @@ async function loadCoins() {
 
 // ---------- obliczenia na coinie ----------
 function seriesOf(c, n) { const s = c.slice(-n).map(x => x.close); return s; }
-// linia na kartach: droga ceny w każdej świecy 1H (otwarcie, knot, drugi knot, zamknięcie), żeby była poszarpana jak prawdziwy wykres; tylko wygląd
-function sparkPath(c, n) { const o = []; for (const x of c.slice(-n)) { const up = x.close >= x.open; o.push(x.open, up ? x.low : x.high, up ? x.high : x.low, x.close); } return o; }
+// linia na kartach: zamknięcia 48 świec 1H (gęściej niż wcześniej 24, bez knotów); tylko wygląd
+function sparkPath(c, n) { return c.slice(-n).map(x => x.close); }
 function chartData(d) {
   // wykres 24h: z 15M (96 świec) gdy są, inaczej z 1H (24 świece); markery na najniższym i najwyższym zamknięciu serii
   const c = d.c15 && d.c15.length >= 96 ? d.c15.slice(-96) : d.c1h ? d.c1h.slice(-24) : null;
@@ -1742,7 +1742,7 @@ function finalize(d) {
 
 async function stage1(c, now) {
   const [kd, k4, k1] = await Promise.all([klines(c.sym, '1d', 400), klines(c.sym, '4h', 300), klines(c.sym, '1h', 300)]);
-  const d = { sym: c.sym, last: c.last, chg24: c.chg, vol: c.vol, hi24: c.hi, lo24: c.lo, cd: kd, c1h: k1, c4h: k4, rx: [], t: { d1: trendOf(closedOnly(kd, now)), h4: trendOf(closedOnly(k4, now)), h1: trendOf(closedOnly(k1, now)), m15: 0 }, spark: sparkPath(k1, 24).concat([c.last]) };
+  const d = { sym: c.sym, last: c.last, chg24: c.chg, vol: c.vol, hi24: c.hi, lo24: c.lo, cd: kd, c1h: k1, c4h: k4, rx: [], t: { d1: trendOf(closedOnly(kd, now)), h4: trendOf(closedOnly(k4, now)), h1: trendOf(closedOnly(k1, now)), m15: 0 }, spark: sparkPath(k1, 48).concat([c.last]) };
   d.pending = d.t.d1 !== 0 && d.t.d1 === d.t.h4 && d.t.d1 === d.t.h1;
   applyChanges(d, now); d.status = 'NO TRADE'; d.dir = 0; d.aligned = false; d.conds = [];
   try { d.zn = zonesOf(k1, k4, c.last, now); } catch (e) { d.zn = null; }
