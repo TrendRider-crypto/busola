@@ -2009,42 +2009,37 @@ const jrF = (v, dec = 2) => (v > 0.0049 ? '+' : v < -0.0049 ? '−' : '') + Math
 const jrWhen = ms => { const d = new Date(ms), t = d.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }); return jrDay(Date.now()) === jrDay(ms) && d.getDate() === new Date().getDate() ? `dziś ${t}` : `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')} ${t}`; };
 function bkHtml() {
   const B = S.jrBk;
-  let h = `<div class="jcard"><div class="jlab">Kopia zapasowa</div><div class="jsub">Dziennik żyje tylko w tej przeglądarce. Przed ponownym dodaniem ikony zrób kopię, a potem ją wczytaj. Wpisy, które już są, nie dublują się.</div><div class="bk-b"><button class="jsb" id="bkCopy"${S.jr.length ? '' : ' disabled'}>Kopiuj kopię</button><button class="jsb" id="bkFile"${S.jr.length ? '' : ' disabled'}>Zapisz plik</button><button class="jsb${B.open ? ' on' : ''}" id="bkOpen">Wczytaj</button></div>`;
+  let h = `<div class="jcard"><div class="jlab">Kopia zapasowa</div><div class="jsub">Dziennik żyje tylko w tej przeglądarce. Przed ponownym dodaniem ikony zrób kopię, a potem ją wczytaj. Wpisy, które już są, nie dublują się.</div><div class="bk-b"><button class="jsb" id="bkCopy"${S.jr.length ? '' : ' disabled'}>Kopiuj kopię</button><button class="jsb" id="bkFile"${S.jr.length ? '' : ' disabled'}>Zapisz plik</button><button class="jsb${B.open ? ' on' : ''}" id="bkOpen">Wczytaj</button></div>` + (S.jr.length ? (B.del ? `<div class="jsub">Usunąć wszystkie zapisy z tego telefonu (${S.jr.length})? Tego nie da się cofnąć, chyba że masz kopię.</div><div class="bk-b"><button class="jsb on" id="bkDelGo">Tak, usuń</button><button class="jsb" id="bkDelNo">Anuluj</button></div>` : `<div class="bk-b"><button class="jsb" id="bkDel">Wyczyść Dziennik</button></div>`) : '');
   if (B.open) h += `<textarea class="bk-t" id="bkTxt" rows="5" placeholder="Wklej tutaj skopiowaną kopię Dziennika" spellcheck="false" autocapitalize="off" autocorrect="off">${esc(B.txt)}</textarea><div class="bk-b"><button class="jsb on" id="bkGo">Wczytaj wklejone</button><label class="jsb bk-f">Wybierz plik<input type="file" id="bkFileIn" accept=".json,application/json,text/plain" hidden></label></div>`;
   if (B.msg) h += `<div class="bk-m${B.err ? ' err' : ''}">${esc(B.msg)}</div>`;
   return h + `</div>`;
 }
+const TESTCARD = `<div class="jcard"><div class="jlab">Nasz test</div><div class="jbig">Brak przewagi</div><div class="jsub">19.11–19.12.2026: 509 układów ZGODNE + OI, rozliczonych po 4 godzinach. Średnio −0,24% po kosztach 0,1%, przedział od −1,1% do +0,7%. Dlatego statusy w Busoli opisują rynek i nie są sygnałem do transakcji.</div><div class="jsub">Poniżej Twój własny Dziennik: każdy zgodny układ z tego telefonu i to, co cena zrobiła potem.</div></div>`;
 function journalHtml() {
   const hk = S.jrH, all = S.jr, hl = { h1: '1 godz.', h4: '4 godz.', h24: '24 godz.' };
   const v = jrVerdict(all), days = new Set(all.map(e => jrDay(e.t))).size, settled = all.filter(e => e.res.h4 != null).length;
   let h = `<header class="hdr"><div class="brand"><button class="ibtn" id="btnBack" aria-label="Wróć">${svgI(ICO.back, 20, 2.2)}</button><span>Dziennik</span></div><div class="hbtns"><button class="ibtn" id="btnCsv" aria-label="Eksport do CSV"${all.length ? '' : ' disabled'}>${svgI(ICO.dl, 20, 1.8)}</button></div></header>`;
-  h += `<div class="meta"><span id="metaTxt">Zapisano ${all.length} ${all.length === 1 ? 'sygnał' : 'sygnałów'} · ${days} ${days === 1 ? 'dzień' : 'dni'} · rozliczone ${settled}</span></div>`;
+  h += `<div class="meta"><span id="metaTxt">Zapisano ${all.length} ${all.length === 1 ? 'układ' : (all.length % 10 >= 2 && all.length % 10 <= 4 && (all.length % 100 < 12 || all.length % 100 > 14)) ? 'układy' : 'układów'} · ${days} ${days === 1 ? 'dzień' : 'dni'} · rozliczone ${settled}</span></div>`;
   if (S.jrNoStore) h += `<div class="banner"><span>Ta przeglądarka nie pozwala zapisywać danych. Dziennik zniknie po zamknięciu karty. Eksportuj CSV albo otwórz Busolę w zwykłej karcie.</span></div>`;
-  if (!all.length) return h + bkHtml() + labBtn() + `<div class="empty">Dziennik jest pusty. Wpis powstaje przy każdym skanie, gdy któryś coin ma zgodne cztery interwały (ZGODNE + OI albo ZGODNE). Wyniki pojawią się po 1, 4 i 24 godzinach od zapisu.</div>`;
-  h += `<div class="jcard"><div class="jlab">Werdykt</div>`;
-  if (v.state === 'wait') {
-    const bar = (lab, a, b) => `<div class="jpg"><div class="jrow"><span>${lab}</span><b>${a} / ${b}</b></div><div class="jbar"><i style="width:${Math.min(100, Math.round(a / b * 100))}%"></i></div></div>`;
-    h += `<div class="jbig">Za mało danych</div><div class="jsub">Wnioski pokażę dopiero po ${JR_NMIN} sygnałach ZGODNE + OI z co najmniej ${JR_DMIN} różnych dni, rozliczonych po 4 godzinach. Wcześniej średnie wyglądają przekonująco przypadkiem.</div>${bar('Sygnały TRIGGER', v.n, JR_NMIN)}${bar('Dni', v.days, JR_DMIN)}`;
-  } else {
-    h += `<div class="jbig">${v.state === 'ok' ? 'Spełnia kryteria' : 'Nie spełnia kryteriów'}</div><div class="jsub">Grupa ZGODNE + OI po 4 godzinach, ${v.n} sygnałów z ${v.days} dni.</div>${v.crit.map(c => `<div class="jcrit"><span class="jic ${c.ok ? 'ok' : 'no'}">${c.ok ? '✓' : '✕'}</span><span>${c.txt} <b>(${jrF(c.v)}%)</b></span></div>`).join('')}<div class="jsub">${v.state === 'ok' ? 'To jedna próbka. Sprawdź jeszcze na nowych danych, zanim uznasz to za przewagę.' : 'Na tej próbce przewagi nie widać.'}</div>`;
-  }
+  if (!all.length) return h + TESTCARD + bkHtml() + labBtn() + `<div class="empty">Dziennik jest jeszcze pusty. Gdy przy otwartej aplikacji któryś coin ma zgodne cztery interwały (ZGODNE + OI albo ZGODNE), Busola zapisze ten układ i sprawdzi, co cena zrobiła potem. Wyniki pojawią się po 1, 4 i 24 godzinach od zapisu.</div>`;
+  h += TESTCARD.slice(0, -6);
   h += `</div><div class="jseg" role="group" aria-label="Okres wyniku">${Object.keys(JR_H).map(k => `<button class="jsb${hk === k ? ' on' : ''}" data-jh="${k}">${hl[k]}</button>`).join('')}</div>`;
-  h += `<div class="jh2">Średni wynik po kosztach (${JR_COST.toFixed(1).replace('.', ',')}%)</div><div class="jtbl"><div class="jth"><span>Grupa</span><span class="r">n</span><span class="r">Wynik</span><span class="r">Przedział</span></div>`;
+  h += `<div class="jh2">Twoje zapisy: średni wynik po kosztach (${JR_COST.toFixed(1).replace('.', ',')}%)</div><div class="jtbl"><div class="jth"><span>Grupa</span><span class="r">n</span><span class="r">Wynik</span><span class="r">Przedział</span></div>`;
   const ready = v.state !== 'wait';
   for (const g of JR_GROUPS) {
     const st = jrGroupStat(all, g, hk), sig = ready && st.ci && (st.ci[0] > 0 || st.ci[1] < 0);
     h += `<div class="jtr"><span><b>${g.lab}</b>${g.sub ? `<span class="jsm">${g.sub}</span>` : ''}</span><span class="r jn">${st.n}</span><span class="r jv${sig ? (st.mean > 0 ? ' up' : ' dn') : ''}">${st.mean === null ? '—' : jrF(st.mean) + '%'}</span><span class="r jci">${st.ci ? `${jrF(st.ci[0], 1)}…${jrF(st.ci[1], 1)}` : 'za mało'}</span></div>`;
   }
-  h += `</div><div class="jnote">Szare wartości: jeszcze bez wniosku (n poniżej ${JR_GMIN}, przedział obejmuje zero albo werdykt czeka na próg). Kolor pojawia się dopiero po spełnieniu progu z werdyktu.</div>`;
+  h += `</div><div class="jnote">Szare wartości: jeszcze bez wniosku, bo danych jest za mało albo przedział obejmuje zero. Kolor pojawia się dopiero przy wystarczającej liczbie zapisów z wielu dni.</div>`;
   h += bkHtml() + labBtn();
-  h += `<div class="jh2">Ostatnie sygnały</div><div class="jlist">`;
+  h += `<div class="jh2">Ostatnie zapisy</div><div class="jlist">`;
   const now = Date.now();
   for (const e of all.slice().sort((a, b) => b.t - a.t).slice(0, 30)) {
     const r = e.res[hk], due = e.t + JR_H[hk] * 3600e3, left = Math.max(1, Math.ceil((due - now) / 36e5));
     const res = r != null ? `<div class="jres ${r - JR_COST > 0 ? 'up' : 'dn'}">${jrF(r - JR_COST, 1)}%<small>po ${hl[hk]}</small></div>` : `<div class="jres mu">czeka<small>${due > now ? `ok. ${left} godz.` : 'brak danych'}</small></div>`;
     h += `<div class="jit">${monoHtml(e.sym)}<div class="jm"><div class="js">${esc(base(e.sym))} <span class="${cls(e.dir)}">${e.dir > 0 ? 'LONG' : 'SHORT'}</span><span class="chip ${e.status === 'TRIGGER' ? 'trg' : 'pb'}">${stl(e.status)}</span>${e.ob ? `<span class="chip ${e.ob === 'ok' ? 'ok' : 'warn'}">${e.ob === 'ok' ? 'OB ✓' : 'CHoCH ⚠'}</span>` : ''}${e.pb ? `<span class="chip pb">Pullback ${e.pb}</span>` : ''}</div><div class="jd">${jrWhen(e.t)} · ${fmtPrice(e.price)}</div></div>${res}</div>`;
   }
-  h += `</div><div class="jnote">Wynik liczony od ceny w chwili zapisu, w kierunku sygnału, minus ${JR_COST.toFixed(1).replace('.', ',')}% kosztów. Przedział to bootstrap po dniach. Sygnały zapisują się tylko przy otwartej aplikacji, więc próbka zależy od tego, kiedy zaglądasz. Dane są w tej przeglądarce na tym urządzeniu. To nie jest rada inwestycyjna.</div>`;
+  h += `</div><div class="jnote">Wynik liczony od ceny w chwili zapisu, w kierunku układu, minus ${JR_COST.toFixed(1).replace('.', ',')}% kosztów. Przedział to bootstrap po dniach. Układy zapisują się tylko przy otwartej aplikacji, więc próbka zależy od tego, kiedy zaglądasz. Dane są w tej przeglądarce na tym urządzeniu. To nie jest rada inwestycyjna.</div>`;
   return h;
 }
 const mapN = (v, d = 0) => (v < 0 ? '−' : v > 0 ? '+' : '') + Math.abs(v).toFixed(d).replace('.', ',') + '%';
@@ -2318,7 +2313,7 @@ async function lqRun() {
   L.busy = false; if (S.view === 'lab') render();
 }
 const fmtR = v => v == null || !isFinite(v) ? '–' : (Math.abs(v) < 0.005 ? '0,00' : (v > 0 ? '+' : '−') + Math.abs(v).toFixed(2).replace('.', ',')) + 'R';
-function labBtn() { return `<button class="lab-b" id="btnLab"><span><b>Test pułapki płynności</b><small>sweep i reclaim: czy coś dodaje do losowego wejścia?</small></span>${svgI(ICO.back, 18, 2.2)}</button><a class="lab-b" id="lnkNav" href="nawigator/"><span><b>Busola Nawigator</b><small>wersja na komputer i rozłożony ekran: skaner, wykres, Mapa i Makro w jednym oknie</small></span>${svgI(ICO.back, 18, 2.2)}</a>`; }
+function labBtn() { return ''; }   // 20.12.2026: test pułapki i link do Nawigatora ukryte przed startem strony
 function labHtml() {
   const L = S.lq, B = L.v === 'B', F = L.tf === '1d' && L.fwd, r = L.res[lqKey(L.tf, L.v, F)], d = ts => new Date(ts).toLocaleDateString('pl-PL', { day: 'numeric', month: 'short', year: 'numeric' });
   let h = `<header class="hdr"><div class="brand"><button class="ibtn" id="btnBack" aria-label="Wróć">${svgI(ICO.back, 20, 2.2)}</button><span>Test</span></div></header>`;
@@ -2475,6 +2470,9 @@ $app.addEventListener('click', e => {
   if (t.closest('#btnMapRef')) { mapPrices(); return mapLoadOi(true); }
   if (t.closest('#btnBack') || t.closest('#btnHome')) { mapStop(); S.view = 'home'; render(); return window.scrollTo(0, 0); }
   if (t.closest('#btnCsv')) return jrDownload();
+  if (t.closest('#bkDel')) { S.jrBk.del = true; return render(); }
+  if (t.closest('#bkDelNo')) { S.jrBk.del = false; return render(); }
+  if (t.closest('#bkDelGo')) { S.jr = []; S.jrBk.del = false; jrSave(); return render(); }
   if (t.closest('#bkCopy')) return jrBkCopy();
   if (t.closest('#bkFile')) return jrBkFile();
   if (t.closest('#bkOpen')) { S.jrBk.open = !S.jrBk.open; S.jrBk.msg = ''; return render(); }
