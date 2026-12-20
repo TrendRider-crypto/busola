@@ -423,11 +423,15 @@ function half(sg,col){const L=.79*sg,w=.085,y=.108,h=.045;const tip=[L,y,0],m=[0
  const wob=Array.from({length:NC+1},(_,i)=>.085*Math.sin(i*.82+.6)+.055*Math.sin(i*1.9+2)+.03*Math.sin(i*3.7)),wk=i=>.022+.04*Math.abs(Math.sin(i*2.3+1));
  function chart(){const W=wy.width,H=wy.height,q=W/wy.clientWidth||1,st=W*1.02/NC,y=v=>H*(.5-v*.80);cx.clearRect(0,0,W,H);
   cx.strokeStyle="#8fb0ff1f";cx.lineWidth=q;for(let i=1;i<5;i++){cx.beginPath();cx.moveTo(0,H*i/5);cx.lineTo(W,H*i/5);cx.stroke()}
-  const P=i=>{const u=i/NC-.5,k=tr[Math.min(NC-1,i)];return k*u*.72+wob[i]*(1-.25*Math.abs(k))},bw=Math.max(5*q,st*.56);
-  for(let i=0;i<NC;i++){const g=Math.max(0,Math.min(1,grow*2.2-i/NC*1.2)),e=1-Math.pow(1-g,3);if(!e)continue;
-   const o=P(i),c=P(i+1),up=c>=o,m=(o+c)/2,h=Math.max(Math.abs(c-o)/2,.011)*e,x=(i+.5)*st-W*.01,hi=y(m+h+wk(i)*e),lo=y(m-h-wk(i+5)*e),a=y(m+h),b=y(m-h);
-   cx.fillStyle=up?"#34D399":"#FF6B74";cx.globalAlpha=e;
-   cx.fillRect(x-.9*q,hi,1.8*q,lo-hi);cx.beginPath();if(cx.roundRect)cx.roundRect(x-bw/2,a,bw,b-a,Math.min(3*q,(b-a)/2));else cx.rect(x-bw/2,a,bw,b-a);cx.fill()}
+  const P=i=>{const u=i/NC-.5,k=tr[Math.max(0,Math.min(NC-1,Math.floor(i)))];return k*u*.72+wob[Math.max(0,Math.min(NC,Math.round(i)))]*(1-.25*Math.abs(k))};
+  let v=0;for(let i=0;i<NC;i++)v+=tr[i]/NC;const kk=Math.max(0,Math.min(1,(Math.abs(v)-.2)/.5)),C0=[143,176,255],C1=v>0?[52,211,153]:[255,107,116],col=C0.map((c,i)=>Math.round(c+(C1[i]-c)*kk)).join(",");
+  const M=NC*4,pts=[];for(let j=0;j<=M;j++){const f=j/4,i0=Math.floor(f),t=f-i0,s=t*t*(3-2*t),val=P(i0)*(1-s)+P(i0+1)*s+.009*Math.sin(j*2.7)+.006*Math.sin(j*5.3+1);pts.push([j/M*W*1.02-W*.01,H*(.52-val*.58)])}
+  const n=Math.max(2,Math.round(pts.length*Math.min(1,grow*1.15)));if(n<2)return;const sh=pts.slice(0,n);
+  const g=cx.createLinearGradient(0,H*.1,0,H);g.addColorStop(0,`rgba(${col},.30)`);g.addColorStop(1,`rgba(${col},0)`);
+  cx.beginPath();cx.moveTo(sh[0][0],H);for(const[x,yy]of sh)cx.lineTo(x,yy);cx.lineTo(sh[n-1][0],H);cx.closePath();cx.fillStyle=g;cx.fill();
+  cx.beginPath();sh.forEach(([x,yy],k)=>k?cx.lineTo(x,yy):cx.moveTo(x,yy));cx.lineJoin="round";cx.lineCap="round";
+  cx.strokeStyle=`rgba(${col},.25)`;cx.lineWidth=7*q;cx.stroke();cx.strokeStyle=`rgb(${col})`;cx.lineWidth=2.6*q;cx.stroke();
+  const[ex,ey]=sh[n-1];cx.fillStyle=`rgba(${col},.25)`;cx.beginPath();cx.arc(ex,ey,8*q,0,7);cx.fill();cx.fillStyle="#fff";cx.beginPath();cx.arc(ex,ey,3.6*q,0,7);cx.fill();
   cx.globalAlpha=1}
  function marks(){const v=trendOf(spin),n=pick!==null?pick:v>.45?"1":v<-.45?"-1":"0";btn.forEach(b=>{const on=b.dataset.t===n;if((b.getAttribute("aria-pressed")==="true")!==on)b.setAttribute("aria-pressed",on)})}
  // obrót automatyczny: zwalnia przy każdym z trzech trendów, ustępuje palcowi i przyciskom
