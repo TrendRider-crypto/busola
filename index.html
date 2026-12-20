@@ -176,7 +176,7 @@ footer .row p{color:#C4CEE8;font-size:16px}
   <div class="copy">
    <h1>Zobacz, co robi rynek</h1>
    <p class="lead">Kierunek, strefy OB i FVG oraz otwarte pozycje na 100 kontraktach krypto. Opis rynku, nie sygnały.</p>
-   <a class="btn" href="#instalacja">Zainstaluj za darmo</a>
+   <a class="btn" href="#instalacja" data-goatcounter-click="klik-zainstaluj" data-goatcounter-title="Zainstaluj za darmo (góra strony)">Zainstaluj za darmo</a>
    <small>Bez zakładania konta i bez kluczy do giełdy.</small>
   </div>
   <figure class="stage" id="stage">
@@ -278,7 +278,7 @@ const AUTOR   = "Wojciech Wójcik";
 const QR_URL  = "https://busolakrypto.pl/app/";
 /* ========================================= */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-$$("[data-app]").forEach(a=>a.href=APP_URL);
+$$("[data-app]").forEach(a=>{a.href=APP_URL;a.dataset.goatcounterClick="klik-otworz-aplikacje"});
 $$("[data-autor]").forEach(a=>a.textContent=AUTOR);
 if(KONTAKT)$$("[data-kontakt]").forEach(a=>{a.href=KONTAKT;a.hidden=false});
 const ua=navigator.userAgent, android=/Android/i.test(ua), ios=/iPhone|iPad|iPod/i.test(ua);
@@ -519,5 +519,6 @@ function half(sg,col){const L=.79*sg,w=.085,y=.108,h=.045;const tip=[L,y,0],m=[0
  size();frame(0);
 })();
 </script>
+<script data-goatcounter="https://busolakrypto.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

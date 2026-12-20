@@ -2588,5 +2588,16 @@ else { render(); scan(); }
 window.__busola = { S, scan, render, classify, rankTop };
 })();
 </script>
+<script>
+/* Licznik odwiedzin (GoatCounter): bez ciasteczek, bez danych osobowych. Liczy otwarcia aplikacji, start z ekranu głównego i instalacje. */
+(function(){
+  var ev=function(path,title){try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:path,title:title,event:true})}catch(e){}};
+  var sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  var s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.dataset.goatcounter='https://busolakrypto.goatcounter.com/count';
+  s.onload=function(){ev(sa?'start-z-ekranu-glownego':'start-w-przegladarce',sa?'Busola uruchomiona z ekranu głównego':'Busola otwarta w przeglądarce')};
+  document.body.appendChild(s);
+  addEventListener('appinstalled',function(){ev('instalacja-android','Busola zainstalowana (Android/Chrome)')});
+})();
+</script>
 </body>
 </html>
