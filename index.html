@@ -426,14 +426,14 @@ function half(sg,col){const L=.79*sg,w=.085,y=.108,h=.045;const tip=[L,y,0],m=[0
   const P=i=>{const u=i/NC-.5,k=tr[Math.min(NC-1,i)];return k*u*.72+wob[i]*(1-.25*Math.abs(k))},bw=Math.max(5*q,st*.56);
   for(let i=0;i<NC;i++){const g=Math.max(0,Math.min(1,grow*2.2-i/NC*1.2)),e=1-Math.pow(1-g,3);if(!e)continue;
    const o=P(i),c=P(i+1),up=c>=o,m=(o+c)/2,h=Math.max(Math.abs(c-o)/2,.011)*e,x=(i+.5)*st-W*.01,hi=y(m+h+wk(i)*e),lo=y(m-h-wk(i+5)*e),a=y(m+h),b=y(m-h);
-   cx.globalAlpha=e;cx.fillStyle=up?"#34D399":"#FF6B74";cx.shadowColor=up?"#34D39988":"#FF6B7488";cx.shadowBlur=14*q;
+   cx.fillStyle=up?"#34D399":"#FF6B74";cx.globalAlpha=e*.16;cx.fillRect(x-bw/2-4*q,a-4*q,bw+8*q,b-a+8*q);cx.globalAlpha=e;
    cx.fillRect(x-.9*q,hi,1.8*q,lo-hi);cx.beginPath();if(cx.roundRect)cx.roundRect(x-bw/2,a,bw,b-a,Math.min(3*q,(b-a)/2));else cx.rect(x-bw/2,a,bw,b-a);cx.fill()}
-  cx.globalAlpha=1;cx.shadowBlur=0}
- function marks(){const v=trendOf(spin),n=v>.45?"1":v<-.45?"-1":"0";btn.forEach(b=>{const on=b.dataset.t===n;if((b.getAttribute("aria-pressed")==="true")!==on)b.setAttribute("aria-pressed",on)})}
+  cx.globalAlpha=1}
+ function marks(){const v=trendOf(spin),n=pick!==null?pick:v>.45?"1":v<-.45?"-1":"0";btn.forEach(b=>{const on=b.dataset.t===n;if((b.getAttribute("aria-pressed")==="true")!==on)b.setAttribute("aria-pressed",on)})}
  // obrót automatyczny: zwalnia przy każdym z trzech trendów, ustępuje palcowi i przyciskom
- let auto=!still,av=0,rest=1.5;
+ let auto=!still,av=0,rest=1.5,pick=null;   // pick: przycisk stuknięty palcem, podświetlony od razu
  let seek=still?null:S0,wait=.7,spin=still?S0:S0-Math.PI/RATE,vs=0,nd=still?-.85:.85,nv=0,target=-.85,grow=still?1:0,last=0,run=false,drag=null,vis=true;
- function size(){const r=Math.min(devicePixelRatio||1,2),w=Math.round(cv.clientWidth*r),h=Math.round(cv.clientHeight*r);wy.width=Math.round(wy.clientWidth*r);wy.height=Math.round(wy.clientHeight*r);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}gl.viewport(0,0,w,h)}
+ function size(){const r=Math.min(devicePixelRatio||1,1.5),w=Math.round(cv.clientWidth*r),h=Math.round(cv.clientHeight*r);wy.width=Math.round(wy.clientWidth*r);wy.height=Math.round(wy.clientHeight*r);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}gl.viewport(0,0,w,h)}
  const lay=[$(".tlo .wzr"),$(".tlo .spa")],SW=[[196,58,74],[74,125,255],[24,150,104]];let lastT=9;
  function tint(){let v=0;for(let i=0;i<NC;i++)v+=tr[i]/NC;v=Math.max(-1,Math.min(1,v));if(Math.abs(v-lastT)<.004)return;lastT=v;
   const e=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};lay[0].style.opacity=e((v-.34)/.42);lay[1].style.opacity=e((-v-.34)/.42);
@@ -446,20 +446,20 @@ function half(sg,col){const L=.79*sg,w=.085,y=.108,h=.045;const tip=[L,y,0],m=[0
   gl.enable(gl.BLEND);gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,nb+nn,ng);gl.depthMask(true);gl.disable(gl.BLEND)}
  function tick(t){if(av>.5&&!drag&&seek===null&&grow===1&&t-last<26){requestAnimationFrame(tick);return}
   const dt=Math.min(.05,(t-last)/1000||.016);last=t;
-  grow=Math.min(1,grow+dt/1.5);if(!drag){if(seek!==null){if((wait-=dt)<0){const k=still?1:1-Math.exp(-2.6*dt);spin+=(seek-spin)*k;if(Math.abs(seek-spin)<.002){spin=seek;seek=null}}}else{spin+=vs*dt;vs*=Math.exp(-2.2*dt);if(Math.abs(vs)<.05)rest-=dt;
+  grow=Math.min(1,grow+dt/1.5);if(!drag){if(seek!==null){if((wait-=dt)<0){const k=still?1:1-Math.exp(-5*dt);spin+=(seek-spin)*k;if(Math.abs(seek-spin)<.002){spin=seek;seek=null;pick=null}}}else{spin+=vs*dt;vs*=Math.exp(-2.2*dt);if(Math.abs(vs)<.05)rest-=dt;
    av+=((auto&&rest<0?1:0)-av)*(1-Math.exp(-2*dt));spin+=av*.27*(1-.68*Math.cos((spin-S0)*RATE*4))*dt}}
   const goal=trendOf(spin);target=-.85*goal;let mv=0;for(let i=0;i<NC;i++){const d=goal-tr[i];tr[i]+=d*(still?1:1-Math.exp(-(11-7*i/NC)*dt));mv=Math.max(mv,Math.abs(d))}
   let df=Math.atan2(Math.sin(target-nd),Math.cos(target-nd));nv+=(df*26-nv*2.6)*dt;nd+=nv*dt;
   render();
   if(vis&&(grow<1||drag||auto||seek!==null||mv>.003||Math.abs(vs)>.004||Math.abs(nv)>.004||Math.abs(df)>.002))requestAnimationFrame(tick);else run=false}
  const wake=()=>{if(!run&&vis){run=true;last=performance.now();requestAnimationFrame(tick)}};
- stage.addEventListener("pointerdown",e=>{if(e.target.closest(".trend"))return;seek=null;av=0;rest=3;drag={x:e.clientX,t:e.timeStamp};vs=0;stage.setPointerCapture(e.pointerId);wake()});
+ stage.addEventListener("pointerdown",e=>{if(e.target.closest(".trend"))return;seek=null;pick=null;av=0;rest=3;drag={x:e.clientX,t:e.timeStamp};vs=0;stage.setPointerCapture(e.pointerId);wake()});
  stage.addEventListener("pointermove",e=>{
   if(drag){const dx=(e.clientX-drag.x)*.0075,dt=Math.max(8,e.timeStamp-drag.t)/1000;spin+=dx;vs=still?0:Math.max(-5,Math.min(5,dx/dt));nv-=still?0:dx*5;drag={x:e.clientX,t:e.timeStamp};wake();return}
  });
  const end=()=>{drag=null;wake()};stage.addEventListener("pointerup",end);stage.addEventListener("pointercancel",end);
  btn.forEach(b=>b.onclick=()=>{const want=Math.acos(+b.dataset.t),cur=(spin-S0)*RATE;let best=null;for(const s of[want,-want]){const c=s+T*Math.round((cur-s)/T);if(best===null||Math.abs(c-cur)<Math.abs(best-cur))best=c}
-  seek=S0+best/RATE;wait=0;vs=0;av=0;rest=5;wake()});
+  seek=S0+best/RATE;wait=0;vs=0;av=0;rest=5;pick=b.dataset.t;marks();wake()});
  const pb=$(".pauza");pb.hidden=still;pb.onclick=()=>{auto=!auto;rest=0;if(!auto)av=0;pb.classList.toggle("stoi",!auto);pb.setAttribute("aria-label",auto?"Zatrzymaj obracanie":"Wznów obracanie");wake()};
  new IntersectionObserver(a=>{vis=a[0].isIntersecting;wake()}).observe(stage);
  addEventListener("scroll",()=>{if(vis)wake()},{passive:true});
@@ -474,7 +474,7 @@ function half(sg,col){const L=.79*sg,w=.085,y=.108,h=.045;const tip=[L,y,0],m=[0
  const N=100,cols=()=>innerWidth<=900?10:20,ndl=[];let t=0,last=0,vis=false,run=false,px=-1e9,py=-1e9,pAge=9;
  for(let i=0;i<N;i++)ndl.push({a:Math.random()*6.28,v:0,ph:Math.random()*6.28,sp:.6+Math.random()*.8});
  const UP=[52,211,153],DN=[255,107,116],NE=[143,182,255];
- function size(){const r=Math.min(devicePixelRatio||1,2);cv.width=Math.round(cv.clientWidth*r);cv.height=Math.round(cv.clientHeight*r)}
+ function size(){const r=Math.min(devicePixelRatio||1,1.5);cv.width=Math.round(cv.clientWidth*r);cv.height=Math.round(cv.clientHeight*r)}
  // „pogoda rynku”: wolna fala, która raz zgrywa igły w górę, raz w dół, raz rozrzuca
  const mood=t=>Math.sin(t*.23)*1.1+Math.sin(t*.071+1)*.6;
  function frame(dt){
@@ -491,13 +491,13 @@ function half(sg,col){const L=.79*sg,w=.085,y=.108,h=.045;const tip=[L,y,0],m=[0
    const ca=Math.cos(n.a),sa=Math.sin(n.a),w=r*.24;
    cx.save();cx.translate(x,y);
    cx.strokeStyle="rgba(143,182,255,.16)";cx.lineWidth=Math.max(1,r*.05);cx.beginPath();cx.arc(0,0,r*1.12,0,6.29);cx.stroke();
-   cx.fillStyle=`rgb(${col})`;cx.shadowColor=`rgba(${col},.55)`;cx.shadowBlur=r*.5;
+   cx.fillStyle=`rgba(${col},.12)`;cx.beginPath();cx.arc(0,0,r*.62,0,6.29);cx.fill();cx.fillStyle=`rgb(${col})`;
    cx.beginPath();cx.moveTo(ca*r,sa*r);cx.lineTo(-sa*w,ca*w);cx.lineTo(sa*w,-ca*w);cx.closePath();cx.fill();
-   cx.shadowBlur=0;cx.fillStyle="rgba(255,255,255,.88)";
+   cx.fillStyle="rgba(255,255,255,.88)";
    cx.beginPath();cx.moveTo(-ca*r*.78,-sa*r*.78);cx.lineTo(-sa*w,ca*w);cx.lineTo(sa*w,-ca*w);cx.closePath();cx.fill();
    cx.restore()});
  }
- function tick(ts){const dt=Math.min(.05,(ts-last)/1000||.016);last=ts;frame(dt);if(vis)requestAnimationFrame(tick);else run=false}
+ function tick(ts){if(ts-last<30){if(vis)requestAnimationFrame(tick);else run=false;return}const dt=Math.min(.06,(ts-last)/1000||.033);last=ts;frame(dt);if(vis)requestAnimationFrame(tick);else run=false}
  const wake=()=>{if(!run&&vis){run=true;last=performance.now();requestAnimationFrame(tick)}};
  const pt=e=>{const b=cv.getBoundingClientRect();px=(e.clientX-b.left)/b.width;py=(e.clientY-b.top)/b.height;pAge=0};
  box.addEventListener("pointermove",pt);box.addEventListener("pointerdown",pt);
