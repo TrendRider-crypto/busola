@@ -46,7 +46,7 @@ header nav a:hover{text-decoration:underline;text-underline-offset:5px}
 .stage::before{content:"";position:absolute;left:8%;right:8%;top:50%;height:36%;border-radius:50%;background:radial-gradient(closest-side,rgb(var(--sw,74 125 255)/.62),rgb(var(--sw,74 125 255)/.22) 55%,transparent);pointer-events:none}
 .stage canvas,.stage .fall{position:absolute;inset:0;width:100%;height:100%;display:block}
 .stage #gl{top:27%;height:56%}
-.stage #wyk{height:50%;-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+.stage #wyk{height:50%;-webkit-mask:linear-gradient(90deg,transparent,#000 12%);mask:linear-gradient(90deg,transparent,#000 12%)}
 .trend{position:absolute;left:50%;bottom:76px;transform:translateX(-50%);display:flex;background:#ffffff14;border-radius:99px;padding:5px}
 .trend button{font:inherit;font-size:16px;font-weight:620;min-height:46px;padding:0 20px;border:0;border-radius:99px;background:none;color:#C9D6FF;cursor:pointer;transition:background .25s,color .25s}
 .trend .pauza{padding:0;width:46px;display:grid;place-items:center}.pauza path{fill:currentColor}.pauza .p2,.pauza.stoi .p1{display:none}.pauza.stoi .p2{display:block}
@@ -421,18 +421,27 @@ function half(sg,col){const L=.79*sg,w=.085,y=.108,h=.045;const tip=[L,y,0],m=[0
  /* obrót busoli -> trend: 1 wzrostowy, 0 boczny, -1 spadkowy; przy wejściu busola sama obraca się od spadku do wzrostu */
  const S0=.28,RATE=1.5,trendOf=s=>{const c=Math.cos((s-S0)*RATE);return Math.sign(c)*Math.pow(Math.abs(c),.75)},NC=26,tr=new Float32Array(NC).fill(still?1:-1),wy=$("#wyk"),cx=wy.getContext("2d"),btn=$$(".trend [data-t]");
  const wob=Array.from({length:NC+1},(_,i)=>.085*Math.sin(i*.82+.6)+.055*Math.sin(i*1.9+2)+.03*Math.sin(i*3.7)),wk=i=>.022+.04*Math.abs(Math.sin(i*2.3+1));
- function chart(){const W=wy.width,H=wy.height,q=W/wy.clientWidth||1,st=W*1.02/NC,y=v=>H*(.5-v*.80);cx.clearRect(0,0,W,H);
-  cx.strokeStyle="#8fb0ff1f";cx.lineWidth=q;for(let i=1;i<5;i++){cx.beginPath();cx.moveTo(0,H*i/5);cx.lineTo(W,H*i/5);cx.stroke()}
+ function chart(){const W=wy.width,H=wy.height,q=W/wy.clientWidth||1,AX=Math.round(64*q),rc=wy.getBoundingClientRect(),VW=Math.min(W,Math.round((Math.min(innerWidth,document.documentElement.clientWidth)-rc.left-6)*q)),CW=VW-AX;cx.clearRect(0,0,W,H);
   const P=i=>{const u=i/NC-.5,k=tr[Math.max(0,Math.min(NC-1,Math.floor(i)))];return k*u*.72+wob[Math.max(0,Math.min(NC,Math.round(i)))]*(1-.25*Math.abs(k))};
-  let v=0;for(let i=0;i<NC;i++)v+=tr[i]/NC;const kk=Math.max(0,Math.min(1,(Math.abs(v)-.2)/.5)),C0=[143,176,255],C1=v>0?[52,211,153]:[255,107,116],col=C0.map((c,i)=>Math.round(c+(C1[i]-c)*kk)).join(",");
-  const M=NC*4,pts=[];for(let j=0;j<=M;j++){const f=j/4,i0=Math.floor(f),t=f-i0,s=t*t*(3-2*t),val=P(i0)*(1-s)+P(i0+1)*s+.009*Math.sin(j*2.7)+.006*Math.sin(j*5.3+1);pts.push([j/M*W*1.02-W*.01,H*(.52-val*.58)])}
-  const n=Math.max(2,Math.round(pts.length*Math.min(1,grow*1.15)));if(n<2)return;const sh=pts.slice(0,n);
-  const g=cx.createLinearGradient(0,H*.1,0,H);g.addColorStop(0,`rgba(${col},.30)`);g.addColorStop(1,`rgba(${col},0)`);
+  let v=0;for(let i=0;i<NC;i++)v+=tr[i]/NC;const kk=Math.max(0,Math.min(1,(Math.abs(v)-.2)/.5)),C0=[143,176,255],C1=v>0?[38,166,154]:[239,83,80],col=C0.map((c,i)=>Math.round(c+(C1[i]-c)*kk)).join(",");
+  const yv=val=>H*(.52-val*.58),pr=val=>97450+val*24000,vy=yy=>(.52-yy/H)/.58;
+  // siatka jak w TradingView: poziome i pionowe linie, skala cen po prawej
+  const lo=pr(vy(H)),hi=pr(vy(0)),pxu=H/(hi-lo),step=[1000,2000,5000,10000,20000].find(x=>x*pxu>=34*q)||20000;cx.font=`${Math.round(11*q)}px "DM Sans",system-ui,sans-serif`;cx.textBaseline="middle";cx.textAlign="left";
+  cx.lineWidth=q;cx.strokeStyle="rgba(143,176,255,.10)";
+  for(let i=1;i<8;i++){const x=Math.round(CW*i/8)+.5;cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()}
+  for(let p0=Math.ceil(lo/step)*step;p0<hi;p0+=step){const yy=Math.round(yv((p0-97450)/24000))+.5;if(yy<8*q||yy>H-8*q)continue;cx.beginPath();cx.moveTo(0,yy);cx.lineTo(CW,yy);cx.stroke();cx.fillStyle="rgba(205,218,255,.55)";cx.fillText(p0.toLocaleString("pl-PL"),CW+8*q,yy)}
+  cx.strokeStyle="rgba(143,176,255,.22)";cx.beginPath();cx.moveTo(CW+.5,0);cx.lineTo(CW+.5,H);cx.stroke();
+  const M=NC*4,pts=[];for(let j=0;j<=M;j++){const f=j/4,i0=Math.floor(f),t=f-i0,s=t*t*(3-2*t),val=P(i0)*(1-s)+P(i0+1)*s+.009*Math.sin(j*2.7)+.006*Math.sin(j*5.3+1);pts.push([j/M*CW,yv(val),val])}
+  const n=Math.max(2,Math.round(pts.length*Math.min(1,grow*1.15)));const sh=pts.slice(0,n);
+  const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,`rgba(${col},.38)`);g.addColorStop(1,`rgba(${col},.02)`);
   cx.beginPath();cx.moveTo(sh[0][0],H);for(const[x,yy]of sh)cx.lineTo(x,yy);cx.lineTo(sh[n-1][0],H);cx.closePath();cx.fillStyle=g;cx.fill();
-  cx.beginPath();sh.forEach(([x,yy],k)=>k?cx.lineTo(x,yy):cx.moveTo(x,yy));cx.lineJoin="round";cx.lineCap="round";
-  cx.strokeStyle=`rgba(${col},.25)`;cx.lineWidth=7*q;cx.stroke();cx.strokeStyle=`rgb(${col})`;cx.lineWidth=2.6*q;cx.stroke();
-  const[ex,ey]=sh[n-1];cx.fillStyle=`rgba(${col},.25)`;cx.beginPath();cx.arc(ex,ey,8*q,0,7);cx.fill();cx.fillStyle="#fff";cx.beginPath();cx.arc(ex,ey,3.6*q,0,7);cx.fill();
-  cx.globalAlpha=1}
+  cx.beginPath();sh.forEach(([x,yy],k)=>k?cx.lineTo(x,yy):cx.moveTo(x,yy));cx.lineJoin="round";cx.lineCap="round";cx.strokeStyle=`rgb(${col})`;cx.lineWidth=2*q;cx.stroke();
+  // ostatnia cena: przerywana linia i etykieta na skali
+  const[ex,ey,ev]=sh[n-1];cx.setLineDash([2*q,3*q]);cx.strokeStyle=`rgba(${col},.85)`;cx.beginPath();cx.moveTo(ex,Math.round(ey)+.5);cx.lineTo(CW,Math.round(ey)+.5);cx.stroke();cx.setLineDash([]);
+  const lab=Math.round(pr(ev)).toLocaleString("pl-PL"),lh=18*q;cx.fillStyle=`rgb(${col})`;cx.beginPath();if(cx.roundRect)cx.roundRect(CW+2*q,ey-lh/2,AX-4*q,lh,3*q);else cx.rect(CW+2*q,ey-lh/2,AX-4*q,lh);cx.fill();
+  cx.fillStyle="#fff";cx.font=`600 ${Math.round(11*q)}px "DM Sans",system-ui,sans-serif`;cx.fillText(lab,CW+8*q,ey+.5*q);
+  cx.fillStyle=`rgb(${col})`;cx.beginPath();cx.arc(ex,ey,3*q,0,7);cx.fill();
+ }
  function marks(){const v=trendOf(spin),n=pick!==null?pick:v>.45?"1":v<-.45?"-1":"0";btn.forEach(b=>{const on=b.dataset.t===n;if((b.getAttribute("aria-pressed")==="true")!==on)b.setAttribute("aria-pressed",on)})}
  // obrót automatyczny: zwalnia przy każdym z trzech trendów, ustępuje palcowi i przyciskom
  let auto=!still,av=0,rest=1.5,pick=null;   // pick: przycisk stuknięty palcem, podświetlony od razu
