@@ -241,11 +241,11 @@ a { color: inherit; }
 .chip.pb { background: var(--gold-soft); color: var(--gold); }
 .zmeta { margin-top: 1px; font-size: 11.5px; color: var(--muted); }
 .lqt { padding: 4px 0; }
-.lqr { display: grid; grid-template-columns: 38px 1fr 1fr; gap: 8px; align-items: center; padding: 8px 12px; }
+.lqr { display: grid; grid-template-columns: 44px 1fr 1fr; gap: 8px; align-items: center; padding: 8px 12px; }
 .lqr + .lqr { border-top: 1px solid var(--line); }
 .lqhd { font-size: 11px; font-weight: 600; color: var(--muted); padding-bottom: 4px; }
 .lqhd small { display: block; font-weight: 500; font-size: 10.5px; opacity: .8; }
-.lqtf2 { font-size: 11px; font-weight: 700; letter-spacing: .06em; color: var(--muted); }
+.lqtf2 { line-height: 1.35; font-size: 11px; font-weight: 700; letter-spacing: .06em; color: var(--muted); }
 .lqc b { display: block; font-size: 15px; font-weight: 700; color: var(--fg); }
 .lqc span { font-size: 12px; color: var(--muted); }
 .lqf b, .lqe { color: var(--muted) !important; font-weight: 500; }
@@ -417,7 +417,7 @@ html::after { content: ""; position: fixed; top: 0; left: 0; right: 0; height: e
 .jbar { height: 18px; padding: 2px; border: 1.5px solid var(--bar-line); border-radius: 999px; background: transparent; }
 .jbar i { border-radius: 999px; background: var(--bar-fill); }
 /* pływająca nawigacja */
-.nav { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); width: min(calc(100% - 104px), 280px); height: 46px; padding: 0 5px; border-radius: 999px; background: var(--nav-bg); background: color-mix(in srgb, var(--nav-bg) 84%, transparent); -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%); display: flex; align-items: center; justify-content: space-around; box-shadow: 0 12px 32px -12px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.28), 0 0 0 1px rgba(128,134,132,.3); z-index: 30; }
+.nav { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom, 0px) * .5 + 4px); width: min(calc(100% - 104px), 280px); height: 46px; padding: 0 5px; border-radius: 999px; background: var(--nav-bg); background: color-mix(in srgb, var(--nav-bg) 84%, transparent); -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%); display: flex; align-items: center; justify-content: space-around; box-shadow: 0 12px 32px -12px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.28), 0 0 0 1px rgba(128,134,132,.3); z-index: 30; }
 .nb { width: 38px; height: 38px; transition: background .2s, color .2s; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--nav-ic); display: flex; align-items: center; justify-content: center; }
 .nb.on { background: var(--acc); color: #020202; }
 .embed .nav, .embed #btnBack { display: none !important; }
@@ -1911,9 +1911,21 @@ function rowHtml(d) {
 function condHtml(ok, text) { return `<div class="cond"><span class="ck ${ok === true ? 'ok' : ok === false ? 'no' : 'na'}">${svgI(ok === true ? ICO.check : ok === false ? ICO.x : ICO.dash, 12, 3)}</span><span>${text}</span></div>`; }
 // strefa przebita ceną na żywo, ale bez zamknięcia świecy za nią: zostaje, oznaczona "przebita" (wygaśnie dopiero po zamknięciu)
 const zPierced = (x, px) => px > 0 && (x.dir < 0 ? px > x.top : px < x.bottom);
-const zoneRow = (x, px) => `<div class="zone"><span class="zdot ${x.dir < 0 ? 'sup' : 'dem'}"></span><div class="zmain"><div class="ztype">${x.kind} ${x.tf} <small>${x.dir < 0 ? 'podaż' : 'popyt'}</small>${zPierced(x, px) ? `<span class="tested">przebita, czeka na zamknięcie ${x.tf}</span>` : x.tested ? '<span class="tested">testowana</span>' : ''}</div><div class="zrange">${fmtPrice(x.bottom)} – ${fmtPrice(x.top)}</div>${x.touches ? `<div class="zmeta">${x.touches} ${plTouch(x.touches)} · ostatnie ${agoTxt(x.lastTouch, Date.now())}</div>` : ''}</div><div class="zdist ${x.dir < 0 ? 'down' : 'up'}">${x.dist === 0 ? 'w strefie' : fmtPct(x.dist)}</div></div>`;
+const zoneRow = (x, px) => `<div class="zone"><span class="zdot ${x.dir < 0 ? 'sup' : 'dem'}"></span><div class="zmain"><div class="ztype">${x.kind} ${x.tf} <small>${x.dir < 0 ? 'podaż' : 'popyt'}${x.nm > 1 ? ' · ' + x.nm + ' strefy razem' : ''}</small>${zPierced(x, px) ? `<span class="tested">przebita, czeka na zamknięcie ${x.tf}</span>` : x.tested ? '<span class="tested">testowana</span>' : ''}</div><div class="zrange">${fmtPrice(x.bottom)} – ${fmtPrice(x.top)}</div>${x.touches ? `<div class="zmeta">${x.touches} ${plTouch(x.touches)} · ostatnie ${agoTxt(x.lastTouch, Date.now())}</div>` : ''}</div><div class="zdist ${x.dir < 0 ? 'down' : 'up'}">${x.dist === 0 ? 'w strefie' : fmtPct(x.dist)}</div></div>`;
+function zMerge(list, px, side) {
+  const out = [];
+  for (const x of list) {
+    const m = out.find(y => y.kind === x.kind && y.tf === x.tf && y.dir === x.dir && Math.min(y.top, x.top) - Math.max(y.bottom, x.bottom) >= 0.5 * Math.min(y.top - y.bottom, x.top - x.bottom));
+    if (!m) { out.push(Object.assign({}, x, { nm: 1 })); continue; }
+    m.bottom = Math.min(m.bottom, x.bottom); m.top = Math.max(m.top, x.top); m.nm++;
+    m.tested = m.tested || x.tested; m.touches = Math.max(m.touches || 0, x.touches || 0) || m.touches; m.lastTouch = Math.max(m.lastTouch || 0, x.lastTouch || 0) || m.lastTouch;
+    m.dist = side === 'in' ? 0 : ((side === 'up' ? m.bottom : m.top) / px - 1) * 100;
+  }
+  return out;
+}
 function zonesHtml(d) {
-  const z = d.zn; if (!z) return '';
+  const z0 = d.zn; if (!z0) return '';
+  const z = { above: zMerge(z0.above, d.last, 'up'), inside: zMerge(z0.inside, d.last, 'in'), below: zMerge(z0.below, d.last, 'dn') };
   const none = '<div class="zone zempty">brak niewypełnionych stref</div>';
   let h = `<div class="lab">Strefy · OB i FVG na 1H i 4H</div><div class="zones"><div class="zside">Nad ceną</div>${z.above.length ? z.above.slice().reverse().map(x => zoneRow(x, d.last)).join('') : none}<div class="znow"><span>Cena</span><span>${fmtPrice(d.last)}</span></div>${z.inside.map(x => zoneRow(x, d.last)).join('')}<div class="zside">Pod ceną</div>${z.below.length ? z.below.map(x => zoneRow(x, d.last)).join('') : none}</div>`;
   for (const r of (d.rx || [])) {
@@ -1961,18 +1973,24 @@ function lqHtml(d) {
   for (const g of G.slice(0, 3)) {
     const low = g.side === 'L', it = g.items.slice().sort((x, y) => (low ? x.level - y.level : y.level - x.level)), top = it[0], n = it.length, sw = g.kind === 'sweep';
     const what = n === 1 ? (low ? 'dołek ' : 'szczyt ') + fmtPrice(top.level) + ' z ' + dm(top.since) : n + ' ' + plw(n, low) + (low ? ' (najniższy ' : ' (najwyższy ') + fmtPrice(top.level) + ')';
-    const dir = low ? 'pod' : 'nad', back = low ? 'nad' : 'pod';
-    const when = g.ago === 0 ? '' : g.ago === 1 ? ' Wczoraj.' : ' ' + g.ago + ' dni temu.';
+    const whatI = n === 1 ? (low ? 'dołkiem ' : 'szczytem ') + fmtPrice(top.level) + ' z ' + dm(top.since) : n + ' ' + (low ? 'dołkami' : 'szczytami') + (low ? ' (najniższy ' : ' (najwyższy ') + fmtPrice(top.level) + ')';
+    const dir = low ? 'pod' : 'nad', back = low ? 'nad' : 'pod', go = low ? 'zeszła' : 'weszła', ni = n === 1 ? 'nim' : 'nimi';
+    const lv = it.map(x => x.level), px = d.last;
+    const isBack = low ? px > Math.max(...lv) : px < Math.min(...lv), isBeyond = low ? px < Math.min(...lv) : px > Math.max(...lv);
+    const when = g.ago === 0 ? 'na ostatniej dziennej świecy' : g.ago === 1 ? 'wczoraj' : g.ago + ' dni temu';
+    const now = ` (${fmtPrice(px)})`;
     let t;
-    if (g.forming) t = sw ? `Cena ${low ? 'zeszła' : 'weszła'} ${dir} ${what} i wróciła ${back}. Zamknięcie dnia (${close1d}) pokaże, czy to tylko knot.`
-                         : `Cena zeszła ${dir} ${what}`.replace('zeszła nad', 'weszła nad') + ` i nadal tam jest (najdalej ${fmtPrice(top.wickX)}). Zamknięcie dnia (${close1d}) pokaże, czy ${n === 1 ? 'poziom został przebity' : 'poziomy zostały przebite'}.`;
-    else t = sw ? `Knot ${low ? 'zszedł' : 'wszedł'} ${dir} ${what}, a świeca zamknęła się z powrotem ${back}.${when}` : `Świeca zamknęła się ${dir} ${what}: ${n === 1 ? 'poziom przebity' : 'poziomy przebite'}.${when}`;
+    if (g.forming) t = sw ? `Cena ${go} ${dir} ${what} i wróciła ${back}. Zamknięcie dnia (${close1d}) pokaże, czy to tylko knot.`
+                         : `Cena ${go} ${dir} ${what} i nadal tam jest (najdalej ${fmtPrice(top.wickX)}). Zamknięcie dnia (${close1d}) pokaże, czy ${n === 1 ? 'poziom został przebity' : 'poziomy zostały przebite'}.`;
+    else if (sw) t = `Knot ${when === 'na ostatniej dziennej świecy' ? 'ostatniej świecy' : when} ${low ? 'zszedł' : 'wszedł'} ${dir} ${what}, ale świeca zamknęła się z powrotem ${back} ${ni}.` + (isBeyond ? ` Teraz cena jest znowu ${dir} ${ni}${now}.` : '');
+    else t = `${n === 1 ? 'Poziom przebity' : 'Poziomy przebite'} ${when}: świeca zamknęła się ${dir} ${whatI}.` + (isBack ? ` Teraz cena jest z powrotem ${back} ${ni}${now}.` : isBeyond ? ` Cena jest nadal ${dir} ${ni}${now}.` : ` Teraz cena jest między poziomami${now}.`);
     ev.push(['1D', t, low]);
   }
-  const rows = [];
+  const rows = [], pk = v => v ? v.price : null;
   for (const tf of ['1H', '4H', '1D']) {
     const x = L[tf]; if (!x) continue;
-    rows.push([tf, x.above, x.below]);
+    const same = rows.find(r => pk(r[1]) === pk(x.above) && pk(r[2]) === pk(x.below));
+    same ? (same[0] += ' + ' + tf) : rows.push([tf, x.above, x.below]);
     if (tf !== '1D') for (const sw of x.sweeps) { const low = sw.side !== 'H';
       ev.push([tf, `Cena zeszła ${low ? 'pod' : 'nad'} ${low ? 'dołek' : 'szczyt'} ${fmtPrice(sw.price)}`.replace('zeszła nad', 'weszła nad') + (sw.back ? ` i wróciła ${low ? 'nad' : 'pod'}. Zamknięcie świecy ${tf} potwierdzi albo nie.` : `, nadal jest ${low ? 'pod' : 'nad'} nim.`), low]); }
     for (const k of ['above', 'below']) if (x[k] && x[k].near && !x.sweeps.length) ev.push([tf, `Cena blisko ${k === 'above' ? 'szczytu' : 'dołka'} ${fmtPrice(x[k].price)} (${fmtPct(x[k].dist)}).`, k === 'below']);
