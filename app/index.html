@@ -240,6 +240,20 @@ a { color: inherit; }
 .brand .ibtn { flex: none; }
 .chip.pb { background: var(--gold-soft); color: var(--gold); }
 .zmeta { margin-top: 1px; font-size: 11.5px; color: var(--muted); }
+.lqt { padding: 4px 0; }
+.lqr { display: grid; grid-template-columns: 38px 1fr 1fr; gap: 8px; align-items: center; padding: 8px 12px; }
+.lqr + .lqr { border-top: 1px solid var(--line); }
+.lqhd { font-size: 11px; font-weight: 600; color: var(--muted); padding-bottom: 4px; }
+.lqhd small { display: block; font-weight: 500; font-size: 10.5px; opacity: .8; }
+.lqtf2 { font-size: 11px; font-weight: 700; letter-spacing: .06em; color: var(--muted); }
+.lqc b { display: block; font-size: 15px; font-weight: 700; color: var(--fg); }
+.lqc span { font-size: 12px; color: var(--muted); }
+.lqf b, .lqe { color: var(--muted) !important; font-weight: 500; }
+.lqe { font-size: 15px; }
+.react.lqev { display: block; margin-top: 0; margin-bottom: 10px; }
+.lqevh { font-size: 13.5px; font-weight: 700; margin-bottom: 6px; }
+.lqi { display: flex; gap: 9px; align-items: baseline; padding: 4px 0; }
+.lqtf { flex: none; font-size: 10.5px; font-weight: 800; letter-spacing: .05em; padding: 2px 6px; border-radius: 6px; background: rgba(127,140,170,.18); }
 .note { margin-top: 8px; font-size: 11.5px; line-height: 1.45; color: var(--muted); }
 .react.pb { background: var(--gold-soft); }
 .react.pb .ic { background: var(--gold); color: #020202; }
@@ -677,8 +691,8 @@ html:not(.skin-fold):not(.skin-nav).dark .t2 .p-trig, html:not(.skin-fold):not(.
 html:not(.skin-fold):not(.skin-nav).dark .react.pbk { background:#ffffff; } html:not(.skin-fold):not(.skin-nav).dark .react.pbk b { color:#0b1636; } html:not(.skin-fold):not(.skin-nav).dark .react.pbk .t { color:#4b5677; } html:not(.skin-fold):not(.skin-nav).dark .react.pbk .ic { background:#2563eb; color:#fff; }
 html:not(.skin-fold):not(.skin-nav).light .react.pbk { background:#1e2a6b; } html:not(.skin-fold):not(.skin-nav).light .react.pbk b { color:#fff; } html:not(.skin-fold):not(.skin-nav).light .react.pbk .t { color:#c3cbe6; } html:not(.skin-fold):not(.skin-nav).light .react.pbk .ic { background:#fff; color:#1e2a6b; }
 html:not(.skin-fold):not(.skin-nav) .lqg .react { padding:12px 14px; border-radius:18px; }
-html:not(.skin-fold):not(.skin-nav).dark .lqg .react { background:#dfe3ec; } html:not(.skin-fold):not(.skin-nav).dark .lqg .react b, html:not(.skin-fold):not(.skin-nav).dark .lqg .react .ic { color:#0b1636; } html:not(.skin-fold):not(.skin-nav).dark .lqg .react .t { color:#4b5677; } html:not(.skin-fold):not(.skin-nav).dark .lqg .react.pb .ic { background:#0b1636; color:#fff; }
-html:not(.skin-fold):not(.skin-nav).light .lqg .react { background:linear-gradient(145deg,#3d6bf0,#2546b8); } html:not(.skin-fold):not(.skin-nav).light .lqg .react b, html:not(.skin-fold):not(.skin-nav).light .lqg .react .ic { color:#fff; } html:not(.skin-fold):not(.skin-nav).light .lqg .react .t { color:#dbe4ff; } html:not(.skin-fold):not(.skin-nav).light .lqg .react.pb .ic { background:#fff; color:#2546b8; }
+html:not(.skin-fold):not(.skin-nav).dark .lqg .react { background:#dfe3ec; } html:not(.skin-fold):not(.skin-nav).dark .lqg .react b, html:not(.skin-fold):not(.skin-nav).dark .lqg .react .ic { color:#0b1636; } html:not(.skin-fold):not(.skin-nav).dark .lqg .react .t { color:#4b5677; } html:not(.skin-fold):not(.skin-nav).dark .lqg .lqevh, html:not(.skin-fold):not(.skin-nav).dark .lqg .lqtf { color:#0b1636; } html:not(.skin-fold):not(.skin-nav).dark .lqg .react.pb .ic { background:#0b1636; color:#fff; }
+html:not(.skin-fold):not(.skin-nav).light .lqg .react { background:linear-gradient(145deg,#3d6bf0,#2546b8); } html:not(.skin-fold):not(.skin-nav).light .lqg .react b, html:not(.skin-fold):not(.skin-nav).light .lqg .react .ic { color:#fff; } html:not(.skin-fold):not(.skin-nav).light .lqg .react .t { color:#e6ecff; } html:not(.skin-fold):not(.skin-nav).light .lqg .lqevh, html:not(.skin-fold):not(.skin-nav).light .lqg .lqtf { color:#fff; } html:not(.skin-fold):not(.skin-nav).light .lqg .lqtf { background:rgba(255,255,255,.2); } html:not(.skin-fold):not(.skin-nav).light .lqg .react.pb .ic { background:#fff; color:#2546b8; }
 </style>
 </head>
 <body>
@@ -1936,32 +1950,43 @@ function moodHtml() {
 }
 function lqHtml(d) {
   const L = d.lq; if (!L || (!L['1D'] && !L['1H'] && !L['4H'])) return '';
-  const row = (lab, sub, x, eq) => x ? `<div class="zone"><span class="zdot lq"></span><div class="zmain"><div class="ztype">${lab} <small>${sub}</small>${x.equal ? `<span class="eqt">${eq} (${x.n})</span>` : ''}</div><div class="zrange">${fmtPrice(x.price)}</div></div><div class="zdist">${fmtPct(x.dist)}</div></div>` : `<div class="zone zempty">brak niezdjętych ${eq === 'równe szczyty' ? 'szczytów' : 'dołków'}</div>`;
-
   const dm = t => new Date(t * 1000).toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit' });
+  const nx = new Date(); nx.setUTCHours(24, 0, 0, 0);
+  const close1d = nx.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+  const ev = [];
+  const plw = (n, low) => { const f = n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14); return low ? (f ? 'dołki' : 'dołków') : (f ? 'szczyty' : 'szczytów'); };
+  // 1D: zdjęcia z ostatnich 3 świec
   const G = [];
   for (const w of d.sw1d || []) { const g = G.find(x => x.side === w.side && x.ago === w.ago && x.kind === w.kind); g ? g.items.push(w) : G.push({ side: w.side, ago: w.ago, kind: w.kind, forming: w.forming, items: [w] }); }
-  let swh = '';
-  for (const g of G.slice(0, 4)) {
+  for (const g of G.slice(0, 3)) {
     const low = g.side === 'L', it = g.items.slice().sort((x, y) => (low ? x.level - y.level : y.level - x.level)), top = it[0], n = it.length, sw = g.kind === 'sweep';
-    const when = g.ago === 0 ? (g.forming ? 'dziś (świeca 1D trwa)' : 'na ostatniej zamkniętej świecy') : g.ago === 1 ? 'wczoraj' : g.ago + ' dni temu';
-    const lv = low ? 'dołek' : 'szczyt';
-    const title = (sw ? 'Sweep 1D' : g.forming ? 'Przebicie 1D (świeca trwa)' : 'Przebicie 1D') + ': ' + (n === 1 ? lv + ' ' + fmtPrice(top.level) : 'zdjęto ' + n + ' ' + (low ? 'dołki' : 'szczyty') + ', skrajny ' + fmtPrice(top.level));
-    const lvls = n === 1 ? 'Poziom z ' + dm(top.since) + ' (' + (low ? 'stopy longów' : 'stopy shortów') + ')' : 'Poziomy: ' + it.map(x => fmtPrice(x.level) + ' (' + dm(x.since) + ')').join(', ') + ' (' + (low ? 'stopy longów' : 'stopy shortów') + ')';
-    const sinceMore = Math.abs(top.sinceX / top.wickX - 1) > 0.001 ? ' Od tego czasu ' + (low ? 'najniżej ' : 'najwyżej ') + fmtPrice(top.sinceX) + '.' : '';
-    const wick = (sw ? 'Knot świecy sięgnął ' : 'Świeca sięgnęła ') + fmtPrice(top.wickX) + ' (' + fmtPct(top.wick).replace('+', '') + ' ' + (low ? 'pod' : 'nad') + ' poziomem ' + fmtPrice(top.level) + ').' + sinceMore;
-    const tail = sw ? (g.forming ? ' Cena jest z powrotem ' + (low ? 'nad' : 'pod') + ' poziomem; zamknięcie dnia (00:00 UTC) potwierdzi albo nie.' : ' Świeca zamknęła się z powrotem ' + (low ? 'nad' : 'pod') + ' poziomem.') : (g.forming ? ' Cena jest teraz ' + (low ? 'pod' : 'nad') + ' poziomem. Jeśli świeca zamknie się za nim (00:00 UTC), będzie to przebicie, a nie sweep z powrotem.' : ' Świeca zamknęła się za poziomem: to przebicie, nie sweep z powrotem.');
-    swh += `<div class="react ${sw ? 'pb' : ''}"><span class="ic">${sw ? '⚡' : '↯'}</span><div><b>${title}</b><span class="t">${lvls} zdjęt${n === 1 ? 'y' : 'e'} ${when}. ${wick}${tail}</span></div></div>`;
+    const what = n === 1 ? (low ? 'dołek ' : 'szczyt ') + fmtPrice(top.level) + ' z ' + dm(top.since) : n + ' ' + plw(n, low) + (low ? ' (najniższy ' : ' (najwyższy ') + fmtPrice(top.level) + ')';
+    const dir = low ? 'pod' : 'nad', back = low ? 'nad' : 'pod';
+    const when = g.ago === 0 ? '' : g.ago === 1 ? ' Wczoraj.' : ' ' + g.ago + ' dni temu.';
+    let t;
+    if (g.forming) t = sw ? `Cena ${low ? 'zeszła' : 'weszła'} ${dir} ${what} i wróciła ${back}. Zamknięcie dnia (${close1d}) pokaże, czy to tylko knot.`
+                         : `Cena zeszła ${dir} ${what}`.replace('zeszła nad', 'weszła nad') + ` i nadal tam jest (najdalej ${fmtPrice(top.wickX)}). Zamknięcie dnia (${close1d}) pokaże, czy ${n === 1 ? 'poziom został przebity' : 'poziomy zostały przebite'}.`;
+    else t = sw ? `Knot ${low ? 'zszedł' : 'wszedł'} ${dir} ${what}, a świeca zamknęła się z powrotem ${back}.${when}` : `Świeca zamknęła się ${dir} ${what}: ${n === 1 ? 'poziom przebity' : 'poziomy przebite'}.${when}`;
+    ev.push(['1D', t, low]);
   }
-  if (swh) swh = '<div class="lab">Zbieranie płynności 1D · ostatnie 3 świece</div><div class="lqg">' + swh + '</div><div class="note">Opis, nie sygnał. Nasze testy sweep i reclaim na 1H, 4H i 1D (21.11.2026) nie wykazały przewagi nad losowym wejściem: na 1D wynik był lepszy od losowego w obu wariantach, ale przedział 99% obejmował zero.</div>';
-  let h = swh + '<div class="lab">Płynność · szacunek ze struktury</div><div class="zones">', msgs = '';
-  for (const tf of ['1D', '1H', '4H']) {
+  const rows = [];
+  for (const tf of ['1H', '4H', '1D']) {
     const x = L[tf]; if (!x) continue;
-    h += `<div class="zside">${tf}</div>${row('Szczyt nad ceną', 'stopy shortów', x.above, 'równe szczyty')}${row('Dołek pod ceną', 'stopy longów', x.below, 'równe dołki')}`;
-    if (tf !== '1D') for (const sw of x.sweeps) msgs += `<div class="react pb"><span class="ic">⚡</span><div><b>Zbieranie płynności ${tf}</b><span class="t">Cena weszła ${sw.side === 'H' ? 'ponad niezdjęty szczyt' : 'pod niezdjęty dołek'} ${fmtPrice(sw.price)} (${sw.side === 'H' ? 'stopy shortów' : 'stopy longów'}). ${sw.back ? `<b>Cena wróciła ${sw.side === 'H' ? 'pod' : 'nad'} poziom</b>; zamknięcie świecy ${tf} potwierdzi albo nie.` : `Cena jest nadal ${sw.side === 'H' ? 'nad' : 'pod'} poziomem.`}</span></div></div>`;
-    for (const [k, nm] of [['above', 'szczytu'], ['below', 'dołka']]) if (x[k] && x[k].near && !x.sweeps.length) msgs += `<div class="react pb"><span class="ic">≈</span><div><b>Cena blisko płynności ${tf}</b><span class="t">Zbliża się do niezdjętego ${nm} ${fmtPrice(x[k].price)} (${fmtPct(x[k].dist)}).</span></div></div>`;
+    rows.push([tf, x.above, x.below]);
+    if (tf !== '1D') for (const sw of x.sweeps) { const low = sw.side !== 'H';
+      ev.push([tf, `Cena zeszła ${low ? 'pod' : 'nad'} ${low ? 'dołek' : 'szczyt'} ${fmtPrice(sw.price)}`.replace('zeszła nad', 'weszła nad') + (sw.back ? ` i wróciła ${low ? 'nad' : 'pod'}. Zamknięcie świecy ${tf} potwierdzi albo nie.` : `, nadal jest ${low ? 'pod' : 'nad'} nim.`), low]); }
+    for (const k of ['above', 'below']) if (x[k] && x[k].near && !x.sweeps.length) ev.push([tf, `Cena blisko ${k === 'above' ? 'szczytu' : 'dołka'} ${fmtPrice(x[k].price)} (${fmtPct(x[k].dist)}).`, k === 'below']);
   }
-  return h + '</div>' + msgs + '<div class="note">Szacunek ze struktury (niezdjęte szczyty i dołki pivotów), nie realne zlecenia ani mapa likwidacji.</div>';
+  const cell = (x, eq) => {
+    if (!x) return '<div class="lqc lqe">—</div>';
+    const far = Math.abs(x.dist) > 25;
+    return `<div class="lqc${far ? ' lqf' : ''}"><b>${fmtPct(x.dist)}</b><span>${fmtPrice(x.price)}${x.equal ? ' · ' + eq + ' ×' + x.n : ''}</span></div>`;
+  };
+  let h = '<div class="lab">Płynność · gdzie stoją stopy</div>';
+  if (ev.length) h += '<div class="lqg"><div class="react pb lqev"><div class="lqevh">Co się dzieje teraz</div>' + ev.map(([tf, t]) => `<div class="lqi"><span class="lqtf">${tf}</span><span class="t">${t}</span></div>`).join('') + '</div></div>';
+  h += '<div class="zones lqt"><div class="lqr lqhd"><div></div><div>Nad ceną<small>stopy shortów</small></div><div>Pod ceną<small>stopy longów</small></div></div>'
+     + rows.map(([tf, a, b]) => `<div class="lqr"><div class="lqtf2">${tf}</div>${cell(a, 'równe')}${cell(b, 'równe')}</div>`).join('') + '</div>';
+  return h + '<div class="note">Najbliższy niezdjęty szczyt i dołek na każdym interwale. Szary = daleko (ponad 25%). Szacunek ze struktury, nie realne zlecenia. Nasze testy zbierania płynności (21.11.2026) nie wykazały przewagi: to opis, nie sygnał.</div>';
 }
 function detailInner(d) {
   const g = (l, v) => `<div class="cell"><small>${l}</small><b class="${cls(v)}">${fmtPct(v)}</b></div>`;
