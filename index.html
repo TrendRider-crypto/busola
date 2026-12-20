@@ -18,6 +18,7 @@ body{margin:0;background:var(--ink);color:var(--ink);font:400 18px/1.5 "DM Sans 
 h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}
 h1,h2{font-weight:750;letter-spacing:-.045em;line-height:.96;text-wrap:balance}
 h1{font-size:clamp(54px,10.2vw,148px)}
+@media(min-width:901px) and (max-aspect-ratio:7/4){h1{font-size:clamp(54px,min(10.2vw,12.5vh),148px)}}   /* Fold i tablet poziomo: przycisk w pierwszym widoku */
 h2{font-size:clamp(40px,6.2vw,88px)}
 h3{font-size:23px;line-height:1.2;letter-spacing:-.02em;font-weight:700}
 a{color:inherit}
