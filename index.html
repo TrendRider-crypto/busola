@@ -426,7 +426,7 @@ function half(sg,col){const L=.79*sg,w=.085,y=.108,h=.045;const tip=[L,y,0],m=[0
   const P=i=>{const u=i/NC-.5,k=tr[Math.min(NC-1,i)];return k*u*.72+wob[i]*(1-.25*Math.abs(k))},bw=Math.max(5*q,st*.56);
   for(let i=0;i<NC;i++){const g=Math.max(0,Math.min(1,grow*2.2-i/NC*1.2)),e=1-Math.pow(1-g,3);if(!e)continue;
    const o=P(i),c=P(i+1),up=c>=o,m=(o+c)/2,h=Math.max(Math.abs(c-o)/2,.011)*e,x=(i+.5)*st-W*.01,hi=y(m+h+wk(i)*e),lo=y(m-h-wk(i+5)*e),a=y(m+h),b=y(m-h);
-   cx.fillStyle=up?"#34D399":"#FF6B74";cx.globalAlpha=e*.16;cx.fillRect(x-bw/2-4*q,a-4*q,bw+8*q,b-a+8*q);cx.globalAlpha=e;
+   cx.fillStyle=up?"#34D399":"#FF6B74";cx.globalAlpha=e;
    cx.fillRect(x-.9*q,hi,1.8*q,lo-hi);cx.beginPath();if(cx.roundRect)cx.roundRect(x-bw/2,a,bw,b-a,Math.min(3*q,(b-a)/2));else cx.rect(x-bw/2,a,bw,b-a);cx.fill()}
   cx.globalAlpha=1}
  function marks(){const v=trendOf(spin),n=pick!==null?pick:v>.45?"1":v<-.45?"-1":"0";btn.forEach(b=>{const on=b.dataset.t===n;if((b.getAttribute("aria-pressed")==="true")!==on)b.setAttribute("aria-pressed",on)})}
