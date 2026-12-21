@@ -433,6 +433,8 @@ function half(sg,col){const L=.79*sg,w=.085,y=.108,h=.045;const tip=[L,y,0],m=[0
   cx.strokeStyle="rgba(143,176,255,.22)";cx.beginPath();cx.moveTo(CW+.5,0);cx.lineTo(CW+.5,H);cx.stroke();
   const M=NC*4,pts=[];for(let j=0;j<=M;j++){const f=j/4,i0=Math.floor(f),t=f-i0,s=t*t*(3-2*t),val=P(i0)*(1-s)+P(i0+1)*s+.009*Math.sin(j*2.7)+.006*Math.sin(j*5.3+1);pts.push([j/M*CW,yv(val),val])}
   const n=Math.max(2,Math.round(pts.length*Math.min(1,grow*1.15)));const sh=pts.slice(0,n);
+  {const[lx,ly]=sh[n-1],dk=cx.createLinearGradient(0,0,0,H*.75);dk.addColorStop(0,"rgba(6,10,30,0)");dk.addColorStop(.28,"rgba(6,10,30,.62)");dk.addColorStop(1,"rgba(6,10,30,.5)");
+   cx.save();cx.globalCompositeOperation="destination-over";cx.beginPath();cx.moveTo(0,0);cx.lineTo(0,sh[0][1]);for(const[x,yy]of sh)cx.lineTo(x,yy);cx.lineTo(W,ly);cx.lineTo(W,0);cx.closePath();cx.fillStyle=dk;cx.fill();cx.restore()}
   const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,`rgba(${col},.38)`);g.addColorStop(1,`rgba(${col},.02)`);
   cx.beginPath();cx.moveTo(sh[0][0],H);for(const[x,yy]of sh)cx.lineTo(x,yy);cx.lineTo(sh[n-1][0],H);cx.closePath();cx.fillStyle=g;cx.fill();
   cx.beginPath();sh.forEach(([x,yy],k)=>k?cx.lineTo(x,yy):cx.moveTo(x,yy));cx.lineJoin="round";cx.lineCap="round";cx.strokeStyle=`rgb(${col})`;cx.lineWidth=2*q;cx.stroke();
