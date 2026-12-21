@@ -156,7 +156,7 @@ footer .row p{color:#C4CEE8;font-size:16px}
 /* tlo startu: trzy warstwy, ktorych widocznosc podaza za trendem */
 .tlo{position:absolute;inset:0;pointer-events:none}.tlo i{position:absolute;inset:0;opacity:0;will-change:opacity}
 .tlo{--x:76%;--y:60%;--rx:41vw;--ry:40vw;--bx:37vw;--by:34vw}
-@media(max-width:900px){.tlo{--x:50%;--y:calc(378px + 45.8vw);--rx:80vw;--ry:106vw;--bx:72vw;--by:91vw}}
+@media(max-width:900px){.tlo{--x:50%;--y:calc(378px + 45.8vw);--rx:80vw;--ry:106vw;--bx:72vw;--by:91vw;-webkit-mask:linear-gradient(180deg,transparent 360px,#000 calc(360px + 28vw));mask:linear-gradient(180deg,transparent 360px,#000 calc(360px + 28vw))}}
 .tlo .bok{opacity:1;background:radial-gradient(var(--bx) var(--by) at var(--x) var(--y),#2a5fed,#0a1230)}
 .tlo .wzr{background:radial-gradient(var(--rx) var(--ry) at var(--x) var(--y),#0e9a89,#0a1230)}
 .tlo .spa{background:radial-gradient(var(--rx) var(--ry) at var(--x) var(--y),#d33964,#0a1230)}
