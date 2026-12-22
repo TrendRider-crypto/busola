@@ -513,6 +513,18 @@ body.fold #btnWhy{background:#eef1f5;color:#1b2029;border-color:#eef1f5;font-wei
 html.light body.fold #btnWhy{background:#1b2029;color:#fff;border-color:#1b2029}
 body.fold #ivCard,body.fold #stCard{background:linear-gradient(180deg,var(--pg1),var(--pg2));border:1px solid var(--gl);border-radius:16px;box-shadow:inset 0 1px 0 var(--hi),var(--shd);padding:12px 14px;flex:none}
 body.fold #ivCard:empty{display:none}
+/* ekran decyzji */
+body.fold #ivCard,body.fold #stCard{display:none}
+body.fold #rcol #minis,body.fold #rcol #sbar{height:auto;flex:none}
+body.fold #rcol #sbar{padding:13px 14px}
+.dz{font-size:13px;line-height:1.35;color:var(--txt)}.dz-h{display:flex;justify-content:space-between;color:var(--mut);font-size:12.5px;margin-bottom:6px}
+.dz-t{font-size:19px;font-weight:700;line-height:1.18;letter-spacing:-.01em}.dz-s{margin-top:4px;color:var(--mut)}
+.dz-w{margin-bottom:8px;padding:7px 10px;border-radius:10px;background:var(--warnS);color:var(--warn);font-weight:600}
+.dz-e{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0 8px}.dz-e div{border-top:4px solid var(--trk);padding-top:5px;font-size:11.5px;color:var(--mut);white-space:nowrap}.dz-e .ok{border-color:var(--up);color:var(--txt)}.dz-e .now{border-color:var(--warn);color:var(--txt);font-weight:700}.dz-e .bad{border-color:var(--dn);color:var(--txt);font-weight:700}
+.dz-r{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--gl)}.dz-r span{color:var(--mut);flex:none}.dz-r b{text-align:right;font-weight:600}
+.dz-k{margin-top:4px;padding:9px 11px;border-radius:11px;background:var(--accS);font-size:12.5px}.dz-k b{display:block;font-size:16px}.dz-k i{display:block;margin-top:4px;font-style:normal;font-weight:600;color:var(--warn)}
+body.fold .dz .oc-i{margin-top:8px!important}body.fold #rcol .dz .oc-b{margin-top:9px}body.fold #rcol .dz .oc-b button{height:42px!important;min-height:42px!important;font-size:13px}
+.dz-n{margin-top:8px;font-size:11.5px;color:var(--mut)}
 body.fold .ivg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 body.fold .iv{text-align:center;padding:7px 4px;border:1px solid var(--gl);border-radius:10px;font-size:12.5px;background:rgba(0,0,0,.08)}
 body.fold .iv span{color:var(--mut);margin-right:3px}
@@ -675,6 +687,14 @@ html.glass.g-neon body.fold::after{content:"";position:fixed;inset:0;z-index:-1;
     radial-gradient(2px 2px at 29% 78%,rgba(255,255,255,.75),transparent 70%),radial-gradient(6px 6px at 42% 91%,rgba(251,146,60,.45),transparent 70%),radial-gradient(3px 3px at 56% 70%,rgba(196,181,253,.7),transparent 70%),
     radial-gradient(11px 11px at 68% 88%,rgba(251,146,60,.32),transparent 70%),radial-gradient(2px 2px at 79% 64%,rgba(255,255,255,.7),transparent 70%),radial-gradient(5px 5px at 90% 82%,rgba(244,114,182,.45),transparent 70%),
     radial-gradient(2px 2px at 4% 46%,rgba(147,197,253,.9),transparent 70%),radial-gradient(8px 8px at 97% 52%,rgba(129,140,248,.35),transparent 70%),radial-gradient(2px 2px at 52% 50%,rgba(255,255,255,.5),transparent 70%)}
+@media(max-height:760px) and (min-width:761px){.dz-t{font-size:16.5px}.dz{font-size:12.5px}.dz-e{margin:7px 0 5px}.dz-r{padding:3px 0}.dz-r br{display:none}.dz-r b{font-size:12px}.dz-k{padding:6px 10px}.dz-k b{font-size:14.5px}body.fold #rcol #sbar{padding:10px 12px}body.fold #rcol .dz .oc-b{position:sticky;bottom:0}body.fold #rcol .dz .oc-b button{height:38px!important;min-height:38px!important}.dz-n{font-size:11px;margin-top:6px}}
+@media(max-width:760px){
+  body.fold{overflow:auto}body.fold #app,body.fold.dr #app{display:flex;padding:8px 8px 84px;gap:8px}
+  body.fold #top{position:fixed;left:0;right:0;bottom:0;z-index:60;flex-direction:row;align-items:center;gap:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));overflow-x:auto;border:0;border-top:1px solid var(--gl);background:#1b2029!important;scrollbar-width:none}
+  body.fold #top .brand,body.fold #top .sp{display:none}body.fold #nav{flex-direction:row}body.fold #nav button,body.fold #btnSetP{width:68px;flex:none}
+  body.fold #tbar{order:0;flex-wrap:wrap;width:100%}body.fold #srchBox{flex:1 1 0}body.fold #banner{order:9;flex:1 0 100%;white-space:normal}body.fold #clock,body.fold #clk2{display:none!important}
+  body.fold #rcol{order:1;overflow:visible}body.fold #main{order:2;min-width:0}body.fold #side{order:3;height:auto}body.fold #rside{order:4}
+}
 @media (prefers-reduced-motion:reduce){html.glass.g-neon body.fold::before{animation:none}}
 /* logo: opalizujący gradient */
 html.glass.g-neon body.fold .brand b,html.glass.g-neon body.fold .brand .t1{background:linear-gradient(90deg,#7dd3fc,#c4b5fd 45%,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent!important}
@@ -2011,6 +2031,43 @@ const Engine = (() => {
   }
 
 
+  // ---------- Ekran decyzji (22.12.2026): na jakim etapie jest układ. Te same zasady co TRIGGER 2 (backtestT2), nic nowego nie liczymy ----------
+  // Etapy: dir = 1D/4H/1H niezgodne; corr = brak korekty (linii); zone = korekta, ale strefa nie dotknięta; in = strefa dotknięta, brak wybicia 15M;
+  // ok = wybicie 4 z 4 z ostatnich 24 godz. i pozycja nierozstrzygnięta; bad / done = stop / cel 2R w ostatnich 4 godz.
+  function trendAge(c, N, now) {
+    const a = analyze(c, N); if (!a.trend) return null;
+    let i = a.events.length - 1; while (i > 0 && a.events[i - 1].dir === a.trend) i--;
+    const e = a.events[i]; return e ? { dir: a.trend, ms: Math.max(0, now - c[e.idx].closeTime), least: i === 0 } : null;
+  }
+  async function decide(data, opts) {
+    const o = { N: 3, now: Date.now(), bufAtr: 0.1, lineMin: 6, lineFresh: 72, minRisk: 0.5, maxRisk: 3, ...opts };
+    const c15 = data['15m'], c1 = data['1h'], c4 = data['4h'], d1 = data['1d'];
+    if (!c15 || !c1 || !c4 || !d1 || c15.length < 80 || c1.length < 80 || c4.length < 60 || d1.length < 30) return { stage: 'na', dir: 0 };
+    const w = c => c.slice(-500), t = { d1: analyze(w(d1), o.N).trend, h4: analyze(w(c4), o.N).trend, h1: analyze(w(c1), o.N).trend, m15: analyze(w(c15), o.N).trend };
+    const age = { d1: trendAge(w(d1), o.N, o.now), h4: trendAge(w(c4), o.N, o.now) }, d = t.d1, price = c15[c15.length - 1].close, base = { t, age, price, dir: d };
+    if (!d || t.h4 !== d || t.h1 !== d) return { ...base, stage: 'dir' };
+    const sg = (await backtestT2(data, { N: o.N, live: o.now, endMs: o.now, liveBack: 24 * 3600e3 })).filter(x => x.ag4 && x.dir === d).pop();
+    if (sg) {
+      const rs = resolveTrade(sg, c15), out = { ...base, zone: { name: sg.zone }, entry: sg.entry, stop: sg.stop, sigT: sg.t };
+      if (rs.status === 'open') return { ...out, stage: 'ok' };
+      if (o.now - rs.exitTime < 4 * 3600e3) return { ...out, stage: rs.status === 'win' ? 'done' : 'bad' };
+    }
+    const V1 = d > 0 ? c1 : mirC(c1), ln = brLine(V1, c1.length, o), a4 = atrArr(w(c4)).slice(-1)[0], a1 = atrArr(w(c1)).slice(-1)[0];
+    const zs = [...zones(w(c4), o.N).map(z => ({ ...z, tf: '4H' })), ...zones(w(c1), o.N).map(z => ({ ...z, tf: '1H' }))].filter(z => !z.t1 && z.dir === d && (d > 0 ? z.bottom < price : z.top > price));
+    const dist = z => price > z.top ? price - z.top : price < z.bottom ? z.bottom - price : 0, zi = z => z && { name: z.kind + ' ' + z.tf, tf: z.tf, top: z.top, bottom: z.bottom, d: dist(z), pct: dist(z) / price * 100 };
+    zs.sort((x, y) => dist(x) - dist(y));
+    if (ln) {
+      const k0 = c15.findIndex(k => k.time >= ln.t1), cor = k0 < 0 ? [] : c15.slice(k0), hit = zs.find(z => cor.some(k => k.low <= z.top && k.high >= z.bottom));
+      if (hit) {
+        const V15 = d > 0 ? c15 : mirC(c15), lv = lineAt(ln, c15[c15.length - 1].time + 900) + o.bufAtr * ln.atr, mn = Math.min(...V15.slice(k0).map(k => k.low)), sv = mn - o.bufAtr * ln.atr, rk = (lv - sv) / a4;
+        return { ...base, stage: 'in', zone: zi(hit), entry: d > 0 ? lv : -lv, stop: d > 0 ? sv : -sv, riskOk: rk >= o.minRisk && rk <= o.maxRisk, over: V15[V15.length - 1].close > lv };
+      }
+    }
+    const z = zs[0]; if (!z) return { ...base, stage: ln ? 'zone' : 'corr', zone: null };
+    // plan wstępny: wejście na brzegu strefy (albo teraz, gdy cena już w niej jest), stop za strefą, nie bliżej niż 0,5 ATR(4H)
+    const en = dist(z) === 0 ? price : d > 0 ? z.top : z.bottom, far = d > 0 ? z.bottom - o.bufAtr * a1 : z.top + o.bufAtr * a1, mnR = o.minRisk * a4;
+    return { ...base, stage: ln ? 'zone' : 'corr', zone: zi(z), entry: en, stop: Math.abs(en - far) < mnR ? en - d * mnR : far, pre: true };
+  }
   // ---------- główny panel: sesje, komitet, planer, Time Machine ----------
   // Sesje (przybliżone, UTC): start/koniec w godzinach, dni tygodnia startu (0 = niedziela). Rynki tradycyjne stoją w weekend.
   const SESSIONS = [
@@ -2175,7 +2232,7 @@ const Engine = (() => {
     if (Math.abs(p4) <= 0.2 || Math.abs(oi4) <= 0.1) return 'flat';
     return p4 > 0 ? (oi4 > 0 ? 'lb' : 'sc') : (oi4 > 0 ? 'sb' : 'lu');
   }
-  return { dayChgAt, rankTag, flowLabel, backtestSR, SR_VARIANTS, srSplit, srBoot, srVerdict, srGroups, backtestBR, brGroups, BR_VARIANTS, backtestT2, t2Groups, dvLiq, rankStudy, rankStat, lineAt, lineScan, SESSIONS, sessionState, fmtDur, committee, sizing, timeMachine, backtestCoin, backtestDV, backtestDV3, dv3, dv3Long, dv3Groups, dvGroups, daVinci, trendFollow, btBaseline, btCompare, btStats, btGroups, aggFunding, derivState, derivReading, hurst, hurstState, findPivots, analyze, atrArr, zones, volumeProfile, sweeps, scoreSetup, makeSignal, isDuplicate, resolveTrade, journalStats };
+  return { dayChgAt, rankTag, flowLabel, backtestSR, SR_VARIANTS, srSplit, srBoot, srVerdict, srGroups, backtestBR, brGroups, BR_VARIANTS, backtestT2, decide, t2Groups, dvLiq, rankStudy, rankStat, lineAt, lineScan, SESSIONS, sessionState, fmtDur, committee, sizing, timeMachine, backtestCoin, backtestDV, backtestDV3, dv3, dv3Long, dv3Groups, dvGroups, daVinci, trendFollow, btBaseline, btCompare, btStats, btGroups, aggFunding, derivState, derivReading, hurst, hurstState, findPivots, analyze, atrArr, zones, volumeProfile, sweeps, scoreSetup, makeSignal, isDuplicate, resolveTrade, journalStats };
 })();
 // ===================== ENGINE-END =====================
 
@@ -2824,7 +2881,7 @@ if (typeof document !== 'undefined') (() => {
         try {
           const cs = await computeSetup(c.sym);
           S.trends[c.sym] = Object.fromEntries(Object.entries(cs.tr).map(([k, v]) => [k, { trend: v.trend }]));
-          S.scores[c.sym] = summ(cs.res)
+          S.scores[c.sym] = summ(cs.res, cs.dec)
           SPK[c.sym] = ((cs.tr['1h'] && cs.tr['1h'].c) || []).slice(-24).map(k => k.close); flowNote(c.sym, cs); await t2Live(c.sym, cs); D1C[c.sym] = cs.tr['1d'] ? cs.tr['1d'].c : null; PXC[c.sym] = cs.price;
           logSignal(c.sym, cs); structObs(c.sym, cs);
         } catch (e) { S.trends[c.sym] = null; }
@@ -2861,7 +2918,7 @@ if (typeof document !== 'undefined') (() => {
     $('list').innerHTML = L.map((c, i) => {
       const tr = S.trends[c.sym], sc = S.scores[c.sym];
       if (CARDS) { const nm = c.sym.replace('USDT', ''), sp = SPK[c.sym], px = c.last || (sp && sp.length ? sp[sp.length - 1] : 0);
-        return `<div class="row ${c.sym === S.sel ? 'sel' : ''}" data-s="${c.sym}"><div class="r1"><b class="tk">${i + 1}. ${nm}</b>${sc ? `<span class="sc ${sc.cls}">${sc.status}</span>` : ''}</div><div class="rm"><div class="rp"><b>${px ? fmt(px) : '–'}</b><span class="c ${c.chg >= 0 ? 'up' : 'dn'}">${c.chg >= 0 ? '+' : ''}${c.chg.toFixed(1).replace('.', ',')}%</span></div>${sparkSvg(sp)}</div><div class="r2"><span class="seg4">${TFS.map(([k]) => { const t = tr && tr[k] ? tr[k].trend : 0; return `<i class="${t === 1 ? 'u' : t === -1 ? 'd' : ''}"></i>`; }).join('')}</span><b class="scn">${sc ? sc.score : ''}</b></div></div>`; }
+        return `<div class="row ${c.sym === S.sel ? 'sel' : ''}" data-s="${c.sym}"><div class="r1"><b class="tk">${i + 1}. ${nm}</b>${sc ? `<span class="sc ${sc.sc}">${sc.sl}</span>` : ''}</div><div class="rm"><div class="rp"><b>${px ? fmt(px) : '–'}</b><span class="c ${c.chg >= 0 ? 'up' : 'dn'}">${c.chg >= 0 ? '+' : ''}${c.chg.toFixed(1).replace('.', ',')}%</span></div>${sparkSvg(sp)}</div><div class="r2"><span class="seg4">${TFS.map(([k]) => { const t = tr && tr[k] ? tr[k].trend : 0; return `<i class="${t === 1 ? 'u' : t === -1 ? 'd' : ''}"></i>`; }).join('')}</span><b class="scn">${tr ? (n => n + '/4')(Math.max(TFS.filter(([k]) => tr[k] && tr[k].trend === 1).length, TFS.filter(([k]) => tr[k] && tr[k].trend === -1).length)) : ''}</b></div></div>`; }
       return `<div class="row ${c.sym === S.sel ? 'sel' : ''}" data-s="${c.sym}"><span class="s"><button type="button" class="fav${favHas(c.sym) ? ' on' : ''}" data-fav="${c.sym}" title="Ulubione" aria-label="Ulubione ${c.sym.replace('USDT', '')}">${favHas(c.sym) ? '★' : '☆'}</button>${c.sym.replace('USDT', '')}<small>/USDT</small>${sc ? `<span class="sc ${sc.cls}">${sc.score} ${sc.status}</span>` : ''}</span><span class="c ${c.chg >= 0 ? 'up' : 'dn'}">${c.chg >= 0 ? '+' : ''}${c.chg.toFixed(2)}%</span><span class="bd">${TFS.map(([k, l]) => badge(tr, k, l)).join('')}</span></div>`;
     }).join('');
   }
@@ -3153,15 +3210,19 @@ if (typeof document !== 'undefined') (() => {
     let pos = null; try { pos = await derivFor(sym, pxChg); } catch (e) { pos = null; }
     const dv = pos ? { f: Engine.aggFunding(pos.ex), oiChg: pos.oiChg, priceChg: pos.pxChg } : null;
     const res = Engine.scoreSetup({ use1w: U.use1w, hu, dv, t1w: tr['1w'].trend, t1d: tr['1d'].trend, t4h: tr['4h'].trend, price, atr4, zones, vp, c15, ev15, ls, macroActive: macroActive(), stale });
-    return { tr, res, zones, vp, price, atr4, pos };
+    let dec = null; try { dec = await Engine.decide({ sym, '15m': c15, '1h': c1, '4h': c4, '1d': tr['1d'].c }, { N: S.N, now: S.demo ? c15[c15.length - 1].closeTime + 1 : Date.now() }); } catch (e) { dec = null; }
+    return { tr, res, zones, vp, price, atr4, pos, dec };
   }
   const statusCls = r => r.status === 'TRIGGER' ? (r.bias > 0 ? 'up' : 'dn') : r.status === 'READY' ? 'acc' : r.status === 'WAIT' ? 'wr' : 'mu';
   const RANK = { TRIGGER: 5, READY: 4, WAIT: 3, IGNORUJ: 2, BRAK: 1, WSTRZYMAJ: 1, 'BRAK DANYCH': 0 };
-  const cmpScore = (a, b) => ((RANK[b.status] ?? -1) - (RANK[a.status] ?? -1)) || (b.score - a.score);
-  function summ(res) {
+  const STG = { ok: ['SPEŁNIONE', 'up'], in: ['W STREFIE', 'acc'], zone: ['CZEKA NA STREFĘ', 'wr'], corr: ['BRAK KOREKTY', 'mu'], bad: ['NIEAKTUALNY', 'mu'], done: ['ZAKOŃCZONY', 'mu'], dir: ['ROZBIEŻNE', 'mu'], na: ['BRAK DANYCH', 'mu'] };
+  const STGR = { ok: 6, in: 5, zone: 4, corr: 3, done: 2, bad: 2, dir: 1, na: 0 };
+  const cmpScore = (a, b) => ((STGR[b.stage] ?? -1) - (STGR[a.stage] ?? -1)) || ((RANK[b.status] ?? -1) - (RANK[a.status] ?? -1)) || (b.score - a.score);
+  function summ(res, dec) {
     const z = res.zone, dir = res.bias > 0 ? 'LONG' : res.bias < 0 ? 'SHORT' : '';
     const line = res.filters.length ? res.filters[0].msg : `${dir} · ${z ? z.kind + ' ' + z.tf + (z.d === 0 ? ', cena w strefie' : ', ' + z.d.toFixed(1) + ' ATR od strefy') : 'brak strefy'}`;
-    return { score: res.score, status: res.status, bias: res.bias, line, cls: statusCls(res) };
+    const st = dec && STG[dec.stage];
+    return { score: res.score, status: res.status, bias: res.bias, line, cls: statusCls(res), stage: dec ? dec.stage : null, sl: st ? st[0] : res.status, sc: st ? (dec.stage === 'ok' && dec.dir < 0 ? 'dn' : st[1]) : statusCls(res) };
   }
 
   // zgodność interwałów z kierunkiem i jedno zdanie powodu
@@ -3188,7 +3249,7 @@ if (typeof document !== 'undefined') (() => {
       const { tr, res, zones, vp, price, atr4, pos } = cs;
       renderDbar(sym, pos); if (pos) fillOi3(sym, price); S.cs = { sym, cs }; renderSbar(sym, cs);
       S.trends[sym] = Object.fromEntries(Object.entries(tr).map(([k, v]) => [k, { trend: v.trend }])); SPK[sym] = ((tr['1h'] && tr['1h'].c) || []).slice(-24).map(k => k.close);
-      S.scores[sym] = summ(res)
+      S.scores[sym] = summ(res, cs.dec)
       logSignal(sym, cs);
       zones.forEach(z => {
         z.d = (price > z.top ? price - z.top : price < z.bottom ? z.bottom - price : 0) / atr4;
@@ -3198,7 +3259,7 @@ if (typeof document !== 'undefined') (() => {
       const list = zones.slice(0, 5).map(z => `<div class="ev"><b class="${z.dir === 1 ? 'up' : 'dn'}">${z.kind} ${z.tf} ${z.dir === 1 ? '↑' : '↓'}</b> ${fmt(z.bottom)}–${fmt(z.top)} <small>${z.d === 0 ? 'cena w strefie' : z.d.toFixed(1) + ' ATR'}${z.f ? ' · ✓' + z.f : ''}</small></div>`).join('') || '<span class="mu">Brak aktywnych stref</span>';
       const LAY = [['Trend 1D/4H', 'trend'], ['Strefa 4H/1H', 'zone'], ['Volume Profile', 'vp'], ['Wejście 15M', 'entry'], ['Hurst 4H', 'hurst'], ['Funding / OI', 'deriv']].filter(([, k]) => res.layers[k]);
       const b1d = tr['1d'].trend, ar = t => t === 1 ? '↑' : t === -1 ? '↓' : '·';
-      el.innerHTML = `<div class="st ${statusCls(res)}">${res.status} <span class="mu" style="font-weight:400;font-size:12px">· wynik ${res.score}/100${res.mult.applied ? ` (baza ${res.base}, LS +${res.mult.pct}%)` : ''}</span></div>
+      el.innerHTML = `<div class="st" style="font-size:15px">Wynik pomocniczy ${res.score}/100 <span class="mu" style="font-weight:400;font-size:12px">${res.mult.applied ? ` (baza ${res.base}, LS +${res.mult.pct}%)` : ''}</span></div>
         <div>Kierunek: <b class="${res.bias > 0 ? 'up' : res.bias < 0 ? 'dn' : 'mu'}">${res.bias > 0 ? 'LONG' : res.bias < 0 ? 'SHORT' : 'brak'}</b> <small>(1D${ar(b1d)})</small></div>
         ${agreeBars(tr, res.bias)}${res.filters.map(x => `<div class="dn">⛔ ${x.msg}</div>`).join('')}${reasonLine(res, tr) ? `<div class="why1">${reasonLine(res, tr)}</div>` : ''}
         <div style="margin:8px 0 4px">${LAY.map(([n, k]) => `<div class="lay"><span>${n}</span><span class="bar"><i style="width:${res.layers[k].pts / res.layers[k].max * 100}%"></i></span><b>${res.layers[k].pts}/${res.layers[k].max}</b></div>`).join('')}
@@ -3306,7 +3367,7 @@ if (typeof document !== 'undefined') (() => {
     const el = $('jLP'); if (!el) return; const L = jlp().slice().sort((a, b) => b.t - a.t), D = L.filter(x => x.done);
     const avg = (a, k) => a.length ? a.reduce((s, x) => s + x[k], 0) / a.length : null, f = v => v == null ? '–' : pc(v);
     const st = (lab, a) => `<div class="jst"><span>${lab}</span><span>${a.length}</span><span>${a.length ? Math.round(a.filter(x => x.r5 > 0).length / a.length * 100) + '%' : '–'}</span><span>${f(avg(a, 'r1'))}</span><span>${f(avg(a, 'r3'))}</span><span>${f(avg(a, 'r5'))}</span><span>${a.length ? Math.round(a.filter(x => x.inv).length / a.length * 100) + '%' : '–'}</span></div>`;
-    el.innerHTML = `<div class="oc-h" style="margin-top:12px">Płynność D1 · najmocniejsze i najsłabsze z Ruchów dnia (cichy zapis, bez powiadomień)</div><div class="mu" style="font-size:11px;margin-bottom:6px">Test na historii (700 dni, 112 zdarzeń): nie działa, po 3 dniach średnio −1,4%. Zapis tylko do porównania na żywo. Zapis od 10.12.2026. Zdarzeń: ${L.length}, z wynikiem po 5 dniach: ${D.length}. Wnioski od ok. 30 zdarzeń z różnych dni. „Unieważnione” = cena wróciła za knot w ciągu 5 dni.</div>`
+    el.innerHTML = `<div class="oc-h" style="margin-top:12px">Płynność D1 · najmocniejsze i najsłabsze z Ruchów dnia (cichy zapis, bez powiadomień)</div><div style="font-size:12px;margin-bottom:6px"><b>Werdykt 20.12.2026: brak przewagi.</b> 51 zamkniętych, średnio −0,20R po kosztach.</div><div class="mu" style="font-size:11px;margin-bottom:6px">Test na historii (700 dni, 112 zdarzeń): nie działa, po 3 dniach średnio −1,4%. Zapis tylko do porównania na żywo. Zapis od 10.12.2026. Zdarzeń: ${L.length}, z wynikiem po 5 dniach: ${D.length}. Wnioski od ok. 30 zdarzeń z różnych dni. „Unieważnione” = cena wróciła za knot w ciągu 5 dni.</div>`
       + `<div class="jst"><span class="h">PŁYNNOŚĆ D1</span><span class="h">zdarz.</span><span class="h">na plus 5D</span><span class="h">1D</span><span class="h">3D</span><span class="h">5D</span><span class="h">unieważn.</span></div>`
       + st('Wszystkie', D) + st('Mocne ▲', D.filter(x => x.dir > 0)) + st('Słabe ▼', D.filter(x => x.dir < 0))
       + L.slice(0, 12).map(x => { const live = !x.done && PXC[x.sym] > 0 ? (PXC[x.sym] / x.entry - 1) * 100 * x.dir : null;
@@ -3360,7 +3421,7 @@ if (typeof document !== 'undefined') (() => {
       `<div class="mu" style="font-size:11px">${n < 30 ? `Mało danych (${n} zamkniętych): wnioski dopiero od ok. 30 zamkniętych sygnałów.${S.demo ? ' To dane syntetyczne, tylko do testu.' : ''}` : 'Wynik w R = wielokrotność ryzyka na transakcję (1R = odległość wejścia od stopu).'}</div>`;
     const stTxt = x => x.status === 'open' ? `<span class="wr">otwarty${x.mfe ? ' · MFE ' + x.mfe.toFixed(1) + 'R' : ''}</span>` : x.status === 'win' ? `<b class="up">${fR(x.r)}</b>` : x.status === 'loss' ? `<b class="dn">${fR(x.r)}</b>` : `<span class="${x.r >= 0 ? 'up' : 'dn'}">wygasł ${fR(x.r)}</span>`;
     const l2 = jl2(), n2 = Engine.journalStats(l2).n;
-    $('j2').innerHTML = `<div class="oc-h" style="margin-top:12px">TRIGGER 2 · cichy test na żywo (bez pieniędzy)</div><div class="mu" style="font-size:11px;margin-bottom:6px">Zapis od 3.12.2026. Na historii: 3 okresy na plus, okres IV–VI 2025 wyraźnie na minus. Te sygnały pokażą, ile TRIGGER 2 jest wart na nowych danych. ${n2 < 30 ? `Zamkniętych: ${n2}. Wnioski od ok. 30, a uczciwie od ok. 100 z wielu różnych dni.` : ''}</div>`
+    $('j2').innerHTML = `<div class="oc-h" style="margin-top:12px">TRIGGER 2 · cichy test na żywo (bez pieniędzy)</div><div style="font-size:12px;margin-bottom:6px"><b>Werdykt 20.12.2026: brak przewagi.</b> 113 zamkniętych, średnio −0,08R po kosztach.</div><div class="mu" style="font-size:11px;margin-bottom:6px">Zapis od 3.12.2026. Na historii: 3 okresy na plus, okres IV–VI 2025 wyraźnie na minus. Te sygnały pokażą, ile TRIGGER 2 jest wart na nowych danych. ${n2 < 30 ? `Zamkniętych: ${n2}. Wnioski od ok. 30, a uczciwie od ok. 100 z wielu różnych dni.` : ''}</div>`
       + `<div class="jst"><span class="h">TRIGGER 2</span><span class="h">zamk.</span><span class="h">wygr.</span><span class="h">suma</span><span class="h">śr.</span><span class="h">PF</span>${row('Wszystkie', l2)}${row('BTC 1D zgodny', l2.filter(x => x.btc === true))}${row('BTC 1D przeciw', l2.filter(x => x.btc === false))}${row('LONG', l2.filter(x => x.dir > 0))}${row('SHORT', l2.filter(x => x.dir < 0))}</div>`
       + ([...l2].reverse().slice(0, 30).map(x => `<div class="jrow"><span><b class="${x.dir > 0 ? 'up' : 'dn'}">${x.sym.replace('USDT', '')} ${x.dir > 0 ? '↑ LONG' : '↓ SHORT'}</b> <small>${fdate(x.t / 1000)} · ${esc(x.zone || '')}${x.btc === true ? ' · BTC zgodny' : x.btc === false ? ' · BTC przeciw' : ''}${x.sw && x.sw.length ? ' · sweep ' + x.sw.join('+') : ''}</small></span><span>${stTxt(x)}</span><small class="mu" style="grid-column:1/3">we ${fmt(x.entry)} · st ${fmt(x.stop)} · cel ${fmt(x.entry + x.dir * (x.rr || 2) * Math.abs(x.entry - x.stop))}</small></div>`).join('') || '<span class="mu">Jeszcze brak sygnałów TRIGGER 2. Zapisują się same przy każdym skanie.</span>');
     renderLP();
@@ -4360,7 +4421,7 @@ if (typeof document !== 'undefined') (() => {
     try {
       let ok = 0;
       for (const sym of syms) {
-        try { const cs = await computeSetup(sym); S.trends[sym] = Object.fromEntries(Object.entries(cs.tr).map(([k, v]) => [k, { trend: v.trend }])); S.scores[sym] = summ(cs.res); ok++; } catch (e) { /* zostaje poprzedni wynik */ }
+        try { const cs = await computeSetup(sym); S.trends[sym] = Object.fromEntries(Object.entries(cs.tr).map(([k, v]) => [k, { trend: v.trend }])); S.scores[sym] = summ(cs.res, cs.dec); ok++; } catch (e) { /* zostaje poprzedni wynik */ }
       }
       renderList(); renderTop3();
       info.hidden = false; info.textContent = `★ Skan ulubionych co ${$('selFavScan').value} min · ostatni ${new Date().toLocaleTimeString('pl-PL')} · ${ok}/${syms.length} coinów`;
@@ -4444,6 +4505,33 @@ if (typeof document !== 'undefined') (() => {
     $('btnScanSet').onclick = () => { $('scanSet').classList.toggle('open'); lab(); };
     new MutationObserver(lab).observe($('btnAuto'), { childList: true, characterData: true, subtree: true });
     $('selFavScan').addEventListener('change', lab); lab(); }
+  // Ekran decyzji: jedno zdanie, trzy etapy, poziom unieważnienia i ryzyko. Opis układu, nie sygnał.
+  const agoS = ms => { const m = Math.round(ms / 6e4); return m < 1 ? 'przed chwilą' : m < 60 ? m + ' min temu' : Math.round(m / 60) + ' godz. temu'; };
+  const ageS = a => { if (!a) return 'brak'; const h = a.ms / 3600e3; return `${a.dir > 0 ? '▲' : '▼'} ${a.least ? 'ponad ' : ''}${h < 48 ? Math.max(1, Math.floor(h)) + ' godz.' : Math.floor(h / 24) + ' dni'}`; };
+  function decHtml(cs) {
+    const D = cs.dec, res = cs.res; if (!D) return '<div class="dz-t">Nie udało się ocenić układu</div>';
+    const fm = v => v == null ? '–' : fmt(v), d = D.dir, now = S.demo ? cs.tr['15m'].c.slice(-1)[0].closeTime : Date.now(), up = d > 0, z = D.zone, p2 = v => v.toFixed(v < 1 ? 2 : 1).replace('.', ',');
+    const hold = res.filters.find(f => f.id === 'stale') || res.filters.find(f => f.id === 'macro'), bad3 = [['1D', D.t && D.t.d1], ['4H', D.t && D.t.h4], ['1H', D.t && D.t.h1]].map(([n, v]) => n + (v > 0 ? '▲' : v < 0 ? '▼' : '–')).join(' · ');
+    const T = {
+      na: ['Za mało danych', 'Ten coin ma za krótką historię.', ['', '', '']],
+      dir: ['Brak wspólnego kierunku', `${bad3}. Nie ma tu układu do śledzenia.`, ['bad', '', '']],
+      corr: ['Czekaj na korektę', `Kierunek jest zgodny, ale nie ma jeszcze wyraźnej korekty.`, ['ok', 'now', '']],
+      zone: ['Czekaj, cena jest poza strefą', z ? (z.d ? `Trwa korekta. Do strefy brakuje ${p2(z.pct)}%.` : 'Trwa korekta, strefa jest tuż przy cenie.') : 'Trwa korekta, ale nie ma strefy zgodnej z kierunkiem.', ['ok', 'now', '']],
+      in: [z && z.d === 0 ? 'Cena w strefie, brak potwierdzenia' : 'Strefa dotknięta, brak potwierdzenia', D.over ? 'Cena przebiła linię korekty, ale nie wszystkie warunki są spełnione.' : `Czekamy na zamknięcie 15M ${up ? 'nad' : 'pod'} ${fm(D.entry)}.`, ['ok', 'ok', 'now']],
+      ok: ['Warunki spełnione', `Potwierdzenie na 15M ${agoS(now - D.sigT)}, przy ${fm(D.entry)}. Decyzja należy do Ciebie.`, ['ok', 'ok', 'ok']],
+      bad: ['Układ nieaktualny', `Cena doszła do poziomu unieważnienia ${fm(D.stop)}.`, ['ok', 'ok', 'bad']],
+      done: ['Układ zakończony', 'Cena doszła do 2R z testu. Czekamy na nowy układ.', ['ok', 'ok', 'ok']]
+    }[D.stage];
+    const row = (l, v) => `<div class="dz-r"><span>${l}</span><b>${v}</b></div>`, live = ['corr', 'zone', 'in', 'ok'].includes(D.stage);
+    const sz = live && D.stage !== 'corr' && D.entry && D.stop ? Engine.sizing(D.entry, D.stop, d, PL.cap, PL.risk, PL.lev) : null;
+    const inv = !live ? '' : D.stage === 'ok' || D.stage === 'in' ? `cena ${fm(D.stop)}` : z ? `zamknięcie ${z.tf} ${up ? 'pod' : 'nad'} ${fm(up ? z.bottom : z.top)}` : '';
+    return `<div class="dz-h"><span>${S.sel.replace('USDT', '')}${D.t ? ` · zgodne ${[D.t.d1, D.t.h4, D.t.h1, D.t.m15].filter(v => v && v === d).length} z 4` : ''}</span>${d ? `<b class="${up ? 'up' : 'dn'}">${up ? '▲ w górę' : '▼ w dół'}</b>` : ''}</div>
+      ${hold ? `<div class="dz-w">${hold.id === 'stale' ? 'Dane są nieświeże, nie opieraj się na nich.' : 'Blisko ważnego wydarzenia makro (±12 godz.).'}</div>` : ''}
+      <div class="dz-t">${T[0]}</div><div class="dz-s">${T[1]}</div>
+      <div class="dz-e">${['1. Kierunek', '2. Strefa', '3. Ruch 15M'].map((n, i) => `<div class="${T[2][i]}">${n}</div>`).join('')}</div>
+      ${D.age ? row('Trend 1D', ageS(D.age.d1)) + row('Trend 4H', ageS(D.age.h4)) : ''}${live && z ? row('Strefa', z.name + (z.top ? ` <br>${fm(z.bottom)}–${fm(z.top)}` : '')) : ''}${inv ? row('Układ przepada', inv) : ''}
+      ${sz ? `<div class="dz-k">${D.pre ? 'Wstępnie, przy' : 'Przy'} ryzyku ${p2(sz.risk)} USDT<b>pozycja ok. ${Math.round(sz.notional)} USDT</b>wejście ${fm(D.entry)} · stop ${fm(D.stop)} (${p2(sz.distPct)}%)${D.riskOk === false ? '<i>Stop poza zakresem z testu, taki układ się nie zaliczy.</i>' : ''}${sz.margin > PL.cap ? '<i>Za duża pozycja na ten kapitał i dźwignię.</i>' : ''}</div>` : ''}`;
+  }
   function renderSbar(sym, cs) {
     const { tr, res } = cs, el = $('sbar'), dir = res.bias > 0 ? 'Long' : res.bias < 0 ? 'Short' : '';
     const why = res.filters.length ? res.filters[0].msg : reasonLine(res, tr);
@@ -4460,11 +4548,9 @@ if (typeof document !== 'undefined') (() => {
     if (document.body.classList.contains('fold')) {
       const ag = res.bias ? ['1d', '4h', '1h', '15m'].filter(k => tr[k] && tr[k].trend === res.bias).length : 0;
       const wnh = (ocInfo(sym, cs).match(/<div class="wn">.*?<\/div>/g) || []).join('');
-      el.innerHTML = `<div class="oc-h">Ocena coina</div><div class="fo1"><div class="fbig">${res.score}<small>/100</small></div><div class="fo2"><span class="fpill ${stCls(res)}">${res.status}</span>${dir ? `<b class="${res.bias > 0 ? 'up' : 'dn'}">${res.bias > 0 ? '▲' : '▼'} ${dir} · ${ag} z 4</b>` : '<span class="mu">bez kierunku</span>'}</div></div>${wnh ? `<div class="oc-i">${wnh}</div>` : ''}<div class="oc-b"><button id="btnWhy">Skąd ten wynik?</button><button id="btnPlanGo">Planer</button></div>`;
-      $('ivCard').innerHTML = '<div class="oc-h">Interwały</div><div class="ivg">' + TFS.map(([k, l]) => { const t = tr[k] ? tr[k].trend : 0; return `<div class="iv"><span>${l}</span> <b>${t > 0 ? 'Long' : t < 0 ? 'Short' : 'brak'}</b></div>`; }).join('') + '</div>';
+      el.innerHTML = `<div class="dz">${decHtml(cs)}${wnh ? `<div class="oc-i">${wnh}</div>` : ''}<div class="oc-b"><button id="btnPlanGo" class="go">Policz ryzyko</button><button id="btnWhy">Szczegóły</button></div><div class="dz-n">Nasz test tych zasad: brak przewagi. To porządek w analizie, nie sygnał.</div></div>`;
       const u1 = anatUnswept(tr['1d'].c, cs.price);
-      $('liqRow').innerHTML = `<span class="lq">Liq 1D: ${u1 && u1.up ? `<b>${fmt(u1.up.price)}</b> ↑` : '–'} · ${u1 && u1.dn ? `<b>${fmt(u1.dn.price)}</b> ↓` : '–'}</span><button id="btnJGo" class="go">Dziennik</button>`;
-      $('btnJGo').onclick = () => openR('j');
+      $('liqRow').innerHTML = `<span class="lq">Liq 1D: ${u1 && u1.up ? `<b>${fmt(u1.up.price)}</b> ↑` : '–'} · ${u1 && u1.dn ? `<b>${fmt(u1.dn.price)}</b> ↓` : '–'}</span>`;
       const cn = S.coins.find(c => c.sym === sym), nm = sym.replace('USDT', '');
       $('pxTop').innerHTML = `<span class="mu">Cena:</span> <b>${fmt(cs.price)}</b>${cn ? ` <span class="${cn.chg >= 0 ? 'up' : 'dn'}">${cn.chg >= 0 ? '+' : ''}${cn.chg.toFixed(2).replace('.', ',')}%</span>` : ''}`;
       $('coinIc').textContent = nm.slice(0, 1); $('coinIc').style.setProperty('--h', ({ BTC: 34, ETH: 245, SOL: 275, BNB: 45, XRP: 210, DOGE: 48, ADA: 220, TRX: 0, LINK: 225 })[nm] ?? ([...nm].reduce((a, ch) => a + ch.charCodeAt(0), 0) * 47 % 360));
@@ -4650,11 +4736,14 @@ if (typeof document !== 'undefined') (() => {
     const el = $('tabPlan'), sym = S.sel; el.innerHTML = '<span class="mu">Liczę…</span>';
     let cs; try { cs = await computeSetup(sym); } catch (e) { el.innerHTML = `<span class="dn">Błąd: ${e.message}</span>`; return; }
     if (RCUR !== 'plan' || sym !== S.sel) return;
-    const { tr, res, price } = cs, c1h = tr['1h'].c, atr1 = Engine.atrArr(c1h).slice(-1)[0];
+    const { tr, res } = cs, c1h = tr['1h'].c, atr1 = Engine.atrArr(c1h).slice(-1)[0];
     const dir = PL.dir === 'long' ? 1 : PL.dir === 'short' ? -1 : (res.bias || 0);
+    // te same poziomy co w karcie decyzji, żeby karta i Planer nie pokazywały różnych liczb
+    const dz = cs.dec && ['zone', 'in', 'ok'].includes(cs.dec.stage) && cs.dec.dir === dir && cs.dec.entry && cs.dec.stop && !(PL.stopPct > 0) ? cs.dec : null, price = dz ? dz.entry : cs.price;
     let stop = null, src = '';
     if (dir) {
       if (PL.stopPct > 0) { stop = price * (1 - dir * PL.stopPct / 100); src = `ręcznie`; }
+      else if (dz) { stop = dz.stop; src = 'jak w karcie decyzji'; }
       else if (res.stop != null && res.bias === dir) { stop = res.stop; src = 'za strefą'; }
       else { const w = c1h.slice(-48); stop = dir > 0 ? Math.min(...w.map(k => k.low)) - 0.25 * atr1 : Math.max(...w.map(k => k.high)) + 0.25 * atr1; src = `${dir > 0 ? 'low' : 'high'} 48×1H`; }
       if (dir > 0 ? !(stop < price) : !(stop > price)) { stop = price - dir * 1.5 * atr1; src = '1,5 ATR 1H'; }
@@ -4662,22 +4751,22 @@ if (typeof document !== 'undefined') (() => {
     const sz = stop != null ? Engine.sizing(price, stop, dir, PL.cap, PL.risk, PL.lev) : null;
     Chart.setLevels(sz ? [{ p: stop, t: 'Stop', col: '#ff7a7a' }, { p: price, t: 'Wejście', col: '#00f6ac', dash: true }, ...sz.lv.map((v, i) => ({ p: v, t: (i + 1) + 'R', col: '#00f6ac', dash: true }))] : []);
     const nm = sym.replace('USDT', '');
-    el.innerHTML = `<div class="mu" style="font-size:11px">Planer tylko liczy: stop, wielkość pozycji z ryzyka i symuluje Time Machine. Zlecenie wpisujesz sam na giełdzie. Materiał edukacyjny, nie rekomendacja inwestycyjna.</div>
+    el.innerHTML = `<div class="mu" style="font-size:11px">Podaj kapitał i ryzyko, a Nawigator policzy stop i wielkość pozycji. Niczego nie wysyła na giełdę. To kalkulator, nie porada.</div>
       <div class="pin" style="margin:10px 0"><label>Kapitał (USDT)<input id="plCap" type="number" min="1" value="${PL.cap}"></label><label>Ryzyko %<input id="plRisk" type="number" step="0.1" min="0.1" value="${PL.risk}"></label><label>Dźwignia<input id="plLev" type="number" min="1" value="${PL.lev}"></label>
         <label>Kierunek<select id="plDir"><option value="auto">auto</option><option value="long">Long</option><option value="short">Short</option></select></label><label>Stop % (puste = auto)<input id="plStop" type="number" step="0.1" min="0" value="${PL.stopPct}"></label><label>Opłaty round-trip %<input id="plFee" type="number" step="0.01" min="0" value="${PL.fee}"></label>
         <button id="plGo" class="go">Analizuj</button></div>
       <div class="pgrid" style="grid-template-columns:1fr 1.15fr">
         <div class="pc"><small class="mu">WEJŚCIE · 1D → 4H → 1H → 15M</small><div style="font-size:20px;font-weight:800;margin:6px 0">${nm}<span class="mu" style="font-size:12px">/USDT</span></div>
           ${dir ? `<div><b class="${dir > 0 ? 'up' : 'dn'}">${dir > 0 ? 'LONG' : 'SHORT'}</b></div>` : '<div class="wr">Brak kierunku — wybierz Long/Short</div>'}
-          <div style="margin:8px 0"><span class="pill ${stCls(res)}">${res.status}</span></div>${agreeBars(tr, dir)}<div class="mu" style="font-size:11px">wynik ${res.score}/100</div></div>
+          <div style="margin:8px 0"><span class="pill">${cs.dec ? STG[cs.dec.stage][0] : res.status}</span></div>${agreeBars(tr, dir)}<div class="mu" style="font-size:11px">wynik ${res.score}/100</div></div>
         <div class="pc"><small class="mu">STOP I POZYCJA</small>${sz ? `
-          <div class="prow"><span>Cena</span><b>${fmt(price)}</b></div><div class="prow"><span>Stop <small>(${src})</small></span><b>${fmt(stop)}</b></div>
+          <div class="prow"><span>${dz ? 'Wejście <small>(jak w karcie decyzji)</small>' : 'Cena'}</span><b>${fmt(price)}</b></div><div class="prow"><span>Stop <small>(${src})</small></span><b>${fmt(stop)}</b></div>
           <div class="prow"><span>Odległość stopu</span><b>${sz.distPct.toFixed(2)}%</b></div><div class="prow"><span>Ryzyko</span><b>${sz.risk.toFixed(2)} USDT</b></div>
           <div class="prow"><span>Wielkość</span><b>${sz.qty.toPrecision(4)} ${nm}</b></div><div class="prow"><span>Wartość pozycji</span><b>${sz.notional.toFixed(0)} USDT</b></div>
           <div class="prow"><span>Margin (${PL.lev}x)</span><b>${sz.margin ? sz.margin.toFixed(1) : '–'} USDT</b></div>
           ${sz.margin && sz.margin > PL.cap ? '<div class="dn" style="font-size:12px">⛔ Margin przekracza kapitał — zmniejsz ryzyko lub zwiększ dźwignię.</div>' : ''}
           <div class="prow"><span>1R</span><b>${fmt(sz.lv[0])}</b></div><div class="prow"><span>2R</span><b>${fmt(sz.lv[1])}</b></div><div class="prow"><span>3R</span><b>${fmt(sz.lv[2])}</b></div>` : '<div class="mu" style="margin-top:8px">Podaj kierunek i poprawny stop.</div>'}</div></div>
-      <h4>Time Machine</h4><div id="tmBox" class="mu">Kliknij „Analizuj”: powtórka ostatnich 120 dni (świece 1H) z losowymi wejściami i planem: stop początkowy, po +1R stop na wejście, po +2R trailing 1R. To test samego planu stop/trailing, nie sygnałów strategii.</div>`;
+      <h4>Powtórka historii</h4><div id="tmBox" class="mu">Kliknij „Analizuj”: powtórka ostatnich 120 dni (świece 1H) z losowymi wejściami i planem: stop początkowy, po +1R stop na wejście, po +2R trailing 1R. To test samego planu stop/trailing, nie sygnałów strategii.</div>`;
     $('plDir').value = PL.dir;
     const read = () => { PL.cap = +$('plCap').value || 1000; PL.risk = +$('plRisk').value || 1; PL.lev = +$('plLev').value || 1; PL.dir = $('plDir').value; PL.stopPct = $('plStop').value === '' ? '' : +$('plStop').value; PL.fee = +$('plFee').value || 0; savePL(); };
     ['plCap', 'plRisk', 'plLev', 'plDir', 'plStop', 'plFee'].forEach(id => { $(id).onchange = () => { read(); renderPlan(); }; });
