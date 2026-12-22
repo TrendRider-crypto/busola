@@ -489,9 +489,15 @@ body.fold #chartW #chart{border-left:0;border-radius:0 12px 12px 0}
 body.fold #vtools button,body.fold #vtools .ddb{width:38px;height:38px;border:0;background:transparent;color:var(--mut);font-size:11px;border-radius:9px}
 body.fold #vtools button:hover{color:var(--txt)}
 body.fold #vtools button.on,body.fold #vtools .ddb.act{background:rgba(79,179,154,.14);color:var(--up)}
-body.fold #zIn,body.fold #zOut,body.fold #btnTL,body.fold #btnHL,body.fold #btnVR,body.fold #vtools #btnFS{font-size:0!important}
-body.fold #zIn::before,body.fold #zOut::before,body.fold #btnTL::before,body.fold #btnHL::before,body.fold #btnVR::before,body.fold #vtools #btnFS::before{content:"";display:block;width:18px;height:18px;margin:auto;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+body.fold #zIn,body.fold #zOut,body.fold #btnTL,body.fold #btnHL,body.fold #btnVR,body.fold #btnPOS,body.fold #vtools #btnFS{font-size:0!important}
+body.fold #zIn::before,body.fold #zOut::before,body.fold #btnTL::before,body.fold #btnHL::before,body.fold #btnVR::before,body.fold #btnPOS::before,body.fold #vtools #btnFS::before{content:"";display:block;width:18px;height:18px;margin:auto;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
 body.fold #zIn{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M12 3v18M3 12h18'/%3E%3C/svg%3E")}
+#posBar{position:absolute;z-index:6;left:10px;top:34px;width:206px;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:0 8px 22px rgba(0,0,0,.22);font-size:12px;color:var(--txt);overflow:hidden}#posBar[hidden]{display:none}
+#posBar .pb-h{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;min-height:36px;padding:0 11px;cursor:pointer;font-size:13px}#posBar .pb-h span{margin-left:auto;font-weight:700}#posBar .pb-h i{font-style:normal;color:var(--mut)}
+#posBar table{width:100%;border-collapse:collapse}#posBar td{padding:4px 0;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}#posBar td:first-child{text-align:left;padding-left:11px;color:var(--mut)}#posBar td:last-child{padding-right:11px;font-weight:600}
+#posBar .pb-s{padding:7px 11px;border-top:1px solid var(--line);line-height:1.45;font-size:11.5px}#posBar .pb-s b{font-size:12.5px}#posBar .pb-b{display:grid;grid-template-columns:1.3fr 1fr 36px;gap:5px;padding:2px 8px 8px}#posBar .pb-b button{height:36px;min-height:36px;padding:0 4px;font-size:11.5px;border-radius:9px}
+@media(max-width:760px){#posBar{width:190px}}
+body.fold #btnPOS{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12h18M5 4h14v16H5zM9 9l3-2.500 3 2.500M9 15l3 2.500 3-2.500'/%3E%3C/svg%3E")}
 body.fold #btnTL{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M4 20L20 4'/%3E%3C/svg%3E")}
 body.fold #btnHL{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M3 12h18'/%3E%3C/svg%3E")}
 body.fold #btnVR{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M4 3v18M20 3v18M4 7h6M4 11h11M4 15h8M4 19h4'/%3E%3C/svg%3E")}
@@ -852,9 +858,9 @@ html.light #obz .oz-cv{background:#0b0e22}
       </div></span></div>
     </div>
     <div id="cgrid">
-      <div id="vtools"><button id="zIn" title="Przybliż">+</button><button id="btnTL" title="Linia trendu: kliknij dwa punkty (przyciąga do szczytów i dołków świec). Esc anuluje.">╱ Trend</button><button id="btnHL" title="Linia pozioma: jedno kliknięcie. Esc anuluje.">― Poziom</button><button id="btnVR" title="Profil wolumenu dla stałego zakresu: kliknij początek i koniec zakresu. Esc anuluje.">▥ Profil</button><button id="btnDelDr" hidden title="Usuwa wszystkie narysowane linie (trendu i poziome) tego coina. Pojedynczą linię usuniesz w Alerty → Usuń.">✕ Linie</button><span class="ddw" id="ddOB"><button class="ddb" id="btnOB">OB</button><div class="dd" hidden></div></span><span class="ddw" id="ddFVG"><button class="ddb" id="btnFVG">FVG</button><div class="dd" hidden></div></span><span class="ddw" id="ddLS"><button class="ddb" id="btnLS">LS</button><div class="dd" hidden></div></span><button id="btnVP" title="Profil wolumenu (POC, VAH/VAL)">VP</button><button id="zOut" title="Oddal">−</button><button id="btnFS" title="Wykres na cały ekran (klawisz F, wyjście Esc; strzałki ↑↓ zmieniają coin)">⛶ Pełny ekran</button><button id="zEnd" hidden title="Przewiń do ostatniej świecy">⇥</button></div>
+      <div id="vtools"><button id="zIn" title="Przybliż">+</button><button id="btnTL" title="Linia trendu: kliknij dwa punkty (przyciąga do szczytów i dołków świec). Esc anuluje.">╱ Trend</button><button id="btnHL" title="Linia pozioma: jedno kliknięcie. Esc anuluje.">― Poziom</button><button id="btnVR" title="Profil wolumenu dla stałego zakresu: kliknij początek i koniec zakresu. Esc anuluje.">▥ Profil</button><button id="btnPOS" title="Pozycja long/short w jednym: dotknij wykresu w miejscu wejścia. Stop pod wejściem = long, nad wejściem = short. Esc anuluje.">⇅ Pozycja</button><button id="btnDelDr" hidden title="Usuwa wszystkie narysowane linie (trendu i poziome) tego coina. Pojedynczą linię usuniesz w Alerty → Usuń.">✕ Linie</button><span class="ddw" id="ddOB"><button class="ddb" id="btnOB">OB</button><div class="dd" hidden></div></span><span class="ddw" id="ddFVG"><button class="ddb" id="btnFVG">FVG</button><div class="dd" hidden></div></span><span class="ddw" id="ddLS"><button class="ddb" id="btnLS">LS</button><div class="dd" hidden></div></span><button id="btnVP" title="Profil wolumenu (POC, VAH/VAL)">VP</button><button id="zOut" title="Oddal">−</button><button id="btnFS" title="Wykres na cały ekran (klawisz F, wyjście Esc; strzałki ↑↓ zmieniają coin)">⛶ Pełny ekran</button><button id="zEnd" hidden title="Przewiń do ostatniej świecy">⇥</button></div>
       
-      <div id="chartW"><span id="price" class="mu"></span><div id="chart"></div></div>
+      <div id="chartW"><span id="price" class="mu"></span><div id="chart"></div><div id="posBar" hidden></div></div>
       
     </div>
     </div>
@@ -2298,7 +2304,8 @@ if (typeof document !== 'undefined') (() => {
     let drawings = [], tool = null, pend = null, mouse = null, geom = null, downAt = null;
     api.setDrawings = a => { drawings = a || []; sched(); };
     api.setTool = t => { tool = t || null; pend = null; downAt = null; cv.style.cursor = tool ? 'crosshair' : ''; sched(); };
-    api.onDraw = null; api.onTool = null;
+    api.onDraw = null; api.onTool = null; api.onPos = null; api.posNew = null; api.posLab = null;
+    let pdrag = null;   // przeciąganie pozycji long/short
     api.set = (d, a, keep) => {
       const old = data.length, atEnd = view.from + view.count >= old - 2;
       data = d; ann = a;
@@ -2321,6 +2328,7 @@ if (typeof document !== 'undefined') (() => {
       const fi = (x - geom.bw / 2) / geom.bw + view.from, Yp = v => geom.ch - (v - geom.lo) / (geom.hi - geom.lo) * geom.ch;
       let p = geom.lo + (geom.ch - y) / geom.ch * (geom.hi - geom.lo), t;
       if (tool === 'h') { finishDraw({ type: 'h', p: +p.toPrecision(8) }); return; }
+      if (tool === 'pos') { const f = Math.max(view.from, Math.min(fi, view.from + view.count * 0.62)); finishDraw(posMake(p, tOfF(Math.round(f)))); return; }
       if (fi >= 0 && fi <= data.length - 1) { const c = data[Math.round(fi)]; t = c.time; if (Math.abs(y - Yp(c.high)) < 12) p = c.high; else if (Math.abs(y - Yp(c.low)) < 12) p = c.low; }   // przyciąganie do knota
       else t = Math.round(tOfF(fi));
       p = +p.toPrecision(8);
@@ -2329,6 +2337,37 @@ if (typeof document !== 'undefined') (() => {
       const a = pend.t < t ? pend : { t, p }, b = pend.t < t ? { t, p } : pend;
       if (tool === 'vp') { finishDraw({ type: 'vp', t1: a.t, t2: b.t }); return; }
       finishDraw({ type: 't', t1: a.t, p1: a.p, t2: b.t, p2: b.p });
+    }
+    // Pozycja long/short w jednym: kierunek wynika ze stopu (pod wejściem = long, nad wejściem = short)
+    function posMake(e, t, stop) {
+      const n = data.length, w = data.slice(Math.max(0, n - 15)); let tr = 0; for (let i = 1; i < w.length; i++) tr += Math.max(w[i].high - w[i].low, Math.abs(w[i].high - w[i - 1].close), Math.abs(w[i].low - w[i - 1].close));
+      const atr = tr / Math.max(1, w.length - 1) || e * 0.01, dir = api.posNew ? api.posNew() : 1, s = stop != null ? stop : e - dir * Math.min(1.5 * atr, e * 0.5), st = STEP[ann.tf] || 3600;
+      return { type: 'pos', t1: Math.round(t), t2: Math.round(t + Math.max(16, view.count * 0.24) * st), e, s, g: e + 2 * (e - s) };
+    }
+    api._g = () => ({ ...geom, box: posBox });   // tylko do testów
+    const posBox = d => { const Xp = f => (f - view.from) * geom.bw + geom.bw / 2, x0 = Xp(fxT(d.t1)); return { x0, x1: Math.max(x0 + 96, Xp(fxT(d.t2))) }; };
+    const Yg = v => geom.ch - (v - geom.lo) / (geom.hi - geom.lo) * geom.ch, Pg = y => geom.lo + (geom.ch - y) / geom.ch * (geom.hi - geom.lo);
+    function posHit(x, y, touch) {
+      if (!geom || x > geom.cw || y > geom.ch) return null;
+      for (let i = drawings.length - 1; i >= 0; i--) {
+        const d = drawings[i]; if (d.type !== 'pos') continue; const b = posBox(d), tol = touch ? 16 : 8; if (x < b.x0 - tol || x > b.x1 + tol) continue;
+        if (Math.abs(x - b.x1) <= tol && Math.abs(y - Yg(d.e)) <= tol) return { d, k: 'w' };
+        const c = [['s', d.s], ['g', d.g], ['e', d.e]].map(([k, v]) => [k, Math.abs(y - Yg(v))]).sort((a, z) => a[1] - z[1])[0], gap = Math.min(Math.abs(Yg(d.s) - Yg(d.e)), Math.abs(Yg(d.g) - Yg(d.e))), mid = (b.x0 + b.x1) / 2;
+        // przy kółku łatwo złapać linię, dalej od niego łatwiej złapać całe pole
+        if (c[1] <= (Math.abs(x - mid) < 26 ? tol : Math.min(tol, Math.max(4, gap * 0.28)))) return { d, k: c[0] };
+        if (y > Math.min(Yg(d.s), Yg(d.g)) && y < Math.max(Yg(d.s), Yg(d.g))) return { d, k: 'm' };
+      }
+      return null;
+    }
+    function posMove(x, y) {
+      const { d, k, o } = pdrag, pr = v => +v.toPrecision(8), p = Math.max(1e-12, Pg(Math.max(2, Math.min(geom.ch - 2, y)))), mn = o.e * 0.001, rr = Math.abs(o.g - o.e) / Math.abs(o.e - o.s);
+      const away = (v, e) => Math.abs(v - e) < mn ? e + (v < e ? -mn : mn) : v;
+      if (k === 's') { const v = away(p, d.e), flip = (v - d.e) * (o.s - o.e) < 0; d.s = pr(v); d.g = pr(flip ? d.e + rr * (d.e - v) : o.g); }
+      else if (k === 'g') { const v = away(p, d.e), flip = (v - d.e) * (o.g - o.e) < 0; d.g = pr(v); d.s = pr(flip ? 2 * d.e - o.s : o.s); }
+      else if (k === 'e') { const a = Math.min(o.s, o.g) + mn, b = Math.max(o.s, o.g) - mn; if (b > a) d.e = pr(Math.max(a, Math.min(b, p))); }
+      else if (k === 'w') { const st = STEP[ann.tf] || 3600; d.t2 = Math.round(Math.max(d.t1 + 3 * st, tOfF((x - geom.bw / 2) / geom.bw + view.from))); }
+      else { const dp = Pg(y) - Pg(pdrag.y), df = Math.round((x - pdrag.x) / geom.bw), f1 = fxT(o.t1) + df, f2 = fxT(o.t2) + df; if (Math.min(o.s, o.g) + dp > 0) { d.e = pr(o.e + dp); d.s = pr(o.s + dp); d.g = pr(o.g + dp); } d.t1 = Math.round(tOfF(f1)); d.t2 = Math.round(tOfF(f2)); }
+      if (api.onPos) api.onPos(d, false); sched();
     }
     const tlabel = t => {
       const d = new Date(t * 1000), p = n => String(n).padStart(2, '0');
@@ -2346,9 +2385,11 @@ if (typeof document !== 'undefined') (() => {
       let lo = Infinity, hi = -Infinity;
       for (let i = i0; i <= i1; i++) { lo = Math.min(lo, data[i].low); hi = Math.max(hi, data[i].high); }
       if (!isFinite(lo)) return;
+      { const r0 = hi - lo, l0 = lo, h0 = hi; drawings.forEach(d => { if (d.type !== 'pos' || fxT(d.t2) < view.from || fxT(d.t1) > view.from + view.count) return; lo = Math.max(l0 - 1.5 * r0, Math.min(lo, d.s, d.g)); hi = Math.min(h0 + 1.5 * r0, Math.max(hi, d.s, d.g)); }); }   // pozycja mieści się na wykresie
       const pad = (hi - lo) * 0.1 || hi * 0.01; lo -= pad; hi += pad;
       if (ann.vol) lo -= (hi - lo) * 0.16;   // miejsce na słupki wolumenu pod świecami
       if (view.yk !== 1 || view.ys) { const md = (lo + hi) / 2 + view.ys * (hi - lo), hf = (hi - lo) / 2 * view.yk; lo = md - hf; hi = md + hf; }
+      if (pdrag && pdrag.sc) { lo = pdrag.sc[0]; hi = pdrag.sc[1]; }   // skala stoi w miejscu podczas przeciągania
       yRng = hi - lo; yCh = ch;
       const X = i => (i - view.from) * bw + bw / 2, Y = p => ch - (p - lo) / (hi - lo) * ch;
 
@@ -2547,7 +2588,17 @@ if (typeof document !== 'undefined') (() => {
         ctx.fillStyle = 'rgba(77,208,225,1)'; ctx.fillText('VAH ' + fmt(plo + (hi2 + 1) * st), xb + 4, yH + 5); ctx.fillText('VAL ' + fmt(plo + lo2 * st), xb + 4, yL + 5);
         ctx.restore();
       });
-      drawings.filter(d => d.type !== 'vp').forEach(d => {
+      // pozycja long/short: zielone pole zysku, czerwone pole ryzyka, opisy i uchwyty do przeciągania
+      drawings.filter(d => d.type === 'pos').forEach(d => {
+        const { x0, x1 } = posBox(d); if (x1 < 0 || x0 > cw) return; const L = d.s < d.e, ye = Y(d.e), ys = Y(d.s), yg = Y(d.g), lt = IS_LIGHT(), gc = lt ? '#04734f' : '#26c281', rc = lt ? '#c0392b' : '#ef5350', pc = v => ((v > d.e ? '+' : '−') + (Math.abs(v / d.e - 1) * 100).toFixed(2) + '%').replace('.', ',');
+        ctx.fillStyle = 'rgba(38,166,154,.22)'; ctx.fillRect(x0, Math.min(ye, yg), x1 - x0, Math.abs(yg - ye)); ctx.fillStyle = 'rgba(239,83,80,.22)'; ctx.fillRect(x0, Math.min(ye, ys), x1 - x0, Math.abs(ys - ye));
+        ctx.lineWidth = 1.5; [[yg, gc], [ye, '#7d8792'], [ys, rc]].forEach(([y, c]) => { ctx.strokeStyle = c; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke(); });
+        const xm = Math.max(4, Math.min(x0, cw - 60)), chip = (t, y, c, up) => { ctx.font = 'bold 11px system-ui,sans-serif'; const w = ctx.measureText(t).width + 12, yy = Math.max(1, Math.min(ch - 18, up ? y - 20 : y + 3)), xx = Math.max(2, Math.min(cw - w - 2, xm)); ctx.fillStyle = c; ctx.fillRect(xx, yy, w, 17); ctx.fillStyle = lt || c === '#56606c' ? '#fff' : '#07110d'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(t, xx + 6, yy + 9); };
+        chip(`Cel ${fmt(d.g)} · ${pc(d.g)}`, yg, gc, L); chip(`Stop ${fmt(d.s)} · ${pc(d.s)}`, ys, rc, !L);
+        if (Math.abs(yg - ye) > 24) chip(`${L ? '▲ LONG' : '▼ SHORT'} ${fmt(d.e)}`, ye, '#56606c', L);
+        [[(x0 + x1) / 2, yg, gc], [(x0 + x1) / 2, ys, rc], [(x0 + x1) / 2, ye, '#7d8792'], [x1, ye, '#7d8792']].forEach(([x, y, c]) => { ctx.beginPath(); ctx.arc(x, y, 5, 0, 6.3); ctx.fillStyle = lt ? '#fff' : '#0b1210'; ctx.fill(); ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.stroke(); });
+      });
+      drawings.filter(d => d.type !== 'vp' && d.type !== 'pos').forEach(d => {
         const done = !!d.fired, col = done ? '#a3a8a6' : d.type === 'h' ? '#4dd0e1' : '#ffb74d', mark = d.alert ? ' ◉' : done ? ' ✓' : '';
         ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.setLineDash(done ? [5, 4] : []);
         if (d.type === 'h') { const y = Y(d.p); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cw, y); ctx.stroke(); ctx.setLineDash([]); tag(fmt(d.p) + mark, y, col); }
@@ -2662,6 +2713,8 @@ if (typeof document !== 'undefined') (() => {
     cv.addEventListener('pointerdown', e => {
       if (tool) { downAt = { x: e.offsetX, y: e.offsetY, id: e.pointerId }; return; }
       cv.setPointerCapture(e.pointerId);
+      if (pdrag) return;
+      if (!pts.size) { const h = posHit(e.offsetX, e.offsetY, e.pointerType !== 'mouse'); if (h) { pdrag = { ...h, o: { ...h.d }, x: e.offsetX, y: e.offsetY, id: e.pointerId, on: false, sc: [geom.lo, geom.hi] }; return; } }
       const onAx = e.offsetX > W - PR && !pts.size;
       if (onAx) { const now = Date.now(); if (now - axTap < 320) { view.yk = 1; view.ys = 0; axTap = 0; sched(); } else axTap = now; }
       pts.set(e.pointerId, { x: e.offsetX, y: e.offsetY, sx: e.offsetX, sy: e.offsetY, sfrom: view.from, ax: onAx, syk: view.yk, sys: view.ys });
@@ -2669,6 +2722,8 @@ if (typeof document !== 'undefined') (() => {
     });
     cv.addEventListener('pointermove', e => {
       mouse = { x: e.offsetX, y: e.offsetY }; if (tool) sched();
+      if (pdrag) { if (pdrag.id === e.pointerId) { if (pdrag.on || Math.hypot(e.offsetX - pdrag.x, e.offsetY - pdrag.y) > 4) { pdrag.on = true; posMove(e.offsetX, e.offsetY); } } return; }
+      if (!tool && e.pointerType === 'mouse' && !pts.size) { const h = posHit(e.offsetX, e.offsetY, false); cv.style.cursor = !h ? '' : h.k === 'm' ? 'move' : h.k === 'w' ? 'ew-resize' : 'ns-resize'; }
       const p = pts.get(e.pointerId);
       if (p) { p.x = e.offsetX; p.y = e.offsetY; }
       if (pts.size === 2 && pinch) {
@@ -2686,7 +2741,7 @@ if (typeof document !== 'undefined') (() => {
       if (api.onCross) api.onCross(hover >= 0 ? data[hover].time : null);
       sched();
     });
-    const up = e => { if (downAt && downAt.id === e.pointerId) { const mv = Math.hypot(e.offsetX - downAt.x, e.offsetY - downAt.y); downAt = null; if (mv < 8) clickTool(e.offsetX, e.offsetY); return; } pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (pts.size === 1) { const p = [...pts.values()][0]; p.sx = p.x; p.sy = p.y; p.sfrom = view.from; p.syk = view.yk; p.sys = view.ys; } };
+    const up = e => { if (pdrag) { if (pdrag.id === e.pointerId) { const q = pdrag; pdrag = null; if (q.on && api.onPos) api.onPos(q.d, true); sched(); } return; } if (downAt && downAt.id === e.pointerId) { const mv = Math.hypot(e.offsetX - downAt.x, e.offsetY - downAt.y); downAt = null; if (mv < 8) clickTool(e.offsetX, e.offsetY); return; } pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (pts.size === 1) { const p = [...pts.values()][0]; p.sx = p.x; p.sy = p.y; p.sfrom = view.from; p.syk = view.yk; p.sys = view.ys; } };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     cv.addEventListener('pointerleave', () => { mouse = null; if (!pts.size) { hover = -1; if (api.onHover) api.onHover(null); if (api.onCross) api.onCross(null); sched(); } });
     cv.addEventListener('wheel', e => {
@@ -4639,7 +4694,7 @@ if (typeof document !== 'undefined') (() => {
         d.lastT = last.time; d.side = lv == null ? null : last.close > lv ? 1 : last.close < lv ? -1 : null;
       } catch (e) { d.side = null; d.lastT = Math.floor(Date.now() / 1000) - STEP[d.tf]; }
     }
-    function sync() { Chart.setDrawings(curList()); updBtn(); }
+    function sync() { Chart.setDrawings(curList()); updBtn(); posBar(); }
     let delArm = 0;
     function updBtn() {
       $('btnAl').textContent = 'Alerty (' + allLines().filter(x => x.d.alert).length + ')';
@@ -4652,15 +4707,16 @@ if (typeof document !== 'undefined') (() => {
       clearTimeout(delArm); delArm = 0; delete store[k]; save(); sync(); render();
     };
     async function add(d) {
-      d.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); d.tf = S.tf; d.alert = d.type !== 'vp'; d.fired = null; d.created = Date.now();
-      const ex = exName(), sym = S.sel; if (d.type !== 'vp') await arm(ex, sym, d);
+      d.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); d.tf = S.tf; d.alert = d.type !== 'vp' && d.type !== 'pos'; d.fired = null; d.created = Date.now();
+      const ex = exName(), sym = S.sel; if (d.alert) await arm(ex, sym, d);
+      if (d.type === 'pos') { const k = keyOf(ex, sym); store[k] = (store[k] || []).filter(x => x.type !== 'pos'); }   // jedna pozycja na coina
       (store[keyOf(ex, sym)] = store[keyOf(ex, sym)] || []).push(d); save();
       if (ex === exName() && sym === S.sel) sync(); else updBtn();
-      toast(d.type === 'vp' ? 'Profil wolumenu dodany. Usuniesz go w Alerty → ✕ albo przyciskiem ✕ Linie.' : `${d.type === 'h' ? 'Linia pozioma' : 'Linia trendu'} dodana. Alert: zamknięcie ${TFN[d.tf]} po drugiej stronie linii.`, 4500);
+      toast(d.type === 'pos' ? 'Pozycja dodana. Przeciągnij stop na drugą stronę wejścia, a long zmieni się w short.' : d.type === 'vp' ? 'Profil wolumenu dodany. Usuniesz go w Alerty → ✕ albo przyciskiem ✕ Linie.' : `${d.type === 'h' ? 'Linia pozioma' : 'Linia trendu'} dodana. Alert: zamknięcie ${TFN[d.tf]} po drugiej stronie linii.`, 4500);
       if (RCUR === 'al') render();
     }
     async function toggle(k, id) {
-      const d = (store[k] || []).find(x => x.id === id); if (!d || d.type === 'vp') return;
+      const d = (store[k] || []).find(x => x.id === id); if (!d || d.type === 'vp' || d.type === 'pos') return;
       if (d.alert) d.alert = false; else { const [ex, sym] = split(k); d.fired = null; await arm(ex, sym, d); d.alert = true; }
       save(); sync(); render();
     }
@@ -4702,9 +4758,10 @@ if (typeof document !== 'undefined') (() => {
       $('alList').innerHTML = L.length ? L.map(({ k, d }) => {
         const [ex, sym] = split(k);
         if (d.type === 'vp') return `<div class="alr" data-k="${esc(k)}" data-id="${esc(d.id)}"><span class="als" data-act="go">${esc(sym.replace('USDT', ''))}</span><span class="mu">profil wolumenu ${esc(fdate(d.t1))} – ${esc(fdate(d.t2))}${ex === 'demo' ? ' · demo' : ''}</span><span class="sp"></span><button data-act="rm" title="Usuń rysunek">✕</button></div>`;
+        if (d.type === 'pos') return `<div class="alr" data-k="${esc(k)}" data-id="${esc(d.id)}"><span class="als" data-act="go">${esc(sym.replace('USDT', ''))}</span><span class="mu">pozycja ${d.s < d.e ? 'long' : 'short'} ${fmt(d.e)} · stop ${fmt(d.s)}${ex === 'demo' ? ' · demo' : ''}</span><span class="sp"></span><button data-act="rm" title="Usuń rysunek">✕</button></div>`;
         const v = Engine.lineAt(d, now), st = d.fired ? `<span class="${d.fired.dir > 0 ? 'up' : 'dn'}">zadziałał ${d.fired.dir > 0 ? '▲' : '▼'} ${esc(fdate(d.fired.time))}</span>` : d.alert ? '<span class="acc">alert aktywny</span>' : '<span class="mu">alert wyłączony</span>';
         return `<div class="alr" data-k="${esc(k)}" data-id="${esc(d.id)}"><span class="als" data-act="go">${esc(sym.replace('USDT', ''))}</span><span class="mu">${TFN[d.tf]} · ${d.type === 'h' ? 'poziom' : 'trend'} ${v == null ? '–' : fmt(v)}${ex === 'demo' ? ' · demo' : ex !== exName() ? ' · ' + esc(ex) : ''}</span>${st}<span class="sp"></span><button data-act="tg">${d.alert ? 'Wyłącz' : 'Włącz'}</button><button data-act="rm" title="Usuń rysunek">✕</button></div>`;
-      }).join('') : '<span class="mu">Brak rysunków. Użyj przycisków ╱ Trend albo ― Poziom nad wykresem.</span>';
+      }).join('') : '<span class="mu">Brak rysunków. Użyj narzędzi Trend, Poziom albo Pozycja przy wykresie.</span>';
       $('alLog').innerHTML = log.length ? log.slice(0, 20).map(x => `<div class="alg"><span class="${x.dir > 0 ? 'up' : 'dn'}">${x.dir > 0 ? '▲' : '▼'}</span> <b>${esc(x.sym.replace('USDT', ''))}</b> ${TFN[x.tf] || ''} · ${x.type === 'h' ? 'poziom' : 'trend'} ${fmt(x.level)} · zamknięcie ${fmt(x.close)} <span class="mu">${esc(fdate(x.time))}</span></div>`).join('') : '<span class="mu">Brak powiadomień.</span>';
       updNotif();
     }
@@ -4717,12 +4774,32 @@ if (typeof document !== 'undefined') (() => {
     $('alTest').onclick = () => fire({ sym: S.sel, ex: exName(), tf: S.tf }, { type: 'h' }, { dir: 1, close: 100, level: 99.5, time: Math.floor(Date.now() / 1000) });
     // przyciski rysowania
     let curTool = null;
-    const setT = t => { curTool = t; Chart.setTool(t); $('btnTL').classList.toggle('on', t === 't'); $('btnHL').classList.toggle('on', t === 'h'); $('btnVR').classList.toggle('on', t === 'vp'); };
+    const setT = t => { curTool = t; Chart.setTool(t); $('btnTL').classList.toggle('on', t === 't'); $('btnHL').classList.toggle('on', t === 'h'); $('btnVR').classList.toggle('on', t === 'vp'); $('btnPOS').classList.toggle('on', t === 'pos'); };
     $('btnTL').onclick = () => { setT(curTool === 't' ? null : 't'); if (curTool) toast('Linia trendu: kliknij pierwszy punkt, potem drugi (Esc anuluje).', 3500); };
     $('btnHL').onclick = () => { setT(curTool === 'h' ? null : 'h'); if (curTool) toast('Linia pozioma: kliknij na wykresie w miejscu linii (Esc anuluje).', 3500); };
     $('btnVR').onclick = () => { setT(curTool === 'vp' ? null : 'vp'); if (curTool) toast('Profil wolumenu: kliknij początek zakresu, potem koniec (Esc anuluje).', 3500); };
-    Chart.onTool = t => { curTool = t; $('btnTL').classList.toggle('on', t === 't'); $('btnHL').classList.toggle('on', t === 'h'); $('btnVR').classList.toggle('on', t === 'vp'); };
+    Chart.onTool = t => { curTool = t; $('btnTL').classList.toggle('on', t === 't'); $('btnHL').classList.toggle('on', t === 'h'); $('btnVR').classList.toggle('on', t === 'vp'); $('btnPOS').classList.toggle('on', t === 'pos'); };
     Chart.onDraw = d => add(d);
+    // pozycja long/short: tabelka z liczbami nad wykresem
+    const posCur = () => (store[keyOf(exName(), S.sel)] || []).find(x => x.type === 'pos'), decCur = () => { const D = S.cs && S.cs.sym === S.sel && S.cs.cs.dec; return D && ['zone', 'in', 'ok'].includes(D.stage) && D.entry && D.stop ? D : null; };
+    let posOpen = LS_('posopen', window.innerWidth > 760 ? '1' : '0') === '1';
+    Chart.posNew = () => { const D = S.cs && S.cs.sym === S.sel && S.cs.cs.dec; return D && D.dir < 0 ? -1 : 1; };
+    function posBar() {
+      const el = $('posBar'), d = posCur(); el.hidden = !d; if (!d) return;
+      const L = d.s < d.e, r = Math.abs(d.e - d.s), sz = Engine.sizing(d.e, d.s, L ? 1 : -1, PL.cap, PL.risk, PL.lev), rr = Math.abs(d.g - d.e) / r, nn = (v, k) => v.toFixed(k).replace('.', ','), pc = v => (v > d.e ? '+' : '−') + nn(Math.abs(v / d.e - 1) * 100, 2) + '%';
+      const cost = sz ? sz.notional * (+PL.fee || 0) / 100 : 0;
+      el.innerHTML = `<button type="button" class="pb-h" data-pb="tog" aria-expanded="${posOpen}"><b class="${L ? 'up' : 'dn'}">${L ? '▲ LONG' : '▼ SHORT'}</b><span>1 : ${nn(rr, 2)}</span><i>${posOpen ? '▴' : '▾'}</i></button>` + (posOpen ? `<table><tr><td>Cel</td><td>${fmt(d.g)}</td><td class="up">${pc(d.g)}</td></tr><tr><td>Wejście</td><td>${fmt(d.e)}</td><td></td></tr><tr><td>Stop</td><td>${fmt(d.s)}</td><td class="dn">${pc(d.s)}</td></tr></table>${sz ? `<div class="pb-s">Pozycja <b>${Math.round(sz.notional)} USDT</b><br>strata ok. ${nn(sz.risk + cost, 2)} · zysk ok. ${nn(sz.risk * rr - cost, 2)} USDT${sz.margin > PL.cap ? '<br><b class="dn">Za duża na ten kapitał i dźwignię</b>' : ''}</div>` : ''}<div class="pb-b"><button type="button" data-pb="dec">Weź z karty</button><button type="button" data-pb="flip">Odwróć</button><button type="button" data-pb="rm" aria-label="Usuń pozycję">✕</button></div>` : '');
+    }
+    Chart.onPos = (d, end) => { posBar(); if (end) { save(); if (RCUR === 'al') render(); } };
+    $('posBar').onclick = e => {
+      const b = e.target.closest('[data-pb]'), d = posCur(); if (!b || !d) return; const a = b.dataset.pb;
+      if (a === 'tog') { posOpen = !posOpen; SS_('posopen', posOpen ? '1' : '0'); posBar(); return; }
+      if (a === 'rm') { remove(keyOf(exName(), S.sel), d.id); return; }
+      if (a === 'flip') { const s = d.s; if (2 * d.e - d.g <= 0 || 2 * d.e - s <= 0) return; d.s = +(2 * d.e - s).toPrecision(8); d.g = +(2 * d.e - d.g).toPrecision(8); }
+      if (a === 'dec') { const D = decCur(); if (!D) { toast('Karta nie ma teraz wejścia i stopu dla tego coina.', 3500); return; } d.e = +D.entry.toPrecision(8); d.s = +D.stop.toPrecision(8); d.g = +(d.e + 2 * (d.e - d.s)).toPrecision(8); toast('Wejście i stop z karty decyzji, cel 2R.', 3000); }
+      save(); sync(); if (RCUR === 'al') render();
+    };
+    $('btnPOS').onclick = () => { setT(curTool === 'pos' ? null : 'pos'); if (curTool) toast('Pozycja: dotknij wykresu w miejscu wejścia (Esc anuluje).', 3500); };
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && curTool) setT(null); });
     setInterval(poll, 30000); setTimeout(poll, 4000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
@@ -4769,7 +4846,7 @@ if (typeof document !== 'undefined') (() => {
           <div class="prow"><span>1R</span><b>${fmt(sz.lv[0])}</b></div><div class="prow"><span>2R</span><b>${fmt(sz.lv[1])}</b></div><div class="prow"><span>3R</span><b>${fmt(sz.lv[2])}</b></div>` : '<div class="mu" style="margin-top:8px">Podaj kierunek i poprawny stop.</div>'}</div></div>
       <h4>Powtórka historii</h4><div id="tmBox" class="mu">Kliknij „Analizuj”: powtórka ostatnich 120 dni (świece 1H) z losowymi wejściami i planem: stop początkowy, po +1R stop na wejście, po +2R trailing 1R. To test samego planu stop/trailing, nie sygnałów strategii.</div>`;
     $('plDir').value = PL.dir;
-    const read = () => { PL.cap = +$('plCap').value || 1000; PL.risk = +$('plRisk').value || 1; PL.lev = +$('plLev').value || 1; PL.dir = $('plDir').value; PL.stopPct = $('plStop').value === '' ? '' : +$('plStop').value; PL.fee = +$('plFee').value || 0; savePL(); };
+    const read = () => { PL.cap = +$('plCap').value || 1000; PL.risk = +$('plRisk').value || 1; PL.lev = +$('plLev').value || 1; PL.dir = $('plDir').value; PL.stopPct = $('plStop').value === '' ? '' : +$('plStop').value; PL.fee = +$('plFee').value || 0; savePL(); DRW.sync(); };
     ['plCap', 'plRisk', 'plLev', 'plDir', 'plStop', 'plFee'].forEach(id => { $(id).onchange = () => { read(); renderPlan(); }; });
     $('plGo').onclick = async () => {
       read(); const box = $('tmBox'); if (!sz) { box.innerHTML = '<span class="wr">Najpierw ustaw kierunek i stop.</span>'; return; }
