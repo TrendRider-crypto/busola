@@ -121,6 +121,8 @@ a { color: inherit; }
 .oi { display: flex; gap: 8px; margin-top: 8px; }
 .oic { flex: 1; display: flex; justify-content: space-between; padding: 8px 10px; border-radius: 10px; background: var(--surface2); font-size: 12px; color: var(--muted); }
 .oic b { font-weight: 650; }
+.tage { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; } .tage .oic { flex: 1 1 150px; gap: 8px; } .tage b { color: var(--fg); }
+.ois { padding: 11px 12px; border-radius: 12px; background: var(--surface2); font-size: 14px; line-height: 1.4; font-weight: 600; color: var(--fg); } .ois small { display: block; margin-top: 3px; font-size: 12px; font-weight: 500; color: var(--muted); }
 
 .pill { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .06em; white-space: nowrap; }
 .pill.s { height: 20px; padding: 0 8px; font-size: 10px; }
@@ -975,6 +977,29 @@ function flipOf(d, now) {
   names.push('4H', '1H');
   if (d.c15) { if (d.t.m15 !== opp) return null; names.push('15M'); }
   return { dir: opp, level: lv.price, dist: (lv.price / d.last - 1) * 100, names };
+}
+
+// Od kiedy trwa obecny kierunek struktury (opis, nie sygnał): zamknięcie świecy, która ostatnio zmieniła kierunek.
+// least = zmiany kierunku nie ma w pobranej historii, więc trend trwa co najmniej tyle.
+function trendAge(c, now) {
+  if (!c || c.length < 30) return null;
+  const cc = closedOnly(c, now), a = analyze(cc, N_PIV); if (!a.trend) return null;
+  let i = a.events.length - 1; while (i > 0 && a.events[i - 1].dir === a.trend) i--;
+  const e = a.events[i]; if (!e) return null;
+  return { dir: a.trend, ms: Math.max(0, now - cc[e.idx].closeTime), least: i === 0 };
+}
+function ageTxt(a) {
+  const h = a.ms / 3600e3, dn = Math.floor(h / 24), pre = a.least ? 'od co najmniej ' : 'od ';
+  return h < 1 ? pre + 'niecałej godziny' : h < 48 ? pre + Math.floor(h) + ' godz.' : pre + dn + ' dni';
+}
+// Cena i OI z ostatnich 4 godzin jednym zdaniem (opis, nie sygnał). Próg OI ten sam co w statusie.
+function oiSentence(p, oi) {
+  if (p == null || oi == null) return '';
+  const w = p > 0 ? 'rośnie' : p < 0 ? 'spada' : 'stoi';
+  if (Math.abs(oi) <= OI_MIN) return `Cena ${w}, a OI prawie się nie zmienia.`;
+  if (p === 0) return `Cena stoi, a OI ${oi > 0 ? 'rośnie' : 'spada'}.`;
+  if (oi > 0) return `Cena ${w} i OI rośnie: przybywa otwartych pozycji.`;
+  return `Cena ${w}, a OI spada: pozycje są zamykane.`;
 }
 
 // Zbieranie płynności na 1D (opis, nie sygnał): niezdjęty wcześniej dołek/szczyt pivotu, który został zdjęty knotem w ostatnich K świecach (razem z trwającą).
@@ -2007,6 +2032,10 @@ function lqHtml(d) {
      + rows.map(([tf, a, b]) => `<div class="lqr"><div class="lqtf2">${tf}</div>${cell(a, 'równe')}${cell(b, 'równe')}</div>`).join('') + '</div>';
   return h + '<div class="note">Najbliższy niezdjęty szczyt i dołek na każdym interwale. Szary = daleko (ponad 25%). Szacunek ze struktury, nie realne zlecenia. Nasze testy zbierania płynności (21.11.2026) nie wykazały przewagi: to opis, nie sygnał.</div>';
 }
+function ageHtml(d) {
+  const now = Date.now(), r = [['1D', d.cd], ['4H', d.c4h]].map(([tf, c]) => [tf, trendAge(c, now)]).filter(x => x[1]);
+  return r.length ? `<div class="tage">${r.map(([tf, a]) => `<div class="oic"><span>${tf} ${a.dir > 0 ? 'w górę' : 'w dół'}</span><b>${ageTxt(a)}</b></div>`).join('')}</div>` : '';
+}
 function detailInner(d) {
   const g = (l, v) => `<div class="cell"><small>${l}</small><b class="${cls(v)}">${fmtPct(v)}</b></div>`;
   let h = `<div class="lab">Zmiana ceny</div><div class="grid5">${g('1H', d.ch.h1)}${g('1D', d.ch.d1)}${g('1W', d.ch.w1)}${g('1M', d.ch.m1)}${g('1Y', d.ch.y1)}</div>`;
@@ -2018,7 +2047,7 @@ function detailInner(d) {
     const yN = cd.xy[cd.xy.length - 1][1], pyN = (yN / 110 * 100).toFixed(1);
     h += `<div class="lab">Ostatnie 24 godziny</div><div class="chartw ${c24}${an}" style="--el:${Math.round(el)}ms"><svg class="chart" viewBox="0 0 322 110" preserveAspectRatio="none" fill="none" aria-hidden="true"><defs><linearGradient id="gC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".28"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path d="M${pts.replace(/ /g, ' L')} L322,110 L0,110 Z" fill="url(#gC)"/><line class="pl" x1="0" x2="322" y1="${yN.toFixed(1)}" y2="${yN.toFixed(1)}"/><polyline points="${pts}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><i class="mk now" style="left:100%;top:${pyN}%"></i><span class="plab" style="top:${pyN}%">${fmtPrice(d.last)}</span><i class="mk lo" style="left:${(cd.xy[cd.iMin][0] / 322 * 100).toFixed(1)}%;top:${(cd.xy[cd.iMin][1] / 110 * 100).toFixed(1)}%"></i><i class="mk hi" style="left:${(cd.xy[cd.iMax][0] / 322 * 100).toFixed(1)}%;top:${(cd.xy[cd.iMax][1] / 110 * 100).toFixed(1)}%"></i></div><div class="cl"><span>min ${fmtPrice(cd.low)}</span><span>max ${fmtPrice(cd.high)}</span></div>`;
   } else if (d.loading) h += '<div class="loading">Pobieram wykres…</div>';
-  h += `<div class="lab">Kierunki</div><div class="tfs" style="margin-top:0">${tfChips(d)}</div><div class="note">Kierunek to trend struktury rynku na danym interwale (wyższe lub niższe szczyty i dołki), a nie ruch ceny z ostatniej godziny.</div>`;
+  h += `<div class="lab">Kierunki</div><div class="tfs" style="margin-top:0">${tfChips(d)}</div>${ageHtml(d)}<div class="note">Kierunek to trend struktury rynku na danym interwale (wyższe lub niższe szczyty i dołki), a nie ruch ceny z ostatniej godziny.</div>`;
   const fl = flipOf(d, Date.now());
   if (fl) {
     const up = fl.dir > 0, over = up ? d.last >= fl.level : d.last <= fl.level, nm = fl.names.length === 3 ? '4H, 1H i 15M' : '4H i 1H';
@@ -2033,11 +2062,13 @@ function detailInner(d) {
     h += `<div class="lab">${d.status === 'TRIGGER' ? 'Spełnione warunki' : 'Dlaczego ZGODNE, a nie ZGODNE + OI'}</div>` + condHtml(true, `Cztery interwały zgodne: ${dirTxt(d)}`);
     for (const c of d.conds) {
       if (c.na) h += condHtml(null, `Brak danych OI ${c.label}${d.oiFail ? ' (giełda nie odpowiedziała)' : ''}`);
-      else if (c.ok) h += condHtml(true, `OI ${c.label} rośnie razem z ceną (OI ${fmtPct(c.oi)}, cena ${fmtPct(c.p)})`);
+      else if (c.ok) h += condHtml(true, `OI ${c.label} rośnie, a cena idzie zgodnie z kierunkiem (OI ${fmtPct(c.oi)}, cena ${fmtPct(c.p)})`);
       else if (!c.pOk) h += condHtml(false, `Cofnięcie w trendzie ${dirTxt(d)}: ${c.label === '1H' ? 'ostatnia godzina' : 'ostatnie 4 godziny'} cena ${fmtPct(c.p)} (przeciw ${dirTxt(d)}), OI ${fmtPct(c.oi)}`);
       else h += condHtml(false, `OI ${c.label} nie potwierdza (OI ${fmtPct(c.oi)}, cena ${fmtPct(c.p)})`);
     }
   }
+  const os = d.pending ? '' : oiSentence(d.p4h, d.oi4h);
+  if (os) h += `<div class="lab">Cena i OI · ostatnie 4 godziny</div><div class="ois">${os}<small>Cena ${fmtPct(d.p4h)} · OI ${fmtPct(d.oi4h)}</small></div>`;
   const pb = pullbackOf(d);
   if (pb) {
     const zt = pb.zone ? ` Cena stoi w strefie ${pb.zone.kind} ${pb.zone.tf} ${pb.zone.dir > 0 ? 'popytu' : 'podaży'}, czyli cofnięcie dotarło do strefy.` : '';
