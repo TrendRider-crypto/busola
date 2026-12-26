@@ -1680,7 +1680,7 @@ function mapNearZones(d, price) {
   return { ins, up, dn };
 }
 const tvLink = sym => tvUrl(sym, S.tvLayout);
-const tvBtn = () => `<button class="tvset" id="btnTv">${S.tvLayout ? 'Twój układ TradingView jest zapisany: zmień lub usuń' : 'Dodaj swój układ TradingView (wskaźniki, MEXC)'}</button>`;
+const tvBtn = () => S.tvLayout ? '<button class="tvset" id="btnTv">Twój układ TradingView jest zapisany: zmień lub usuń</button>' : '';   // widać tylko tam, gdzie układ jest już zapisany
 function tvAsk() {
   const v = window.prompt('Wklej link do swojego układu TradingView (w aplikacji: menu układu → Udostępnij link), np. tradingview.com/chart/XXXXXXXX/\nZapisze się tylko w tej przeglądarce.' + (S.tvLayout ? '\nWpisz - (minus), żeby usunąć zapisany układ.' : ''), '');
   if (v == null) return;
