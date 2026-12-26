@@ -1,9 +1,9 @@
 {
   "name": "Busola Nawigator",
   "short_name": "Nawigator",
-  "id": "/busola/nawigator/",
-  "start_url": "/busola/nawigator/",
-  "scope": "/busola/nawigator/",
+  "id": "/nawigator/",
+  "start_url": "/nawigator/",
+  "scope": "/nawigator/",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#020202",
