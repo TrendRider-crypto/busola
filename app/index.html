@@ -2676,6 +2676,14 @@ window.__busola = { S, scan, render, classify, rankTop };
 <script>
 /* Licznik odwiedzin (GoatCounter): bez ciasteczek, bez danych osobowych. Liczy otwarcia aplikacji, start z ekranu głównego i instalacje. */
 (function(){
+  /* Wyłącznik liczenia dla tego urządzenia: 5 szybkich stuknięć w logo na ekranie głównym. Zapis tylko w pamięci telefonu. */
+  var NL='busola_bez_licznika',off=false;try{off=localStorage.getItem(NL)==='1'}catch(e){}
+  var tn=0,tt=0;document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('.hdr .brand');if(!b||!b.querySelector('.logo')){tn=0;return}
+    var now=Date.now();tn=now-tt<700?tn+1:1;tt=now;if(tn<5)return;tn=0;
+    try{off=!off;off?localStorage.setItem(NL,'1'):localStorage.removeItem(NL);window.alert(off?'To urządzenie nie jest już liczone w statystykach.':'To urządzenie znowu jest liczone w statystykach.')}catch(x){}
+  });
+  if(off)return;
   var ev=function(path,title){try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:path,title:title,event:true})}catch(e){}};
   var sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
   var s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.dataset.goatcounter='https://busolakrypto.goatcounter.com/count';
