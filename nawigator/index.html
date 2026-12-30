@@ -77,6 +77,7 @@ button.on{background:var(--accS);border-color:var(--acc)}
 .ddc{flex:1 0 100%;font-size:10.5px;color:var(--mut);padding:0 2px 2px;letter-spacing:.2px}
 #price{font-variant-numeric:tabular-nums;font-size:12px}
 #price b{font-weight:500;margin-right:3px}
+@media(max-width:760px){#chartW #price#price{font-size:10.5px;line-height:1.35;white-space:normal;max-width:calc(100% - 82px)}#chartW #price b{margin-right:1px}}
 #dbar{padding:6px 10px;font-size:12px;border-top:1px solid var(--line)}
 #chart{flex:1;min-height:260px;position:relative;overflow:hidden}
 #chart canvas{position:absolute;left:0;top:0;display:block;touch-action:none}
@@ -855,10 +856,12 @@ html body.fold .brand .logo{display:block;width:42px;height:42px;color:var(--lg)
         <label class="ind"><input id="chkST" type="checkbox"><span><b>SuperTrend</b><small>ATR 10, mnożnik 3: linia pod ceną = trend wzrostowy, nad ceną = spadkowy</small></span></label>
         <label class="ind"><input id="chkEMA" type="checkbox"><span><b>EMA 20/50/200</b><small>średnie kroczące na wykresie</small></span></label>
         <label class="ind"><input id="chkBB" type="checkbox"><span><b>Bollinger Bands 20/2</b><small>górna banda czerwona, dolna zielona</small></span></label>
+        <label class="ind"><input id="chkPD" type="checkbox"><span><b>Szczyt i dołek: wczoraj, zeszły tydzień</b><small>linie PDH / PDL i PWH / PWL, dzień i tydzień według UTC</small></span></label>
         <label class="ind"><input id="chkVOL" type="checkbox" checked><span><b>Wolumen</b><small>słupki na dole wykresu, jak w TradingView</small></span></label>
         <label class="ind"><input id="chkLQ" type="checkbox" checked><span><b>Likwidacje na wykresie</b><small>kółka od 10 tys. $: czerwone longi, zielone shorty</small></span></label>
         <label class="ind"><input id="chkMACD" type="checkbox"><span><b>MACD 12/26/9</b><small>panel pod wykresem: histogram, MACD, sygnał</small></span></label>
         <label class="ind"><input id="chkRSI" type="checkbox"><span><b>RSI 14</b><small>panel pod wykresem, poziomy 30 i 70</small></span></label>
+        <label class="ind"><input id="chkWT" type="checkbox"><span><b>Fala WaveTrend</b><small>panel jak Cipher B: fala, przepływ pieniędzy, kropki na przecięciach, dywergencje</small></span></label>
         <div class="indn">Opis stanu wykresu, nie sygnały.</div>
       </div></span><span class="ddw" id="ddSET"><button class="ddb" id="btnSET" title="Ustawienia wykresu: Pivot N i profil wolumenu">⚙ N=3</button><div class="dd ddi" hidden>
         <label class="ind"><span><b>Pivot N</b><small>ile świec po każdej stronie potwierdza szczyt lub dołek (1–10); zmienia trend, strefy i poziomy</small></span><input id="nIn" type="number" min="1" max="10" value="3" style="width:56px;margin-left:auto"></label>
@@ -2388,7 +2391,7 @@ if (typeof document !== 'undefined') (() => {
       ctx.clearRect(0, 0, W, H); ctx.fillStyle = IS_LIGHT() ? '#ffffff' : '#070909'; ctx.fillRect(0, 0, W, H);
       if (!data.length || W < 50) return;
       if (api.onLegend) { const li = hover >= 0 && hover < data.length ? hover : data.length - 1; api.onLegend(data[li], data[li - 1]); }
-      const PNL = ['hurst', 'macd', 'rsi'].filter(k => ann[k]), np = PNL.length, pp = np ? Math.max(70, Math.min(140, Math.round((H - 250) / np - 8))) : 0;
+      const PNL = ['hurst', 'macd', 'rsi', 'wt'].filter(k => ann[k]), np = PNL.length, pp = np ? Math.max(70, Math.min(140, Math.round((H - 250) / np - 8))) : 0;
       const cw = W - PR, bot = H - PB, ph = np ? np * (pp + 8) - 8 : 0, ch = bot - (ph ? ph + 8 : 0), bw = cw / view.count;
       const pgeom = k => { const y0 = ch + 8 + PNL.indexOf(k) * (pp + 8); return { y0, y1: y0 + pp }; };
       const i0 = Math.max(0, Math.floor(view.from)), i1 = Math.min(data.length - 1, Math.ceil(view.from + view.count));
@@ -2424,7 +2427,7 @@ if (typeof document !== 'undefined') (() => {
       ctx.strokeStyle = '#232826'; ctx.beginPath(); ctx.moveTo(cw, 0); ctx.lineTo(cw, bot); ctx.moveTo(0, ch); ctx.lineTo(cw, ch); if (ph) { ctx.moveTo(0, bot); ctx.lineTo(cw, bot); } ctx.stroke();
 
       ctx.save(); ctx.beginPath(); ctx.rect(0, 0, cw, ch); ctx.clip();
-      const liqTags = [], used = [], room = (x, y, w, h) => { if (used.some(u => x < u[0] + u[2] + 3 && x + w + 3 > u[0] && y < u[1] + u[3] && y + h > u[1])) return false; used.push([x, y, w, h]); return true; };
+      const liqTags = [], used = [[0, 0, Math.min(cw, 330), cw < 420 ? 34 : 25]], room = (x, y, w, h) => { if (used.some(u => x < u[0] + u[2] + 3 && x + w + 3 > u[0] && y < u[1] + u[3] && y + h > u[1])) return false; used.push([x, y, w, h]); return true; };
       const sweepTxt = s => `${s.kind || 'LS'}${s.touches ? '×' + s.touches : ''} ${TFL[s.tf] || ''}`;
       if (ann.sweeps) { ctx.font = 'bold 10px system-ui,sans-serif'; ann.sweeps.forEach(s => { const xi = idxOfTime(s.t); if (xi < i0 - 1 || xi > i1 + 1) return; const w = ctx.measureText(sweepTxt(s)).width, out = s.dir > 0 ? 1 : -1, yd = Y(s.extreme) + out * 11; used.push([X(xi) - w / 2, out > 0 ? yd - 6 : yd - 20, w, 26]); }); }
       // poziomy planera: stop, wejście, 1R/2R/3R
@@ -2630,6 +2633,10 @@ if (typeof document !== 'undefined') (() => {
         ctx.setLineDash([]);
       }
       ctx.restore();
+      if (ann.pdl) { const lg = IS_LIGHT();
+        ann.pdl.slice().sort((a, b) => a.wk - b.wk).forEach(L => { const y = Math.round(Y(L.p)) + 0.5; if (y < 2 || y > ch - 2) return; const x0 = Math.max(0, X(idxOfTime(L.t0))), col = L.wk ? (lg ? '160,95,0' : '242,183,102') : (lg ? '38,92,200' : '96,156,255'), al = L.hit ? 0.5 : 0.95;
+          ctx.strokeStyle = `rgba(${col},${al})`; ctx.lineWidth = L.wk ? 1.5 : 1.2; ctx.setLineDash(L.wk ? [] : [6, 4]); ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(cw, y); ctx.stroke(); ctx.setLineDash([]);
+          ctx.font = '600 10px Inter,system-ui,sans-serif'; const t = `${L.n} ${fmt(L.p)}${L.hit ? ' · przebity' : ''}`, w = ctx.measureText(t).width, xs = [Math.max(x0 + 4, 6), cw * 0.45, cw * 0.72, cw * 0.25].map(v => Math.max(4, Math.min(cw - w - 4, v))); let tx = 0, ty = null; for (const vx of xs) { ty = [y - 8, y + 8].find(v => room(vx, v - 6, w, 12)); if (ty != null) { tx = vx; break; } } if (ty == null) return; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = `rgba(${col},${L.hit ? 0.75 : 1})`; ctx.fillText(t, tx, ty); }); }
       // tagi cen niezdjętych poziomów: rozsunięte, żeby się nie nakładały (maks. kilkanaście px od swojej linii)
       { const tg = liqTags.slice().sort((x, y) => x.y - y.y); tg.forEach((t, i) => { t.yy = i ? Math.max(t.y, tg[i - 1].yy + 16) : t.y; });
         for (let i = tg.length - 1; i >= 0; i--) { const mx = i === tg.length - 1 ? ch - 8 : tg[i + 1].yy - 16; if (tg[i].yy > mx) tg[i].yy = mx; } }
@@ -2707,6 +2714,22 @@ if (typeof document !== 'undefined') (() => {
         ctx.font = '9px system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = '#4dd0e1'; ctx.fillRect(6, py0 + 5, 7, 7); ctx.fillStyle = '#a3a8a6'; ctx.fillText('RSI 14', 16, py0 + 4);
         ctx.textBaseline = 'middle'; ctx.font = '10px system-ui,sans-serif'; [70, 30].forEach(v => ctx.fillText(String(v), cw + 5, Y2(v)));
         const lr = R[data.length - 1]; if (lr != null) { const y = Math.max(py0 + 7, Math.min(py1 - 7, Y2(lr))); ctx.fillStyle = '#4dd0e1'; ctx.fillRect(cw + 1, y - 7, PR - 2, 14); ctx.fillStyle = '#020202'; ctx.font = 'bold 10px system-ui,sans-serif'; ctx.fillText(lr.toFixed(1), cw + 5, y); }
+      }
+      // panel fali WaveTrend
+      if (ann.wt) {
+        const g = pgeom('wt'), py0 = g.y0, py1 = g.y1, W0 = ann.wt, lg = IS_LIGHT(), Y2 = v => py0 + (py1 - py0) * (0.5 - Math.max(-95, Math.min(95, v)) / 200), z = Y2(0);
+        ctx.save(); ctx.beginPath(); ctx.rect(0, py0, cw, py1 - py0); ctx.clip(); ctx.fillStyle = '#0a0d0c'; ctx.fillRect(0, py0, cw, py1 - py0);
+        ctx.fillStyle = 'rgba(239,83,80,0.10)'; ctx.fillRect(0, py0, cw, Y2(53) - py0); ctx.fillStyle = 'rgba(38,194,129,0.10)'; ctx.fillRect(0, Y2(-53), cw, py1 - Y2(-53));
+        const ar = (f, col, clip) => { ctx.save(); if (clip) { ctx.beginPath(); ctx.rect(0, clip > 0 ? py0 : z, cw, clip > 0 ? z - py0 : py1 - z); ctx.clip(); } ctx.fillStyle = col; ctx.beginPath(); let a = null, b = null; for (let i = i0; i <= i1; i++) { const v = f[i]; if (v == null) continue; if (a == null) { a = i; ctx.moveTo(X(i), z); } ctx.lineTo(X(i), Y2(v)); b = i; } if (a != null) { ctx.lineTo(X(b), z); ctx.closePath(); ctx.fill(); } ctx.restore(); };
+        ar(W0.w1, lg ? 'rgba(90,165,235,0.50)' : 'rgba(110,185,245,0.55)'); ar(W0.w2, lg ? 'rgba(28,78,165,0.75)' : 'rgba(34,82,170,0.85)');
+        ar(W0.mf, 'rgba(38,194,129,0.55)', 1); ar(W0.mf, 'rgba(239,83,80,0.55)', -1);
+        ctx.strokeStyle = '#5c6670'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, Math.round(z) + 0.5); ctx.lineTo(cw, Math.round(z) + 0.5); ctx.stroke();
+        W0.div.forEach(d => { if (d.b < i0 || d.a > i1) return; ctx.strokeStyle = d.d > 0 ? '#00f6ac' : '#ff7a7a'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(X(d.a), Y2(d.va)); ctx.lineTo(X(d.b), Y2(d.vb)); ctx.stroke(); });
+        W0.dots.forEach(d => { if (d.i < i0 || d.i > i1) return; if (!d.big && bw < 3) return; ctx.fillStyle = d.d > 0 ? '#00f6ac' : '#ff7a7a'; ctx.beginPath(); ctx.arc(X(d.i), Y2(W0.w2[d.i]), d.big ? 4 : 1.8, 0, 7); ctx.fill(); }); ctx.restore();
+        ctx.font = '10px Inter,system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+        let lx = 6; [['Fala', '#4d9de0'], ['przepływ pieniędzy', '#00f6ac']].slice(0, cw > 330 ? 2 : 1).forEach(([t, col]) => { ctx.fillStyle = col; ctx.fillRect(lx, py0 + 6, 7, 7); ctx.fillStyle = '#a3a8a6'; ctx.fillText(t, lx + 11, py0 + 4); lx += ctx.measureText(t).width + 24; });
+        ctx.textBaseline = 'middle'; ctx.fillStyle = '#a3a8a6'; const lv = W0.w2[data.length - 1], ly = Math.max(py0 + 8, Math.min(py1 - 8, Y2(lv))); [53, -53].forEach(v => { if (Math.abs(Y2(v) - ly) > 14) ctx.fillText(String(v), cw + 6, Y2(v)); });
+        ctx.fillStyle = '#4d9de0'; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(cw + 1, ly - 8, PR - 2, 16, 3); else ctx.rect(cw + 1, ly - 8, PR - 2, 16); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.font = '600 11px Inter,system-ui,sans-serif'; ctx.fillText(lv.toFixed(0), cw + 6, ly + 0.5);
       }
       // cena teraz: kreskowana linia, etykieta na osi i czas do końca świecy
       const lt = IS_LIGHT();
@@ -2838,6 +2861,33 @@ if (typeof document !== 'undefined') (() => {
   function indBB(c, n = 20, k = 2) { const cl = c.map(x => x.close), m = [], u = [], l = []; for (let i = 0; i < cl.length; i++) { if (i < n - 1) { m.push(null); u.push(null); l.push(null); continue; } let s = 0; for (let j = i - n + 1; j <= i; j++) s += cl[j]; const a = s / n; let v = 0; for (let j = i - n + 1; j <= i; j++) v += (cl[j] - a) ** 2; const sd = Math.sqrt(v / n); m.push(a); u.push(a + k * sd); l.push(a - k * sd); } return { m, u, l }; }
   function indEMAs(c) { const cl = c.map(x => x.close); return { e20: indEMA(cl, 20), e50: indEMA(cl, 50), e200: indEMA(cl, 200) }; }
   function indMACD(c) { const cl = c.map(x => x.close), a = indEMA(cl, 12), b = indEMA(cl, 26), m = cl.map((_, i) => a[i] != null && b[i] != null ? a[i] - b[i] : null), sg = indEMA(m, 9); return { m, s: sg, h: m.map((v, i) => v != null && sg[i] != null ? v - sg[i] : null) }; }
+  // Szczyt i dołek poprzedniego dnia (PDH/PDL) i tygodnia od poniedziałku (PWH/PWL), według UTC. Liczone z tych samych świec co wykres; na 15M tydzień z dziennych. hit = już przebity w bieżącym dniu / tygodniu.
+  function prevLevels(c, tf, d1) {
+    const DAY = 86400, WK = 604800, wk = t => Math.floor((t - 4 * DAY) / WK), dy = t => Math.floor(t / DAY), out = [];   // 1970-01-05 = poniedziałek
+    const one = (src, key, len, off, n) => {
+      const cur = key(src[src.length - 1].time), pv = src.filter(x => key(x.time) === cur - 1); if (!pv.length || key(src[0].time) >= cur - 1) return;
+      const now = src.filter(x => key(x.time) === cur), hi = Math.max(...pv.map(x => x.high)), lo = Math.min(...pv.map(x => x.low)), t0 = (cur - 1) * len + off;
+      out.push({ n: n + 'H', p: hi, t0, hit: now.some(x => x.high > hi), wk: n === 'PW' }, { n: n + 'L', p: lo, t0, hit: now.some(x => x.low < lo), wk: n === 'PW' });
+    };
+    if (!c.length) return out;
+    if (tf !== '1w') one(c, dy, DAY, 0, 'PD');
+    if (tf !== '1w') one(tf === '15m' && d1 && d1.length ? d1 : c, wk, WK, 4 * DAY, 'PW');
+    return out;
+  }
+  // Fala WaveTrend (wzór publiczny: kanał 9, średnia 12, sygnał 3 z ceny typowej), przepływ pieniędzy z 60 świec, dywergencje z lokalnych szczytów i dołków fali. Własny zapis, opis a nie sygnał.
+  function indWT(c) {
+    const n = c.length, ema = (a, k) => { const o = []; let e = null; for (let i = 0; i < a.length; i++) { e = e == null ? a[i] : e + (a[i] - e) * 2 / (k + 1); o.push(e); } return o; };
+    const ap = c.map(x => (x.high + x.low + x.close) / 3), es = ema(ap, 9), dv = ema(ap.map((v, i) => Math.abs(v - es[i])), 9), w1 = ema(ap.map((v, i) => dv[i] > 0 ? (v - es[i]) / (0.015 * dv[i]) : 0), 12), w2 = w1.map((_, i) => i < 2 ? w1[i] : (w1[i] + w1[i - 1] + w1[i - 2]) / 3);
+    const mr = c.map(x => x.high > x.low ? (x.close - x.open) / (x.high - x.low) * 150 : 0), mf = []; let sm = 0; for (let i = 0; i < n; i++) { sm += mr[i]; if (i >= 60) sm -= mr[i - 60]; mf.push(i >= 59 ? sm / 60 - 2.5 : null); }
+    const dots = [], div = []; let pt = null, pb = null;
+    for (let i = 40; i < n - 1; i++) {   // ostatnia, niezamknięta świeca bez kropek: mogłyby zniknąć
+      const a = w1[i - 1] - w2[i - 1], b = w1[i] - w2[i]; if (a <= 0 && b > 0) dots.push({ i, d: 1, big: w2[i] <= -53 }); else if (a >= 0 && b < 0) dots.push({ i, d: -1, big: w2[i] >= 53 });
+      const m = i - 2, v = w2[m]; if (m < 42) continue;
+      if (v > w2[m - 1] && v > w2[m - 2] && v > w2[m + 1] && v > w2[m + 2] && v >= 45) { if (pt && c[m].high > c[pt.i].high && v < pt.v && m - pt.i <= 90) div.push({ a: pt.i, b: m, va: pt.v, vb: v, d: -1 }); pt = { i: m, v }; }
+      if (v < w2[m - 1] && v < w2[m - 2] && v < w2[m + 1] && v < w2[m + 2] && v <= -45) { if (pb && c[m].low < c[pb.i].low && v > pb.v && m - pb.i <= 90) div.push({ a: pb.i, b: m, va: pb.v, vb: v, d: 1 }); pb = { i: m, v }; }
+    }
+    return { w1, w2, mf, dots, div };
+  }
   function indRSI(c, n = 14) {
     const o = new Array(c.length).fill(null); if (c.length <= n) return o;
     let g = 0, l = 0; for (let i = 1; i <= n; i++) { const d = c[i].close - c[i - 1].close; if (d > 0) g += d; else l -= d; } g /= n; l /= n;
@@ -3001,7 +3051,7 @@ if (typeof document !== 'undefined') (() => {
 
   // ---------- rysowanie wybranego coina ----------
   // pasek O H L C: świeca pod celownikiem albo ostatnia, ze zmianą do poprzedniego zamknięcia
-  { let was = ''; Chart.onLegend = (c, p) => { const b = p ? p.close : c.open, d = (c.close / b - 1) * 100, k = c.close >= c.open ? 'up' : 'dn', h = [['O', c.open], ['H', c.high], ['L', c.low], ['C', c.close]].map(([l, v]) => `${l} <b class="${k}">${fmt(v)}</b>`).join(' ') + ` <b class="${d >= 0 ? 'up' : 'dn'}">${(d >= 0 ? '+' : '−') + Math.abs(d).toFixed(2).replace('.', ',')}%</b>`; if (h !== was) { was = h; $('price').innerHTML = h; } }; }
+  { let was = ''; Chart.onLegend = (c, p) => { const b = p ? p.close : c.open, d = (c.close / b - 1) * 100, k = c.close >= c.open ? 'up' : 'dn', h = [['O', c.open], ['H', c.high], ['L', c.low], ['C', c.close]].map(([l, v]) => `${l}&nbsp;<b class="${k}">${fmt(v)}</b>`).join(' ') + ` <b class="${d >= 0 ? 'up' : 'dn'}">${(d >= 0 ? '+' : '−') + Math.abs(d).toFixed(2).replace('.', ',')}%</b>`; if (h !== was) { was = h; $('price').innerHTML = h; } }; }
   async function draw(live) {
     const sym = S.sel, vkey = sym + '|' + S.tf, keep = S.vkey === vkey;
     $('title').textContent = sym.replace('USDT', '') + '/USDT'; favBtn();
@@ -3035,8 +3085,9 @@ if (typeof document !== 'undefined') (() => {
       }
       let flip = null;
       try { const c1d = S.tf === '1d' ? closed : closedOnly(await klines(sym, '1d')); if (sym !== S.sel) return; const f = window.flip1d && window.flip1d(c1d, all[all.length - 1].close); if (f && f.level) flip = f; } catch (e) { flip = null; }
+      let pdLv = null; if ($('chkPD').checked) { let d1 = null; if (S.tf === '15m' && !S.demo) { d1 = await klines(sym, '1d'); if (sym !== S.sel) return; } pdLv = prevLevels(all, S.tf, d1); }
       const vp = Engine.volumeProfile(closed, 150, 48);
-      Chart.set(all, { flip, events: a.events.slice(-14), pivots: a.pivots.slice(-40), showPiv: false, zones: zs, sweeps: sws, liq, vp, showZones: true, showVP: $('chkVP').checked, hurst: $('chkHU').checked ? Engine.hurst(all) : null, st: $('chkST').checked ? indST(all) : null, ema: $('chkEMA').checked ? indEMAs(all) : null, macd: $('chkMACD').checked ? indMACD(all) : null, rsi: $('chkRSI').checked ? indRSI(all) : null, bb: $('chkBB').checked ? indBB(all) : null, vol: $('chkVOL').checked, tf: S.tf }, keep);
+      Chart.set(all, { flip, events: a.events.slice(-14), pivots: a.pivots.slice(-40), showPiv: false, zones: zs, sweeps: sws, liq, vp, showZones: true, showVP: $('chkVP').checked, hurst: $('chkHU').checked ? Engine.hurst(all) : null, st: $('chkST').checked ? indST(all) : null, ema: $('chkEMA').checked ? indEMAs(all) : null, macd: $('chkMACD').checked ? indMACD(all) : null, rsi: $('chkRSI').checked ? indRSI(all) : null, wt: $('chkWT').checked ? indWT(all) : null, pdl: pdLv, bb: $('chkBB').checked ? indBB(all) : null, vol: $('chkVOL').checked, tf: S.tf }, keep);
       DRW.sync();
       S.vkey = vkey;
       S.lastPrice = fmt(all[all.length - 1].close);
@@ -4405,8 +4456,8 @@ if (typeof document !== 'undefined') (() => {
   $('selVol').onchange = () => { U.minVol = +$('selVol').value; SS_('minVolM', String(U.minVol)); reloadUniverse(); };
   $('search').oninput = renderList; $('sortSel').onchange = renderList;
   $('nIn').onchange = () => { S.N = Math.max(1, Math.min(10, +$('nIn').value || 3)); $('btnSET').textContent = '⚙ N=' + S.N; S.trends = {}; S.scores = {}; renderList(); renderTop3(); draw(); };
-  $('chkVP').onchange = draw; const IND = ['chkHU', 'chkST', 'chkEMA', 'chkBB', 'chkVOL', 'chkLQ', 'chkMACD', 'chkRSI'];
-  const indApply = save => { { const n = IND.filter(k => $(k).checked).length; $('btnIND').textContent = n ? `Wskaźniki (${n})` : 'Wskaźniki'; $('btnIND').classList.toggle('act', n > 0); } $('cgrid').style.setProperty('--np', ['chkHU', 'chkMACD', 'chkRSI'].filter(k => $(k).checked).length); if (save) try { localStorage.setItem('nav_ind_v1', JSON.stringify(Object.fromEntries(IND.slice(1).map(k => [k, $(k).checked])))); } catch (e) { /* tylko w pamięci */ } };
+  $('chkVP').onchange = draw; const IND = ['chkHU', 'chkST', 'chkEMA', 'chkBB', 'chkVOL', 'chkLQ', 'chkMACD', 'chkRSI', 'chkPD', 'chkWT'];
+  const indApply = save => { { const n = IND.filter(k => $(k).checked).length; $('btnIND').textContent = n ? `Wskaźniki (${n})` : 'Wskaźniki'; $('btnIND').classList.toggle('act', n > 0); } $('cgrid').style.setProperty('--np', ['chkHU', 'chkMACD', 'chkRSI', 'chkWT'].filter(k => $(k).checked).length); if (save) try { localStorage.setItem('nav_ind_v1', JSON.stringify(Object.fromEntries(IND.slice(1).map(k => [k, $(k).checked])))); } catch (e) { /* tylko w pamięci */ } };
   IND.forEach(k => { $(k).onchange = () => { indApply(true); draw(); setTimeout(() => window.dispatchEvent(new Event('resize')), 30); }; });
   try { const o = JSON.parse(localStorage.getItem('nav_ind_v1') || 'null'); if (o) IND.slice(1).forEach(k => { if (k in o) $(k).checked = !!o[k]; }); } catch (e) { /* domyślnie wyłączone */ }
   indApply(false);
