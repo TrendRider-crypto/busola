@@ -862,6 +862,7 @@ html body.fold .brand .logo{display:block;width:42px;height:42px;color:var(--lg)
         <label class="ind"><input id="chkMACD" type="checkbox"><span><b>MACD 12/26/9</b><small>panel pod wykresem: histogram, MACD, sygnał</small></span></label>
         <label class="ind"><input id="chkRSI" type="checkbox"><span><b>RSI 14</b><small>panel pod wykresem, poziomy 30 i 70</small></span></label>
         <label class="ind"><input id="chkWT" type="checkbox"><span><b>Fala WaveTrend</b><small>panel jak Cipher B: fala, przepływ pieniędzy, kropki na przecięciach, dywergencje</small></span></label>
+        <label class="ind"><input id="chkLAD" type="checkbox"><span><b>Drabinka poziomów</b><small>lista poziomów obok wykresu, w kolejności cen, z odległością od ceny (szeroki ekran)</small></span></label>
         <div class="indn">Opis stanu wykresu, nie sygnały.</div>
       </div></span><span class="ddw" id="ddSET"><button class="ddb" id="btnSET" title="Ustawienia wykresu: Pivot N i profil wolumenu">⚙ N=3</button><div class="dd ddi" hidden>
         <label class="ind"><span><b>Pivot N</b><small>ile świec po każdej stronie potwierdza szczyt lub dołek (1–10); zmienia trend, strefy i poziomy</small></span><input id="nIn" type="number" min="1" max="10" value="3" style="width:56px;margin-left:auto"></label>
@@ -2292,7 +2293,7 @@ if (typeof document !== 'undefined') (() => {
       const d = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, k);
       Object.defineProperty(ctx, k, { configurable: true, get() { return d.get.call(this); }, set(v) { d.set.call(this, typeof v === 'string' ? (IS_VIN() ? (VMAP[v] || LMAP[v] || v) : IS_LIGHT() ? (LMAP[v] || v) : IS_GL() ? (GMAP[v] || DMAP[v] || v) : (DMAP[v] || v)) : v); } });
     });
-    const PR = 62, PB = 24;
+    let PR = 62, LAD = false; const PB = 24;   // LAD: drabinka poziomów po prawej zamiast etykiet na osi (od 560 px szerokości)
     const GRID = () => IS_VIN() ? 'rgba(90,60,30,.10)' : IS_LIGHT() ? 'rgba(20,40,60,.07)' : IS_GL() ? 'rgba(255,255,255,.05)' : 'rgba(150,170,200,.075)';
     let data = [], ann = { events: [], pivots: [], showPiv: true, tf: '4h' };
     let view = { from: 0, count: 120, yk: 1, ys: 0 }, yRng = 1, yCh = 1, axTap = 0, W = 0, H = 0, dpr = 1, hover = -1, raf = 0;
@@ -2392,6 +2393,7 @@ if (typeof document !== 'undefined') (() => {
       if (!data.length || W < 50) return;
       if (api.onLegend) { const li = hover >= 0 && hover < data.length ? hover : data.length - 1; api.onLegend(data[li], data[li - 1]); }
       const PNL = ['hurst', 'macd', 'rsi', 'wt'].filter(k => ann[k]), np = PNL.length, pp = np ? Math.max(70, Math.min(140, Math.round((H - 250) / np - 8))) : 0;
+      LAD = !!ann.ladder && W >= 560; PR = LAD ? 188 : 62;
       const cw = W - PR, bot = H - PB, ph = np ? np * (pp + 8) - 8 : 0, ch = bot - (ph ? ph + 8 : 0), bw = cw / view.count;
       const pgeom = k => { const y0 = ch + 8 + PNL.indexOf(k) * (pp + 8); return { y0, y1: y0 + pp }; };
       const i0 = Math.max(0, Math.floor(view.from)), i1 = Math.min(data.length - 1, Math.ceil(view.from + view.count));
@@ -2414,7 +2416,7 @@ if (typeof document !== 'undefined') (() => {
         for (let p = Math.ceil(lo / st) * st; p < hi; p += st) {
           const y = Math.round(Y(p)) + 0.5; if (y > ch) continue;
           ctx.strokeStyle = GRID(); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cw, y); ctx.stroke();
-          if (y < 8 || y > ch - 6 || tagYs.some(ty => Math.abs(ty - y) < 13)) continue;
+          if (LAD || y < 8 || y > ch - 6 || tagYs.some(ty => Math.abs(ty - y) < 13)) continue;
           ctx.fillStyle = '#a3a8a6'; ctx.textAlign = 'left'; ctx.fillText(p.toFixed(dec), cw + 6, y);
         } }
       { const MS = ['sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'paź', 'lis', 'gru'], day = t => { const d = new Date(t * 1000); return d.getFullYear() * 400 + d.getMonth() * 31 + d.getDate(); };
@@ -2477,7 +2479,7 @@ if (typeof document !== 'undefined') (() => {
           if (vx1 - vx0 < 40 || vy1 < 0 || vy0 > ch) return;
           const lab = `${z.kind} ${TFL[z.tf] || ''}` + (z.kind === 'OB' ? (z.dir === 1 ? ' popyt' : ' podaż') : '');
           ctx.font = '600 11px system-ui,sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-          { const lw = ctx.measureText(lab).width, ly = (vy0 + vy1) / 2; if (!room(vx1 - 10 - lw, ly - 7, lw, 14)) return; ctx.fillStyle = `rgba(${col},1)`; ctx.fillText(lab, vx1 - 10, ly); }
+          { const lw = ctx.measureText(lab).width, ly = (vy0 + vy1) / 2; if (LAD || !room(vx1 - 10 - lw, ly - 7, lw, 14)) return; ctx.fillStyle = `rgba(${col},1)`; ctx.fillText(lab, vx1 - 10, ly); }
         });
       }
       // linie zdarzeń (poziom złamany)
@@ -2529,8 +2531,8 @@ if (typeof document !== 'undefined') (() => {
         ctx.strokeStyle = IS_LIGHT() ? `rgba(123,63,184,${al})` : `rgba(199,125,255,${al})`; ctx.lineWidth = 1; ctx.setLineDash([]);
         ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(cw, y); ctx.stroke();
         ctx.font = '9px system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = L.side === 'H' ? 'bottom' : 'top'; ctx.fillStyle = IS_LIGHT() ? `rgba(110,50,170,${Math.min(1, al + 0.3)})` : `rgba(199,125,255,${Math.min(1, al + 0.2)})`;
-        { const tx = (TFL[L.tf] || '') + (L.side === 'H' ? ' szczyt' : ' dołek'); if (room(x0 + 4, L.side === 'H' ? y - 11 : y + 2, ctx.measureText(tx).width, 9)) ctx.fillText(tx, x0 + 4, y + (L.side === 'H' ? -2 : 2)); }
-        liqTags.push({ y, p: L.level, al: L.tf === '1d' ? 0.9 : L.tf === '4h' ? 0.65 : 0.45 });
+        { const tx = (TFL[L.tf] || '') + (L.side === 'H' ? ' szczyt' : ' dołek'); if (!LAD && room(x0 + 4, L.side === 'H' ? y - 11 : y + 2, ctx.measureText(tx).width, 9)) ctx.fillText(tx, x0 + 4, y + (L.side === 'H' ? -2 : 2)); }
+        if (!LAD) liqTags.push({ y, p: L.level, al: L.tf === '1d' ? 0.9 : L.tf === '4h' ? 0.65 : 0.45 });
       });
       // Liquidity Sweep: kreska na wyciętym poziomie + romb przy knocie + etykieta LS
       if (ann.sweeps) ann.sweeps.forEach(s => {
@@ -2636,7 +2638,7 @@ if (typeof document !== 'undefined') (() => {
       if (ann.pdl) { const lg = IS_LIGHT();
         ann.pdl.slice().sort((a, b) => a.wk - b.wk).forEach(L => { const y = Math.round(Y(L.p)) + 0.5; if (y < 2 || y > ch - 2) return; const x0 = Math.max(0, X(idxOfTime(L.t0))), col = L.wk ? (lg ? '160,95,0' : '242,183,102') : (lg ? '38,92,200' : '96,156,255'), al = L.hit ? 0.5 : 0.95;
           ctx.strokeStyle = `rgba(${col},${al})`; ctx.lineWidth = L.wk ? 1.5 : 1.2; ctx.setLineDash(L.wk ? [] : [6, 4]); ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(cw, y); ctx.stroke(); ctx.setLineDash([]);
-          ctx.font = '600 10px Inter,system-ui,sans-serif'; const t = `${L.n} ${fmt(L.p)}${L.hit ? ' · przebity' : ''}`, w = ctx.measureText(t).width, xs = [Math.max(x0 + 4, 6), cw * 0.45, cw * 0.72, cw * 0.25].map(v => Math.max(4, Math.min(cw - w - 4, v))); let tx = 0, ty = null; for (const vx of xs) { ty = [y - 8, y + 8].find(v => room(vx, v - 6, w, 12)); if (ty != null) { tx = vx; break; } } if (ty == null) return; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = `rgba(${col},${L.hit ? 0.75 : 1})`; ctx.fillText(t, tx, ty); }); }
+          ctx.font = '600 10px Inter,system-ui,sans-serif'; const t = `${L.n} ${fmt(L.p)}${L.hit ? ' · przebity' : ''}`, w = ctx.measureText(t).width, xs = [Math.max(x0 + 4, 6), cw * 0.45, cw * 0.72, cw * 0.25].map(v => Math.max(4, Math.min(cw - w - 4, v))); let tx = 0, ty = null; if (LAD) return; for (const vx of xs) { ty = [y - 8, y + 8].find(v => room(vx, v - 6, w, 12)); if (ty != null) { tx = vx; break; } } if (ty == null) return; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = `rgba(${col},${L.hit ? 0.75 : 1})`; ctx.fillText(t, tx, ty); }); }
       // tagi cen niezdjętych poziomów: rozsunięte, żeby się nie nakładały (maks. kilkanaście px od swojej linii)
       { const tg = liqTags.slice().sort((x, y) => x.y - y.y); tg.forEach((t, i) => { t.yy = i ? Math.max(t.y, tg[i - 1].yy + 16) : t.y; });
         for (let i = tg.length - 1; i >= 0; i--) { const mx = i === tg.length - 1 ? ch - 8 : tg[i + 1].yy - 16; if (tg[i].yy > mx) tg[i].yy = mx; } }
@@ -2688,7 +2690,7 @@ if (typeof document !== 'undefined') (() => {
         ctx.fillStyle = '#a3a8a6'; ctx.textBaseline = 'middle';
         [mx > 150 ? Math.round(mx / 50) * 50 : 100, 0, mn < -50 ? Math.round(mn / 50) * 50 : null].forEach(v => { if (v == null) return; const y = Y2(v); if (y > py0 + 6 && y < py1 - 6) ctx.fillText(v + '%', cw + 5, y); });
         const lv = os[data.length - 1];
-        if (lv != null) { const y = Math.max(py0 + 7, Math.min(py1 - 7, Y2(lv))); ctx.fillStyle = '#00bfff'; ctx.fillRect(cw + 1, y - 7, PR - 2, 14); ctx.fillStyle = '#020202'; ctx.font = 'bold 10px system-ui,sans-serif'; ctx.fillText(Math.round(lv) + '%', cw + 5, y); }
+        if (lv != null) { const y = Math.max(py0 + 7, Math.min(py1 - 7, Y2(lv))); ctx.fillStyle = '#00bfff'; ctx.fillRect(cw + 1, y - 7, 60, 14); ctx.fillStyle = '#020202'; ctx.font = 'bold 10px system-ui,sans-serif'; ctx.fillText(Math.round(lv) + '%', cw + 5, y); }
       }
       // panel MACD (12/26/9): histogram, linia MACD i sygnał
       if (ann.macd) {
@@ -2713,7 +2715,7 @@ if (typeof document !== 'undefined') (() => {
         ctx.strokeStyle = '#4dd0e1'; ctx.lineWidth = 1.4; ctx.beginPath(); let on = false; for (let i = i0; i <= i1; i++) { const v = R[i]; if (v == null) { on = false; continue; } if (on) ctx.lineTo(X(i), Y2(v)); else { ctx.moveTo(X(i), Y2(v)); on = true; } } ctx.stroke(); ctx.restore();
         ctx.font = '9px system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = '#4dd0e1'; ctx.fillRect(6, py0 + 5, 7, 7); ctx.fillStyle = '#a3a8a6'; ctx.fillText('RSI 14', 16, py0 + 4);
         ctx.textBaseline = 'middle'; ctx.font = '10px system-ui,sans-serif'; [70, 30].forEach(v => ctx.fillText(String(v), cw + 5, Y2(v)));
-        const lr = R[data.length - 1]; if (lr != null) { const y = Math.max(py0 + 7, Math.min(py1 - 7, Y2(lr))); ctx.fillStyle = '#4dd0e1'; ctx.fillRect(cw + 1, y - 7, PR - 2, 14); ctx.fillStyle = '#020202'; ctx.font = 'bold 10px system-ui,sans-serif'; ctx.fillText(lr.toFixed(1), cw + 5, y); }
+        const lr = R[data.length - 1]; if (lr != null) { const y = Math.max(py0 + 7, Math.min(py1 - 7, Y2(lr))); ctx.fillStyle = '#4dd0e1'; ctx.fillRect(cw + 1, y - 7, 60, 14); ctx.fillStyle = '#020202'; ctx.font = 'bold 10px system-ui,sans-serif'; ctx.fillText(lr.toFixed(1), cw + 5, y); }
       }
       // panel fali WaveTrend
       if (ann.wt) {
@@ -2729,22 +2731,23 @@ if (typeof document !== 'undefined') (() => {
         ctx.font = '10px Inter,system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
         let lx = 6; [['Fala', '#4d9de0'], ['przepływ pieniędzy', '#00f6ac']].slice(0, cw > 330 ? 2 : 1).forEach(([t, col]) => { ctx.fillStyle = col; ctx.fillRect(lx, py0 + 6, 7, 7); ctx.fillStyle = '#a3a8a6'; ctx.fillText(t, lx + 11, py0 + 4); lx += ctx.measureText(t).width + 24; });
         ctx.textBaseline = 'middle'; ctx.fillStyle = '#a3a8a6'; const lv = W0.w2[data.length - 1], ly = Math.max(py0 + 8, Math.min(py1 - 8, Y2(lv))); [53, -53].forEach(v => { if (Math.abs(Y2(v) - ly) > 14) ctx.fillText(String(v), cw + 6, Y2(v)); });
-        ctx.fillStyle = '#4d9de0'; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(cw + 1, ly - 8, PR - 2, 16, 3); else ctx.rect(cw + 1, ly - 8, PR - 2, 16); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.font = '600 11px Inter,system-ui,sans-serif'; ctx.fillText(lv.toFixed(0), cw + 6, ly + 0.5);
+        ctx.fillStyle = '#4d9de0'; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(cw + 1, ly - 8, 60, 16, 3); else ctx.rect(cw + 1, ly - 8, 60, 16); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.font = '600 11px Inter,system-ui,sans-serif'; ctx.fillText(lv.toFixed(0), cw + 6, ly + 0.5);
       }
       // cena teraz: kreskowana linia, etykieta na osi i czas do końca świecy
       const lt = IS_LIGHT();
       { const c = data[data.length - 1], y = Y(c.close), up = c.close >= c.open, col = up ? '#00f6ac' : '#ff7a7a', st = STEP[ann.tf] || 3600, left = Math.max(0, c.time + st - Math.floor(Date.now() / 1000)), p2 = n => String(n).padStart(2, '0');
         if (y > 0 && y < ch) { ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(0, Math.round(y) + 0.5); ctx.lineTo(cw, Math.round(y) + 0.5); ctx.stroke(); ctx.setLineDash([]); }
         const cd = left > 0 && left <= st ? (left >= 86400 ? Math.floor(left / 86400) + 'd ' + p2(Math.floor(left % 86400 / 3600)) + 'h' : (left >= 3600 ? p2(Math.floor(left / 3600)) + ':' : '') + p2(Math.floor(left % 3600 / 60)) + ':' + p2(left % 60)) : '', h = cd ? 31 : 18, yy = Math.max(0, Math.min(ch - h, y - 9));
+        if (LAD) { drawLadder(c, cw, ch, Y, cd, col); } else {
         ctx.fillStyle = col; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(cw + 1, yy, PR - 2, h, 3); else ctx.rect(cw + 1, yy, PR - 2, h); ctx.fill();
-        ctx.fillStyle = lt ? '#fff' : '#0b0f14'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = '600 11px Inter,system-ui,sans-serif'; ctx.fillText(fmt(c.close), cw + 6, yy + 9.5); if (cd) { ctx.font = '10px Inter,system-ui,sans-serif'; ctx.fillText(cd, cw + 6, yy + 23); } }
+        ctx.fillStyle = lt ? '#fff' : '#0b0f14'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = '600 11px Inter,system-ui,sans-serif'; ctx.fillText(fmt(c.close), cw + 6, yy + 9.5); if (cd) { ctx.font = '10px Inter,system-ui,sans-serif'; ctx.fillText(cd, cw + 6, yy + 23); } } }
       // celownik: pion, poziom oraz cena i czas na osiach
       if (hover >= 0 && hover < data.length) {
         const x = Math.round(X(hover)) + 0.5, cc = lt ? '#5c6670' : '#8b95a5', bg = IS_VIN() ? '#5c432b' : lt ? '#1d2733' : '#3d4757';
         ctx.strokeStyle = cc; ctx.lineWidth = 1; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, ph ? bot : ch);
         const my = mouse && mouse.x < cw && mouse.y > 0 && mouse.y < ch ? Math.round(mouse.y) + 0.5 : null; if (my != null) { ctx.moveTo(0, my); ctx.lineTo(cw, my); } ctx.stroke(); ctx.setLineDash([]);
         ctx.font = '500 11px Inter,system-ui,sans-serif'; ctx.textBaseline = 'middle';
-        if (my != null) { ctx.fillStyle = bg; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(cw + 1, my - 9, PR - 2, 18, 3); else ctx.rect(cw + 1, my - 9, PR - 2, 18); ctx.fill(); ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.fillText(fmt(lo + (ch - my) / ch * (hi - lo)), cw + 6, my + 0.5); }
+        if (my != null) { ctx.fillStyle = bg; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(cw + 1, my - 9, 60, 18, 3); else ctx.rect(cw + 1, my - 9, 60, 18); ctx.fill(); ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.fillText(fmt(lo + (ch - my) / ch * (hi - lo)), cw + 6, my + 0.5); }
         const d = new Date(data[hover].time * 1000), tt = d.toLocaleDateString('pl-PL', { weekday: 'short', day: 'numeric', month: 'short' }) + (ann.tf === '1d' || ann.tf === '1w' ? '' : ' ' + d.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })), w = ctx.measureText(tt).width + 14, tx = Math.max(0, Math.min(cw - w, x - w / 2));
         ctx.fillStyle = bg; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(tx, bot + 2, w, 19, 3); else ctx.rect(tx, bot + 2, w, 19); ctx.fill(); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(tt, tx + w / 2, bot + 12);
       }
@@ -2754,6 +2757,32 @@ if (typeof document !== 'undefined') (() => {
     // ---- interakcje: przeciąganie, pinch, kółko ----
     const pts = new Map(); let pinch = null, lpT = 0, lp = false;   // lp: celownik po przytrzymaniu palca
     const setHov = x => { hover = Math.round(view.from + (x - barW() / 2) / barW()); if (hover < 0 || hover >= data.length) hover = -1; if (api.onHover) api.onHover(hover >= 0 ? data[hover] : null); if (api.onCross) api.onCross(hover >= 0 ? data[hover].time : null); };
+    // Drabinka: poziomy w kolejności cen, przy swojej wysokości na wykresie, z odległością od ceny. Sam opis tego, co i tak jest narysowane.
+    function drawLadder(c, cw, ch, Y, cd, col) {
+      const lt = IS_LIGHT(), T = t => TFL[t] || '', now = c.close, it = [], pcx = v => (v > 0 ? '+' : '−') + Math.abs(v).toFixed(Math.abs(v) >= 10 ? 0 : 1).replace('.', ',') + '%';
+      const V = lt ? '#7b3fb8' : '#c99bff', BL = lt ? '#265cc8' : '#609cff', GO = lt ? '#a05f00' : '#f2b766';
+      (ann.zones || []).forEach(z => { const inn = now >= z.bottom && now <= z.top, e = now > z.top ? z.top : z.bottom; it.push({ n: `${z.kind} ${T(z.tf)} ${z.dir > 0 ? 'popyt' : 'podaż'}`, p: inn ? (z.dir > 0 ? z.bottom : z.top) : e, s: `${fmt(z.bottom)} – ${fmt(z.top)}`, c: z.dir > 0 ? '#00f6ac' : '#ff7a7a', inn }); });
+      (ann.liq || []).forEach(L => it.push({ n: `${L.side === 'H' ? 'Szczyt' : 'Dołek'} ${T(L.tf)}`, p: L.level, s: fmt(L.level), x: L.side === 'H' ? 'stopy shortów' : 'stopy longów', c: V }));
+      (ann.pdl || []).forEach(L => it.push({ n: { PDH: 'Szczyt z wczoraj', PDL: 'Dołek z wczoraj', PWH: 'Szczyt tygodnia', PWL: 'Dołek tygodnia' }[L.n] || L.n, p: L.p, s: fmt(L.p), x: L.hit ? 'przebity' : '', c: L.wk ? GO : BL }));
+      if (ann.vp && ann.showVP) it.push({ n: 'POC', p: ann.vp.poc, s: fmt(ann.vp.poc), x: 'najwięcej obrotu', c: GO });
+      // ten sam rodzaj w prawie tym samym miejscu = jeden wiersz
+      const m = []; it.sort((a, b) => a.p - b.p).forEach(q => {
+        const z = /^(OB|FVG)/, o = m.find(k => !z.test(k.n) === !z.test(q.n) && (z.test(q.n) ? k.n === q.n && Math.abs(k.p / q.p - 1) < 0.0015 : k.n.split(' ')[0] === q.n.split(' ')[0] && Math.abs(k.p / q.p - 1) < 0.001));
+        if (!o) { m.push(q); return; } if (o.n === q.n) o.k = (o.k || 1) + 1; else { const t = q.n.split(' ').slice(1).join(' '); if (t && !o.n.includes(t)) o.n += ' + ' + t; if (!o.x) o.x = q.x; }
+      });
+      const H = 32, py = Math.max(17, Math.min(ch - 17, Y(now))), up = m.filter(q => q.p > now).slice(0, Math.max(0, Math.min(5, Math.floor((py - 16) / H)))), dn = m.filter(q => q.p <= now).reverse().slice(0, Math.max(0, Math.min(5, Math.floor((ch - py - 16) / H))));
+      const cl = v => Math.max(3, Math.min(ch - 3, Y(v)));
+      up.forEach((q, i) => { q.t = Math.max(15 + (up.length - 1 - i) * H, Math.min(cl(q.p), (i ? up[i - 1].t : py) - H)); }); dn.forEach((q, i) => { q.t = Math.min(ch - 15 - (dn.length - 1 - i) * H, Math.max(cl(q.p), (i ? dn[i - 1].t : py) + H)); });
+      const x0 = cw + 24, xr = cw + PR - 6; ctx.textBaseline = 'middle';
+      [...up, ...dn].forEach(q => {
+        ctx.strokeStyle = q.c; ctx.globalAlpha = 0.75; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(cw, cl(q.p)); ctx.lineTo(cw + 14, q.t); ctx.lineTo(cw + 20, q.t); ctx.stroke(); ctx.globalAlpha = 1;
+        const d = q.inn ? 'w strefie' : pcx((q.p / now - 1) * 100); ctx.font = '600 11.5px Inter,system-ui,sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = q.c; ctx.fillText(d, xr, q.t - 6); const dw = ctx.measureText(d).width;
+        ctx.textAlign = 'left'; ctx.fillStyle = lt ? '#16202b' : '#e9edf3'; ctx.font = '600 11.5px Inter,system-ui,sans-serif'; ctx.fillText(q.n + (q.k ? ` ×${q.k}` : ''), x0, q.t - 6, xr - x0 - dw - 6);
+        ctx.fillStyle = '#a3a8a6'; ctx.font = '10.5px Inter,system-ui,sans-serif'; ctx.fillText(q.s + (q.x ? ' · ' + q.x : ''), x0, q.t + 8, xr - x0);
+      });
+      ctx.fillStyle = col; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(cw + 8, py - 14, PR - 11, 28, 6); else ctx.rect(cw + 8, py - 14, PR - 11, 28); ctx.fill(); ctx.fillRect(cw, py - 0.75, 8, 1.5);
+      ctx.fillStyle = lt ? '#fff' : '#0b0f14'; ctx.textAlign = 'left'; ctx.font = '700 14px Inter,system-ui,sans-serif'; ctx.fillText(fmt(now), x0 - 6, py + 0.5); if (cd) { ctx.textAlign = 'right'; ctx.font = '11px Inter,system-ui,sans-serif'; ctx.fillText('świeca ' + (cd.length > 5 && cd.includes(':') ? cd.slice(0, 5) : cd), xr - 4, py + 0.5); }
+    }
     const barW = () => (W - PR) / view.count;
     cv.addEventListener('pointerdown', e => {
       if (tool) { downAt = { x: e.offsetX, y: e.offsetY, id: e.pointerId }; return; }
@@ -3087,7 +3116,7 @@ if (typeof document !== 'undefined') (() => {
       try { const c1d = S.tf === '1d' ? closed : closedOnly(await klines(sym, '1d')); if (sym !== S.sel) return; const f = window.flip1d && window.flip1d(c1d, all[all.length - 1].close); if (f && f.level) flip = f; } catch (e) { flip = null; }
       let pdLv = null; if ($('chkPD').checked) { let d1 = null; if (S.tf === '15m' && !S.demo) { d1 = await klines(sym, '1d'); if (sym !== S.sel) return; } pdLv = prevLevels(all, S.tf, d1); }
       const vp = Engine.volumeProfile(closed, 150, 48);
-      Chart.set(all, { flip, events: a.events.slice(-14), pivots: a.pivots.slice(-40), showPiv: false, zones: zs, sweeps: sws, liq, vp, showZones: true, showVP: $('chkVP').checked, hurst: $('chkHU').checked ? Engine.hurst(all) : null, st: $('chkST').checked ? indST(all) : null, ema: $('chkEMA').checked ? indEMAs(all) : null, macd: $('chkMACD').checked ? indMACD(all) : null, rsi: $('chkRSI').checked ? indRSI(all) : null, wt: $('chkWT').checked ? indWT(all) : null, pdl: pdLv, bb: $('chkBB').checked ? indBB(all) : null, vol: $('chkVOL').checked, tf: S.tf }, keep);
+      Chart.set(all, { flip, events: a.events.slice(-14), pivots: a.pivots.slice(-40), showPiv: false, zones: zs, sweeps: sws, liq, vp, showZones: true, showVP: $('chkVP').checked, hurst: $('chkHU').checked ? Engine.hurst(all) : null, st: $('chkST').checked ? indST(all) : null, ema: $('chkEMA').checked ? indEMAs(all) : null, macd: $('chkMACD').checked ? indMACD(all) : null, rsi: $('chkRSI').checked ? indRSI(all) : null, ladder: $('chkLAD').checked, wt: $('chkWT').checked ? indWT(all) : null, pdl: pdLv, bb: $('chkBB').checked ? indBB(all) : null, vol: $('chkVOL').checked, tf: S.tf }, keep);
       DRW.sync();
       S.vkey = vkey;
       S.lastPrice = fmt(all[all.length - 1].close);
@@ -4456,7 +4485,7 @@ if (typeof document !== 'undefined') (() => {
   $('selVol').onchange = () => { U.minVol = +$('selVol').value; SS_('minVolM', String(U.minVol)); reloadUniverse(); };
   $('search').oninput = renderList; $('sortSel').onchange = renderList;
   $('nIn').onchange = () => { S.N = Math.max(1, Math.min(10, +$('nIn').value || 3)); $('btnSET').textContent = '⚙ N=' + S.N; S.trends = {}; S.scores = {}; renderList(); renderTop3(); draw(); };
-  $('chkVP').onchange = draw; const IND = ['chkHU', 'chkST', 'chkEMA', 'chkBB', 'chkVOL', 'chkLQ', 'chkMACD', 'chkRSI', 'chkPD', 'chkWT'];
+  $('chkVP').onchange = draw; const IND = ['chkHU', 'chkST', 'chkEMA', 'chkBB', 'chkVOL', 'chkLQ', 'chkMACD', 'chkRSI', 'chkPD', 'chkWT', 'chkLAD'];
   const indApply = save => { { const n = IND.filter(k => $(k).checked).length; $('btnIND').textContent = n ? `Wskaźniki (${n})` : 'Wskaźniki'; $('btnIND').classList.toggle('act', n > 0); } $('cgrid').style.setProperty('--np', ['chkHU', 'chkMACD', 'chkRSI', 'chkWT'].filter(k => $(k).checked).length); if (save) try { localStorage.setItem('nav_ind_v1', JSON.stringify(Object.fromEntries(IND.slice(1).map(k => [k, $(k).checked])))); } catch (e) { /* tylko w pamięci */ } };
   IND.forEach(k => { $(k).onchange = () => { indApply(true); draw(); setTimeout(() => window.dispatchEvent(new Event('resize')), 30); }; });
   try { const o = JSON.parse(localStorage.getItem('nav_ind_v1') || 'null'); if (o) IND.slice(1).forEach(k => { if (k in o) $(k).checked = !!o[k]; }); } catch (e) { /* domyślnie wyłączone */ }
