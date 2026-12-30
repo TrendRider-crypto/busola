@@ -947,7 +947,11 @@ const fgBand = v => v <= 24 ? 0 : v <= 44 ? 1 : v <= 55 ? 2 : v <= 75 ? 3 : 4;
 // To szacunek ze struktury, nie realne zlecenia ani mapa likwidacji. Równe szczyty/dołki: kilka poziomów w odległości 0,15 ATR.
 // "Zbieranie płynności": trwająca (niezamknięta) świeca albo cena już weszła ponad szczyt / pod dołek, którego nie zdjęła żadna zamknięta świeca.
 // "Blisko": do poziomu zostało nie więcej niż 0,25 ATR.
-function liquidityOf(c, price, now) {
+// Najważniejsze szczyty i dołki (30.12.2026): poziom liczy się, gdy był najwyższy (najniższy) od co najmniej LQ_BACK świec wstecz:
+// 1H = 2 dni, 4H = 7 dni, 1D = 30 dni. Mniejsze lokalne górki i dołki pomijamy. Bez "back" działa jak dawniej (używa tego tylko zapis do Dziennika).
+const LQ_BACK = { '1H': 48, '4H': 42, '1D': 30 };
+const lqMajor = (c, p, back) => { if (!back) return true; for (let k = Math.max(0, p.idx - back); k < p.idx; k++) if (p.type === 'H' ? c[k].high > p.price : c[k].low < p.price) return false; return true; };
+function liquidityOf(c, price, now, back) {
   if (!c || !(price > 0)) return null;
   const closed = closedOnly(c, now);
   if (closed.length < 40) return null;
@@ -955,7 +959,7 @@ function liquidityOf(c, price, now) {
   const hiNow = forming ? Math.max(forming.high, price) : price, loNow = forming ? Math.min(forming.low, price) : price;
   const a = analyze(closed, N_PIV), atr = atrArr(closed)[closed.length - 1], tol = 0.15 * atr;
   const unswept = p => { for (let k = p.idx + 1; k < closed.length; k++) if (p.type === 'H' ? closed[k].high > p.price : closed[k].low < p.price) return false; return true; };
-  const hs = a.pivots.filter(p => p.type === 'H' && unswept(p)).map(p => p.price), ls = a.pivots.filter(p => p.type === 'L' && unswept(p)).map(p => p.price);
+  const hs = a.pivots.filter(p => p.type === 'H' && lqMajor(closed, p, back) && unswept(p)).map(p => p.price), ls = a.pivots.filter(p => p.type === 'L' && lqMajor(closed, p, back) && unswept(p)).map(p => p.price);
   const sweeps = [];
   const sh = hs.filter(v => v <= hiNow); if (sh.length) { const v = Math.max(...sh); sweeps.push({ side: 'H', price: v, back: price < v }); }
   const sl = ls.filter(v => v >= loNow); if (sl.length) { const v = Math.min(...sl); sweeps.push({ side: 'L', price: v, back: price > v }); }
@@ -1004,7 +1008,7 @@ function oiSentence(p, oi) {
 // Zbieranie płynności na 1D (opis, nie sygnał): niezdjęty wcześniej dołek/szczyt pivotu, który został zdjęty knotem w ostatnich K świecach (razem z trwającą).
 // 'sweep' = świeca, która pierwsza przebiła poziom, zamknęła się z powrotem po właściwej stronie (dla trwającej świecy: cena teraz); 'break' = zamknęła się za poziomem.
 // Po zamknięciu świecy poziom znika z listy "niezdjętych" w liquidityOf, więc ta funkcja trzyma go jeszcze przez K świec.
-function sweepRecent(c, price, now, K) {
+function sweepRecent(c, price, now, K, back) {
   if (!c || !(price > 0)) return null;
   const closed = closedOnly(c, now);
   if (closed.length < 40) return null;
@@ -1012,13 +1016,14 @@ function sweepRecent(c, price, now, K) {
   const all = forming ? closed.concat([{ time: forming.time, open: forming.open, high: Math.max(forming.high, price), low: Math.min(forming.low, price), close: price }]) : closed;
   const n = all.length, a = analyze(closed, N_PIV), out = [];
   for (const p of a.pivots) {
+    if (!lqMajor(closed, p, back)) continue;
     let j = -1;
     for (let k = p.idx + 1; k < n; k++) if (p.type === 'H' ? all[k].high > p.price : all[k].low < p.price) { j = k; break; }
     if (j < 0 || j < n - K) continue;
-    const back = p.type === 'H' ? all[j].close <= p.price : all[j].close >= p.price;
+    const ret = p.type === 'H' ? all[j].close <= p.price : all[j].close >= p.price;
     let ext = p.price; for (let k = j; k < n; k++) ext = p.type === 'H' ? Math.max(ext, all[k].high) : Math.min(ext, all[k].low);
     const wx = p.type === 'H' ? all[j].high : all[j].low;
-    out.push({ side: p.type, level: p.price, since: closed[p.idx].time, ago: n - 1 - j, forming: !!forming && j === n - 1, kind: back ? 'sweep' : 'break', depth: Math.abs(ext / p.price - 1) * 100, wick: Math.abs(wx / p.price - 1) * 100, wickX: wx, sinceX: ext });
+    out.push({ side: p.type, level: p.price, since: closed[p.idx].time, ago: n - 1 - j, forming: !!forming && j === n - 1, kind: ret ? 'sweep' : 'break', depth: Math.abs(ext / p.price - 1) * 100, wick: Math.abs(wx / p.price - 1) * 100, wickX: wx, sinceX: ext });
   }
   return out.sort((x, y) => x.ago - y.ago || Math.abs(y.depth) - Math.abs(x.depth));
 }
@@ -1173,7 +1178,7 @@ function jrEntry(d, now, ctx) {
   if (!d || !d.dir || !d.aligned || (d.status !== 'TRIGGER' && d.status !== 'WAIT') || !(d.last > 0)) return null;
   const rxf = rxFlag(d.rx), pb = pullbackOf(d);
   const inZone = !!(d.zn && d.zn.inside && d.zn.inside.some(z => z.dir === d.dir));
-  const sweep = !!(d.lq && ['1H', '4H'].some(tf => d.lq[tf] && d.lq[tf].sweeps && d.lq[tf].sweeps.length));
+  const sweep = !!d.lqJ;   // ta sama definicja co od początku Dziennika, żeby statystyki się nie pomieszały
   let hu = null; try { const h = hurstRS(closedOnly(d.c1h || [], now).slice(-257).map(c => c.close)); if (h !== null) hu = Math.round(h * 100) / 100; } catch (e) { hu = null; }
   return { id: `${d.sym}|${d.dir}|${jrDay(now)}|${d.status}`, t: now, sym: d.sym, dir: d.dir, status: d.status, price: d.last, ob: rxf, pb: pb ? pb.tf : null, zone: inZone, liq: sweep, fg: ctx && ctx.fg != null ? ctx.fg : null, mood: ctx && ctx.mood != null ? Math.round(ctx.mood * 100) / 100 : null, hurst: hu, res: {} };
 }
@@ -1785,8 +1790,8 @@ async function stage1(c, now) {
   d.pending = d.t.d1 !== 0 && d.t.d1 === d.t.h4 && d.t.d1 === d.t.h1;
   applyChanges(d, now); d.status = 'NO TRADE'; d.dir = 0; d.aligned = false; d.conds = [];
   try { d.zn = zonesOf(k1, k4, c.last, now); } catch (e) { d.zn = null; }
-  try { d.lq = { '1D': liquidityOf(kd, c.last, now), '1H': liquidityOf(k1, c.last, now), '4H': liquidityOf(k4, c.last, now) }; } catch (e) { d.lq = null; }
-  try { d.sw1d = sweepRecent(kd, c.last, now, 3); } catch (e) { d.sw1d = null; }
+  try { d.lq = { '1D': liquidityOf(kd, c.last, now, LQ_BACK['1D']), '1H': liquidityOf(k1, c.last, now, LQ_BACK['1H']), '4H': liquidityOf(k4, c.last, now, LQ_BACK['4H']) }; d.lqJ = [k1, k4].some(k => { const x = liquidityOf(k, c.last, now); return !!(x && x.sweeps.length); }); } catch (e) { d.lq = null; }
+  try { d.sw1d = sweepRecent(kd, c.last, now, 3, LQ_BACK['1D']); } catch (e) { d.sw1d = null; }
   return d;
 }
 async function stage2(d, now) {
@@ -2029,7 +2034,7 @@ function lqHtml(d) {
   if (ev.length) h += '<div class="lqg"><div class="react pb lqev"><div class="lqevh">Co się dzieje teraz</div>' + ev.map(([tf, t]) => `<div class="lqi"><span class="lqtf">${tf}</span><span class="t">${t}</span></div>`).join('') + '</div></div>';
   h += '<div class="zones lqt"><div class="lqr lqhd"><div></div><div>Nad ceną<small>stopy shortów</small></div><div>Pod ceną<small>stopy longów</small></div></div>'
      + rows.map(([tf, a, b]) => `<div class="lqr"><div class="lqtf2">${tf}</div>${cell(a, 'równe')}${cell(b, 'równe')}</div>`).join('') + '</div>';
-  return h + '<div class="note">Najbliższy niezdjęty szczyt i dołek na każdym interwale. Szary = daleko (ponad 25%). Szacunek ze struktury, nie realne zlecenia. Nasze testy zbierania płynności (21.11.2026) nie wykazały przewagi: to opis, nie sygnał.</div>';
+  return h + '<div class="note">Tylko najważniejsze niezdjęte szczyty i dołki: najwyższe lub najniższe od co najmniej 2 dni (1H), 7 dni (4H) i 30 dni (1D). Szary = daleko (ponad 25%). Szacunek ze struktury, nie realne zlecenia. Nasze testy zbierania płynności (21.11.2026) nie wykazały przewagi: to opis, nie sygnał.</div>';
 }
 function ageHtml(d) {
   const now = Date.now(), r = [['1D', d.cd], ['4H', d.c4h]].map(([tf, c]) => [tf, trendAge(c, now)]).filter(x => x[1]);
