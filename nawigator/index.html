@@ -2569,7 +2569,7 @@ if (typeof document !== 'undefined') (() => {
         if (!LAD) liqTags.push({ y, p: L.level, al: L.tf === '1d' ? 0.9 : L.tf === '4h' ? 0.65 : 0.45 });
       });
       // Liquidity Sweep: kreska na wyciętym poziomie + romb przy knocie + etykieta LS
-      const swU = [];   // dwa zebrania obok siebie: podpis tylko raz, romby zostają
+      const swU = []; if (ann.flip && ann.flip.level) { const fy = Y(ann.flip.level); if (fy > 0 && fy < ch) swU.push([8, (fy < 35 ? 35 : fy) - 8, 172, 16]); }   // dwa zebrania obok siebie: podpis tylko raz, romby zostają
       if (ann.sweeps) ann.sweeps.forEach(s => {
         const xi = idxOfTime(s.t), xf = idxOfTime(s.tFrom);
         if (xi < i0 - 1 || xi > i1 + 1) return;
@@ -2581,7 +2581,7 @@ if (typeof document !== 'undefined') (() => {
         ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x, yd - 6); ctx.lineTo(x + 6, yd); ctx.lineTo(x, yd + 6); ctx.lineTo(x - 6, yd); ctx.closePath(); ctx.fill();
         ctx.fillStyle = '#020202'; ctx.font = 'bold 7px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s.dir > 0 ? '↑' : '↓', x, yd + 0.5);
         ctx.font = 'bold 10px system-ui,sans-serif'; ctx.fillStyle = col; ctx.textBaseline = out > 0 ? 'top' : 'bottom';
-        const sw = ctx.measureText(sweepTxt(s)).width, sy = yd + out * 8 - (out > 0 ? 0 : 10); if (swU.some(u => x - sw / 2 < u[0] + u[2] && x + sw / 2 > u[0] && sy < u[1] + 10 && sy + 10 > u[1])) return; swU.push([x - sw / 2, sy, sw]);
+        const sw = ctx.measureText(sweepTxt(s)).width, sy = yd + out * 8 - (out > 0 ? 0 : 10); if (swU.some(u => x - sw / 2 < u[0] + u[2] && x + sw / 2 > u[0] && sy < u[1] + (u[3] || 10) && sy + 10 > u[1])) return; swU.push([x - sw / 2, sy, sw]);
         ctx.fillText(sweepTxt(s), x, yd + out * 8);
       });
       // markery BOS / CHoCH
@@ -2797,13 +2797,13 @@ if (typeof document !== 'undefined') (() => {
     function drawLadder(c, cw, ch, Y, cd, col) {
       const lt = IS_LIGHT(), T = t => TFL[t] || '', now = c.close, it = [], pcx = v => (v > 0 ? '+' : '−') + Math.abs(v).toFixed(Math.abs(v) >= 10 ? 0 : 1).replace('.', ',') + '%';
       const V = lt ? '#7b3fb8' : '#c99bff', BL = lt ? '#265cc8' : '#609cff', GO = lt ? '#a05f00' : '#f2b766';
-      (ann.zones || []).forEach(z => { const inn = now >= z.bottom && now <= z.top, e = now > z.top ? z.top : z.bottom; it.push({ n: `${z.kind} ${T(z.tf)} ${z.dir > 0 ? 'popyt' : 'podaż'}`, p: inn ? (z.dir > 0 ? z.bottom : z.top) : e, s: `${fmt(z.bottom)} – ${fmt(z.top)}`, c: z.dir > 0 ? '#00f6ac' : '#ff7a7a', inn }); });
+      (ann.zones || []).forEach(z => { const inn = now >= z.bottom && now <= z.top, e = now > z.top ? z.top : z.bottom; it.push({ n: `${z.kind} ${T(z.tf)} ${z.dir > 0 ? 'popyt' : 'podaż'}`, p: inn ? now * (z.dir > 0 ? 1 - 1e-9 : 1 + 1e-9) : e, l: inn ? (z.dir > 0 ? z.bottom : z.top) : null, s: `${fmt(z.bottom)} – ${fmt(z.top)}`, c: z.dir > 0 ? '#00f6ac' : '#ff7a7a', inn }); });
       (ann.liq || []).forEach(L => it.push({ n: `${L.side === 'H' ? 'Szczyt' : 'Dołek'} ${T(L.tf)}`, p: L.level, s: fmt(L.level), x: L.side === 'H' ? 'stopy shortów' : 'stopy longów', c: V }));
       (ann.pdl || []).forEach(L => it.push({ n: { PDH: 'Szczyt z wczoraj', PDL: 'Dołek z wczoraj', PWH: 'Szczyt tygodnia', PWL: 'Dołek tygodnia' }[L.n] || L.n, p: L.p, s: fmt(L.p), x: L.hit ? 'przebity' : '', c: L.wk ? GO : BL }));
       if (ann.vp && ann.showVP) it.push({ n: 'POC', p: ann.vp.poc, s: fmt(ann.vp.poc), x: 'najwięcej obrotu', c: GO });
       // ten sam rodzaj w prawie tym samym miejscu = jeden wiersz
       const m = []; it.sort((a, b) => a.p - b.p).forEach(q => {
-        const z = /^(OB|FVG)/, o = m.find(k => !z.test(k.n) === !z.test(q.n) && (z.test(q.n) ? k.n === q.n && Math.abs(k.p / q.p - 1) < 0.0015 : k.n.split(' ')[0] === q.n.split(' ')[0] && Math.abs(k.p / q.p - 1) < 0.001));
+        const z = /^(OB|FVG)/, o = m.find(k => !z.test(k.n) === !z.test(q.n) && (z.test(q.n) ? k.n === q.n && !k.inn === !q.inn && Math.abs((k.l || k.p) / (q.l || q.p) - 1) < 0.0015 : k.n.split(' ')[0] === q.n.split(' ')[0] && Math.abs(k.p / q.p - 1) < 0.001));
         if (!o) { m.push(q); return; } if (o.n === q.n) o.k = (o.k || 1) + 1; else { const t = q.n.split(' ').slice(1).join(' '); if (t && !o.n.includes(t)) o.n += ' + ' + t; if (!o.x) o.x = q.x; }
       });
       const nr = PR < 170, H = nr ? 28 : 32, U = m.filter(q => q.p > now).length, D = m.length - U;
@@ -2813,7 +2813,7 @@ if (typeof document !== 'undefined') (() => {
       up.forEach((q, i) => { q.t = Math.max(15 + (up.length - 1 - i) * H, Math.min(cl(q.p), (i ? up[i - 1].t : py) - H)); }); dn.forEach((q, i) => { q.t = Math.min(ch - 15 - (dn.length - 1 - i) * H, Math.max(cl(q.p), (i ? dn[i - 1].t : py) + H)); });
       const x0 = cw + (nr ? 19 : 24), xr = cw + PR - 6; ctx.textBaseline = 'middle';
       [...up, ...dn].forEach(q => {
-        ctx.strokeStyle = q.c; ctx.globalAlpha = 0.75; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(cw, cl(q.p)); ctx.lineTo(cw + (nr ? 11 : 14), q.t); ctx.lineTo(cw + (nr ? 15 : 20), q.t); ctx.stroke(); ctx.globalAlpha = 1;
+        ctx.strokeStyle = q.c; ctx.globalAlpha = 0.75; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(cw, cl(q.l || q.p)); ctx.lineTo(cw + (nr ? 11 : 14), q.t); ctx.lineTo(cw + (nr ? 15 : 20), q.t); ctx.stroke(); ctx.globalAlpha = 1;
         const d = q.inn ? 'w strefie' : pcx((q.p / now - 1) * 100); ctx.font = '600 11.5px Inter,system-ui,sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = q.c; ctx.fillText(d, xr, q.t - 6); const dw = ctx.measureText(d).width;
         ctx.textAlign = 'left'; ctx.fillStyle = lt ? '#16202b' : '#e9edf3'; ctx.font = '600 11.5px Inter,system-ui,sans-serif'; ctx.fillText(q.n + (q.k ? ` ×${q.k}` : ''), x0, q.t - 6, xr - x0 - dw - 6);
         ctx.fillStyle = '#a3a8a6'; ctx.font = '10.5px Inter,system-ui,sans-serif'; ctx.fillText(q.s + (q.x ? ' · ' + q.x : ''), x0, q.t + 8, xr - x0);
@@ -5029,6 +5029,14 @@ if (typeof document !== 'undefined') (() => {
 
   // świeca na żywo: strumień Binance <coin>@kline_<interwał>, kilka zmian na sekundę; tylko Binance, nie w demo, nie gdy karta ukryta
   const LK = { ws: null, key: '', retry: 0 };
+  // cena na żywo w nagłówku i w karcie wybranej monety; zmiana 24h liczona od tej samej ceny odniesienia co przy ostatnim pobraniu listy
+  const pxLive = (sym, p) => {
+    if (sym !== S.sel || !(p > 0)) return;
+    const cn = S.coins.find(c => c.sym === sym), g = cn && cn.last > 0 ? Math.round((p / (cn.last / (1 + cn.chg / 100)) - 1) * 1e4) / 100 || 0 : null;
+    const put = (box, dg) => { if (!box) return; const b = box.querySelector('b'), c = box.querySelector('.up,.dn'); if (b) b.textContent = fmt(p); if (c && g != null) { c.textContent = (g >= 0 ? '+' : '') + g.toFixed(dg).replace('.', ',') + '%'; c.classList.toggle('up', g >= 0); c.classList.toggle('dn', g < 0); } };
+    put($('pxTop'), 2); put(document.querySelector('#list .row.sel .rp'), 1);
+  };
+  let pxAt = 0;
   const lkClose = () => { if (LK.ws) { LK.ws.onclose = null; try { LK.ws.close(); } catch (e) { /* */ } } LK.ws = null; LK.key = ''; };
   setInterval(() => {
     const want = !S.demo && !document.hidden && U.ex === 'binance' && S.sel && S.tf ? S.sel + '|' + S.tf : '';
@@ -5036,7 +5044,7 @@ if (typeof document !== 'undefined') (() => {
     lkClose(); if (!want) return;
     let ws; try { ws = new WebSocket(`wss://fstream.binance.com/ws/${S.sel.toLowerCase()}@kline_${S.tf}`); } catch (e) { return; }
     LK.ws = ws; LK.key = want;
-    ws.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } const k = m && m.k; if (!k || LK.key !== want) return; LK.retry = 0; Chart.tick({ time: Math.floor(k.t / 1000), high: +k.h, low: +k.l, close: +k.c, volume: +k.v }); };
+    ws.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } const k = m && m.k; if (!k || LK.key !== want) return; LK.retry = 0; Chart.tick({ time: Math.floor(k.t / 1000), high: +k.h, low: +k.l, close: +k.c, volume: +k.v }); if (Date.now() - pxAt > 400) { pxAt = Date.now(); pxLive(m.s || S.sel, +k.c); } };
     ws.onclose = () => { if (LK.ws !== ws) return; LK.ws = null; setTimeout(() => { if (LK.key === want) LK.key = ''; }, Math.min(30e3, 2e3 * Math.pow(2, LK.retry++))); };
   }, 1000);
 
