@@ -720,9 +720,22 @@ body.fold #top{padding:6px 6px;gap:2px;scrollbar-width:none}
 body.fold #top::-webkit-scrollbar{display:none}
 body.fold #nav{gap:0}
 body.fold #nav button,body.fold #btnSetP{min-height:47px;padding:4px 2px}
-body.fold #side{padding:7px 12px 6px;gap:5px 8px}
-body.fold #list{min-height:0}
-body.fold #list .row{padding:7px 12px}
+body.fold #side{padding:7px 12px 7px;gap:5px 8px}
+body.fold #list{min-height:0;padding:1px 2px 2px}
+body.fold #ldots,body.fold #list .spk{display:none}
+/* skaner w dwóch wierszach: moneta, cena i zmiana; niżej interwały i status */
+body.fold #list .row{flex:0 0 calc((100% - 30px)/4);padding:7px 11px;display:flex;flex-wrap:wrap;align-items:center;gap:0 6px}
+body.fold #list .r1,body.fold #list .rm,body.fold #list .rp{display:contents}
+body.fold #list .tk{order:1;flex:1 1 0;font-size:12.5px}
+body.fold #list .rp b{order:2;flex:none;font-size:12.5px}
+body.fold #list .rp .c{order:3;font-size:11px}
+body.fold #list .row::before{content:"";order:4;flex:0 0 100%;height:6px}
+body.fold #list .r2{order:5;flex:1 1 0;margin:0;min-width:0;height:15px;gap:5px}
+body.fold #list .seg4{gap:3px}
+body.fold #list .scn{font-size:11px;min-width:0}
+body.fold #list .sc{order:6;font-size:8.5px;padding:0 6px;line-height:13px;margin:0;letter-spacing:.3px}
+body.fold #side .cardh,body.fold #dirF,body.fold #btnScan{align-self:center}
+body.fold #btnScan{height:36px}body.fold #dirF{padding:1px}body.fold #dirF button{height:32px}
 }
 @media (prefers-reduced-motion:reduce){html.glass.g-neon body.fold::before{animation:none}}
 /* logo: opalizujący gradient */
@@ -2556,6 +2569,7 @@ if (typeof document !== 'undefined') (() => {
         if (!LAD) liqTags.push({ y, p: L.level, al: L.tf === '1d' ? 0.9 : L.tf === '4h' ? 0.65 : 0.45 });
       });
       // Liquidity Sweep: kreska na wyciętym poziomie + romb przy knocie + etykieta LS
+      const swU = [];   // dwa zebrania obok siebie: podpis tylko raz, romby zostają
       if (ann.sweeps) ann.sweeps.forEach(s => {
         const xi = idxOfTime(s.t), xf = idxOfTime(s.tFrom);
         if (xi < i0 - 1 || xi > i1 + 1) return;
@@ -2567,6 +2581,7 @@ if (typeof document !== 'undefined') (() => {
         ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x, yd - 6); ctx.lineTo(x + 6, yd); ctx.lineTo(x, yd + 6); ctx.lineTo(x - 6, yd); ctx.closePath(); ctx.fill();
         ctx.fillStyle = '#020202'; ctx.font = 'bold 7px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s.dir > 0 ? '↑' : '↓', x, yd + 0.5);
         ctx.font = 'bold 10px system-ui,sans-serif'; ctx.fillStyle = col; ctx.textBaseline = out > 0 ? 'top' : 'bottom';
+        const sw = ctx.measureText(sweepTxt(s)).width, sy = yd + out * 8 - (out > 0 ? 0 : 10); if (swU.some(u => x - sw / 2 < u[0] + u[2] && x + sw / 2 > u[0] && sy < u[1] + 10 && sy + 10 > u[1])) return; swU.push([x - sw / 2, sy, sw]);
         ctx.fillText(sweepTxt(s), x, yd + out * 8);
       });
       // markery BOS / CHoCH
