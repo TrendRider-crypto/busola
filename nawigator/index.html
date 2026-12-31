@@ -704,6 +704,25 @@ html.glass.g-neon body.fold::after{content:"";position:fixed;inset:0;z-index:-1;
   body.fold #tbar{order:0;flex-wrap:wrap;width:100%}body.fold #srchBox{flex:1 1 0}body.fold #banner{order:9;flex:1 0 100%;white-space:normal}body.fold #clock,body.fold #clk2{display:none!important}
   body.fold #rcol{order:1;overflow:visible}body.fold #main{order:2;min-width:0}body.fold #side{order:3;height:auto}body.fold #rside{order:4}
 }
+/* mniejszy rozłożony ekran: wszystko się mieści */
+@media(min-width:761px) and (max-width:1000px){
+body.fold #bar{position:relative;padding:8px 12px 6px;gap:6px}
+body.fold #bar #vtabs button{padding:0 9px;white-space:nowrap}
+body.fold #bar .seg button,body.fold #bar .seg button:first-child,body.fold #bar .seg button:last-child{min-width:42px;padding:0 9px}
+body.fold #bar .b2 .ddb{padding:0 10px}
+body.fold #bar .b1>#pxTop,body.fold #pxTop{position:absolute;right:14px;bottom:16px;margin:0}
+body.fold #pxTop>.mu:first-child{display:none}
+}
+@media(min-width:761px) and (max-width:1000px) and (max-height:760px){
+body.fold #zIn,body.fold #zOut{display:none}
+body.fold #top{padding:6px 6px;gap:2px;scrollbar-width:none}
+body.fold #top::-webkit-scrollbar{display:none}
+body.fold #nav{gap:0}
+body.fold #nav button,body.fold #btnSetP{min-height:47px;padding:4px 2px}
+body.fold #side{padding:7px 12px 6px;gap:5px 8px}
+body.fold #list{min-height:0}
+body.fold #list .row{padding:7px 12px}
+}
 @media (prefers-reduced-motion:reduce){html.glass.g-neon body.fold::before{animation:none}}
 /* logo: opalizujący gradient */
 html.glass.g-neon body.fold .brand b,html.glass.g-neon body.fold .brand .t1{background:linear-gradient(90deg,#7dd3fc,#c4b5fd 45%,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent!important}
@@ -2293,7 +2312,7 @@ if (typeof document !== 'undefined') (() => {
       const d = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, k);
       Object.defineProperty(ctx, k, { configurable: true, get() { return d.get.call(this); }, set(v) { d.set.call(this, typeof v === 'string' ? (IS_VIN() ? (VMAP[v] || LMAP[v] || v) : IS_LIGHT() ? (LMAP[v] || v) : IS_GL() ? (GMAP[v] || DMAP[v] || v) : (DMAP[v] || v)) : v); } });
     });
-    let PR = 62, LAD = false; const PB = 24;   // LAD: drabinka poziomów po prawej zamiast etykiet na osi (od 560 px szerokości)
+    let PR = 62, LAD = false; const PB = 24;   // LAD: drabinka poziomów po prawej zamiast etykiet na osi (od 460 px szerokości)
     const GRID = () => IS_VIN() ? 'rgba(90,60,30,.10)' : IS_LIGHT() ? 'rgba(20,40,60,.07)' : IS_GL() ? 'rgba(255,255,255,.05)' : 'rgba(150,170,200,.075)';
     let data = [], ann = { events: [], pivots: [], showPiv: true, tf: '4h' };
     let view = { from: 0, count: 120, yk: 1, ys: 0 }, yRng = 1, yCh = 1, axTap = 0, W = 0, H = 0, dpr = 1, hover = -1, raf = 0;
@@ -2393,7 +2412,7 @@ if (typeof document !== 'undefined') (() => {
       if (!data.length || W < 50) return;
       if (api.onLegend) { const li = hover >= 0 && hover < data.length ? hover : data.length - 1; api.onLegend(data[li], data[li - 1]); }
       const PNL = ['hurst', 'macd', 'rsi', 'wt'].filter(k => ann[k]), np = PNL.length, pp = np ? Math.max(70, Math.min(140, Math.round((H - 250) / np - 8))) : 0;
-      LAD = !!ann.ladder && W >= 560; PR = LAD ? 188 : 62;
+      LAD = !!ann.ladder && W >= 460; PR = LAD ? (W < 620 ? 152 : 188) : 62;
       const cw = W - PR, bot = H - PB, ph = np ? np * (pp + 8) - 8 : 0, ch = bot - (ph ? ph + 8 : 0), bw = cw / view.count;
       const pgeom = k => { const y0 = ch + 8 + PNL.indexOf(k) * (pp + 8); return { y0, y1: y0 + pp }; };
       const i0 = Math.max(0, Math.floor(view.from)), i1 = Math.min(data.length - 1, Math.ceil(view.from + view.count));
@@ -2770,18 +2789,18 @@ if (typeof document !== 'undefined') (() => {
         const z = /^(OB|FVG)/, o = m.find(k => !z.test(k.n) === !z.test(q.n) && (z.test(q.n) ? k.n === q.n && Math.abs(k.p / q.p - 1) < 0.0015 : k.n.split(' ')[0] === q.n.split(' ')[0] && Math.abs(k.p / q.p - 1) < 0.001));
         if (!o) { m.push(q); return; } if (o.n === q.n) o.k = (o.k || 1) + 1; else { const t = q.n.split(' ').slice(1).join(' '); if (t && !o.n.includes(t)) o.n += ' + ' + t; if (!o.x) o.x = q.x; }
       });
-      const H = 32, py = Math.max(17, Math.min(ch - 17, Y(now))), up = m.filter(q => q.p > now).slice(0, Math.max(0, Math.min(5, Math.floor((py - 16) / H)))), dn = m.filter(q => q.p <= now).reverse().slice(0, Math.max(0, Math.min(5, Math.floor((ch - py - 16) / H))));
+      const nr = PR < 170, H = nr ? 28 : 32, py = Math.max(17, Math.min(ch - 17, Y(now))), up = m.filter(q => q.p > now).slice(0, Math.max(0, Math.min(5, Math.floor((py - 16) / H)))), dn = m.filter(q => q.p <= now).reverse().slice(0, Math.max(0, Math.min(5, Math.floor((ch - py - 16) / H))));
       const cl = v => Math.max(3, Math.min(ch - 3, Y(v)));
       up.forEach((q, i) => { q.t = Math.max(15 + (up.length - 1 - i) * H, Math.min(cl(q.p), (i ? up[i - 1].t : py) - H)); }); dn.forEach((q, i) => { q.t = Math.min(ch - 15 - (dn.length - 1 - i) * H, Math.max(cl(q.p), (i ? dn[i - 1].t : py) + H)); });
-      const x0 = cw + 24, xr = cw + PR - 6; ctx.textBaseline = 'middle';
+      const x0 = cw + (nr ? 19 : 24), xr = cw + PR - 6; ctx.textBaseline = 'middle';
       [...up, ...dn].forEach(q => {
-        ctx.strokeStyle = q.c; ctx.globalAlpha = 0.75; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(cw, cl(q.p)); ctx.lineTo(cw + 14, q.t); ctx.lineTo(cw + 20, q.t); ctx.stroke(); ctx.globalAlpha = 1;
+        ctx.strokeStyle = q.c; ctx.globalAlpha = 0.75; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(cw, cl(q.p)); ctx.lineTo(cw + (nr ? 11 : 14), q.t); ctx.lineTo(cw + (nr ? 15 : 20), q.t); ctx.stroke(); ctx.globalAlpha = 1;
         const d = q.inn ? 'w strefie' : pcx((q.p / now - 1) * 100); ctx.font = '600 11.5px Inter,system-ui,sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = q.c; ctx.fillText(d, xr, q.t - 6); const dw = ctx.measureText(d).width;
         ctx.textAlign = 'left'; ctx.fillStyle = lt ? '#16202b' : '#e9edf3'; ctx.font = '600 11.5px Inter,system-ui,sans-serif'; ctx.fillText(q.n + (q.k ? ` ×${q.k}` : ''), x0, q.t - 6, xr - x0 - dw - 6);
         ctx.fillStyle = '#a3a8a6'; ctx.font = '10.5px Inter,system-ui,sans-serif'; ctx.fillText(q.s + (q.x ? ' · ' + q.x : ''), x0, q.t + 8, xr - x0);
       });
       ctx.fillStyle = col; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(cw + 8, py - 14, PR - 11, 28, 6); else ctx.rect(cw + 8, py - 14, PR - 11, 28); ctx.fill(); ctx.fillRect(cw, py - 0.75, 8, 1.5);
-      ctx.fillStyle = lt ? '#fff' : '#0b0f14'; ctx.textAlign = 'left'; ctx.font = '700 14px Inter,system-ui,sans-serif'; ctx.fillText(fmt(now), x0 - 6, py + 0.5); if (cd) { ctx.textAlign = 'right'; ctx.font = '11px Inter,system-ui,sans-serif'; ctx.fillText('świeca ' + (cd.length > 5 && cd.includes(':') ? cd.slice(0, 5) : cd), xr - 4, py + 0.5); }
+      ctx.fillStyle = lt ? '#fff' : '#0b0f14'; ctx.textAlign = 'left'; ctx.font = '700 14px Inter,system-ui,sans-serif'; ctx.fillText(fmt(now), x0 - 6, py + 0.5); if (cd) { ctx.textAlign = 'right'; ctx.font = '11px Inter,system-ui,sans-serif'; ctx.fillText((nr ? '' : 'świeca ') + (cd.length > 5 && cd.includes(':') ? cd.slice(0, 5) : cd), xr - 4, py + 0.5); }
     }
     const barW = () => (W - PR) / view.count;
     cv.addEventListener('pointerdown', e => {
