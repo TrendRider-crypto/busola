@@ -117,6 +117,7 @@ body.fs #chartCard{border:0}
 .ddw{position:relative;display:inline-block}
 .dd{position:absolute;left:0;top:calc(100% + 4px);z-index:20;display:flex;flex-wrap:wrap;gap:4px;padding:8px;width:max-content;max-width:260px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.5)}
 .dd[hidden]{display:none}
+.dd.scr{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:thin}.dd.scr>*{flex-shrink:0}
 .ddi{flex-direction:column;flex-wrap:nowrap;gap:2px;left:auto;right:0;width:310px;max-width:none;padding:8px}.ind{display:flex;gap:9px;align-items:flex-start;padding:6px 6px;border-radius:6px;cursor:pointer}.ind:hover{background:var(--accS)}.ind input{margin-top:3px}.ind b{display:block;font-size:12.5px}.ind small{display:block;color:var(--muted);font-size:11px;line-height:1.3}.indn{color:var(--muted);font-size:10.5px;padding:4px 6px 0}
 #toasts{position:fixed;top:12px;right:12px;z-index:60;display:flex;flex-direction:column;gap:8px;max-width:min(360px,calc(100vw - 24px));pointer-events:none}
 .toast{pointer-events:auto;background:var(--panel);border:1px solid var(--acc);border-radius:8px;padding:8px 12px;font-size:12px;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.55)}
@@ -4535,6 +4536,11 @@ if (typeof document !== 'undefined') (() => {
       const open = dd.hidden;
       document.querySelectorAll('.dd').forEach(x => { x.hidden = true; });
       dd.hidden = !open;
+      if (open) {   // długa lista: nie wychodzi poza widoczny obszar, przewija się palcem
+        let lim = innerHeight; const nv = $('top').getBoundingClientRect(); if (nv.top > innerHeight / 2) lim = nv.top;
+        for (let a = dd.parentElement; a && a !== document.body; a = a.parentElement) if (getComputedStyle(a).overflowY !== 'visible') lim = Math.min(lim, a.getBoundingClientRect().bottom);
+        dd.style.maxHeight = dd.style.marginLeft = ''; dd.scrollTop = 0; const r = dd.getBoundingClientRect(), ov = r.right - (document.documentElement.clientWidth - 14); if (ov > 0) dd.style.marginLeft = -Math.min(ov, r.left - 14) + 'px'; const mx = Math.max(180, Math.floor(lim - r.top - 10)); dd.classList.toggle('scr', r.height > mx); if (r.height > mx) dd.style.maxHeight = mx + 'px';
+      }
     };
     dd.onclick = e => {
       e.stopPropagation();
