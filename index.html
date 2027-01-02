@@ -138,6 +138,7 @@ details[open] summary::after{transform:translateY(6px) rotate(225deg)}
 details p{padding:0 30px 24px 0;max-width:40em;color:#3a456c}
 
 footer{position:relative;z-index:1;background:var(--navy);color:#fff;padding:calc(var(--r) + 72px) var(--pad) calc(48px + env(safe-area-inset-bottom))}
+h1.haslo{font-size:min(4.8vw,68px);line-height:1.02}@media(max-width:900px){h1.haslo{font-size:min(9.6vw,68px)}}h1.haslo span{display:block;color:#5AA2FF}
 footer .risk{font-size:17px;max-width:48em;color:#C4CEE8}
 footer .row{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-top:44px;align-items:center}
 footer .row p{color:#C4CEE8;font-size:16px}
@@ -189,7 +190,7 @@ footer .row p{color:#C4CEE8;font-size:16px}
  </header>
  <div class="hero">
   <div class="copy">
-   <h1>Zobacz, co robi rynek</h1>
+   <h1 class="haslo">Busola pokazuje kierunek. <span>Drogę wybierasz Ty.</span></h1>
    <p class="lead">Kierunek, strefy OB i FVG oraz otwarte pozycje na 100 kontraktach krypto. Opis rynku, nie sygnały.</p>
    <a class="btn" href="#instalacja" data-goatcounter-click="klik-zainstaluj" data-goatcounter-title="Zainstaluj za darmo (góra strony)">Zainstaluj za darmo</a>
    <small>Bez konta, bez pobierania pliku, bez dostępu do Twojej giełdy.</small>
@@ -199,7 +200,7 @@ footer .row p{color:#C4CEE8;font-size:16px}
    <canvas id="gl" role="img" aria-label="Trójwymiarowa busola. Jej obrót zmienia kierunek trendu na wykresie w tle."></canvas>
    <svg class="fall" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#1B2A66"/><path d="M46 17 37 37 27 27z" fill="#5AA2FF"/><path d="M18 47 27 27 37 37z" fill="#fff"/></svg>
    <div class="trend" role="group" aria-label="Trend na wykresie"><button class="up" data-t="1" aria-pressed="true">Wzrostowy</button><button data-t="0" aria-pressed="false">Boczny</button><button class="dn" data-t="-1" aria-pressed="false">Spadkowy</button><button class="pauza" aria-label="Zatrzymaj obracanie"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path class="p1" d="M5 3h3.5v14H5zM11.5 3H15v14h-3.5z"/><path class="p2" d="M5.5 3v14L17 10z"/></svg></button></div>
-   <figcaption>Busola pokazuje kierunek trendu. Możesz ją obrócić. Wykres jest poglądowy.</figcaption>
+   <figcaption>Obróć busolę i zmień trend. Wykres jest poglądowy.</figcaption>
   </figure>
  </div>
 </section>
@@ -282,7 +283,7 @@ footer .row p{color:#C4CEE8;font-size:16px}
 <footer>
  <div class="in">
   <p class="risk">Busola ma charakter informacyjny i edukacyjny. Nie jest poradą inwestycyjną ani rekomendacją. Handel kryptowalutami, a szczególnie kontraktami z dźwignią, może skończyć się utratą całego kapitału. Decyzje podejmujesz samodzielnie.</p>
-  <div class="row"><p>© 2026 <span data-autor></span><br>Poradniki: <a href="order-block.html" style="display:inline-block;padding:10px 0">Order block</a> · <a href="fvg.html" style="display:inline-block;padding:10px 0">FVG</a><br><a href="polityka-prywatnosci.html" style="display:inline-block;padding:10px 0">Polityka prywatności</a><br>Kontakt: <a data-kontakt href="mailto:busolakrypto@gmail.com">busolakrypto@gmail.com</a></p><a class="btn" href="#instalacja">Zainstaluj za darmo</a></div>
+  <div class="row"><p>© 2026–2027 <span data-autor></span><br>Poradniki: <a href="order-block.html" style="display:inline-block;padding:10px 0">Order block</a> · <a href="fvg.html" style="display:inline-block;padding:10px 0">FVG</a><br><a href="polityka-prywatnosci.html" style="display:inline-block;padding:10px 0">Polityka prywatności</a><br>Kontakt: <a data-kontakt href="mailto:busolakrypto@gmail.com">busolakrypto@gmail.com</a></p><a class="btn" href="#instalacja">Zainstaluj za darmo</a></div>
  </div>
 </footer>
 
